@@ -1,0 +1,38 @@
+pilot: {name: "Pune (PMC + PCMC)", h3_resolution: 8, utm_epsg: 32643, years: [2026, 2030]}
+classes: {must_have: [low_power, car], stretch: [heavy]}
+segment_class: {e2w: low_power, e3w: low_power, ecar: car, ebus: heavy, egoods: heavy}
+truecount:
+  dedup_distance_m: 100
+  sure_match_distance_m: 25
+  sample_distance_m: 500
+  name_similarity_min: 80
+  stale_after_days: 730
+  low_power_max_kw: 12
+  car_connectors: [type2, ccs2, chademo, gbt]
+  default_capacity_kw: {low_power: 3.3, car: 30, heavy: 120}
+gap:
+  catchment_km: {low_power: 1.5, car: 3.0, heavy: 10.0}
+  detour_factor: 1.3
+  operating_hours: 18
+  availability: 0.9
+expected_use:
+  bands: {very_low: 0.02, low: 0.05, moderate: 0.15}
+  published_range: [0.01, 0.05]
+  standard_kw: {low_power: 3.3, car: 60, heavy: 120}
+verdict:
+  need_high_quantile: 0.67
+  need_low_quantile: 0.33
+  access_low: 1.0
+  relocate_rings: 2
+  confidence: {spread_medium: 3.0, spread_low: 6.0, completeness_medium: 0.8, completeness_low: 0.5}
+  stability_draws: 200
+  flip_step_relative: 0.1  # size of "one step" for the threshold-flip metric (controller ruling R11)
+wattneed: {mc_draws: 2000, seed: 20261121, holdout_months: 6, min_history_months: 24}
+sites:
+  weights: {unmet_demand: 0.30, coverage_gap: 0.20, road_access: 0.15, policy_priority: 0.15, readiness: 0.10, cost_risk: 0.10}
+  policy_priority: {government: 1.0, fuel: 0.7, parking: 0.5}
+  readiness: {fuel: 1.0, parking: 0.7, government: 0.6}
+  target_use: 0.15
+  rank_perturbation: 0.2
+  top_n: 10
+features: {expected_use: true}
