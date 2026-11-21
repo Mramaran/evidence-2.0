@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision brief: cell {{ cell }}, {{ year }}</title>
+<style>
+  :root { --ink: #1f2328; --muted: #57606a; --line: #d0d7de; --warn-bg: #fff8c5; --warn-line: #d4a72c; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+         background: #ffffff; max-width: 52rem; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.4; }
+  h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+  h2 { font-size: 1.1rem; margin-top: 1.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.2rem; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .headline { font-size: 1.2rem; font-weight: 600; margin: 0.8rem 0; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-line); padding: 0.5rem 0.8rem; }
+  table { border-collapse: collapse; width: 100%; margin: 0.4rem 0; font-size: 0.92rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 0.25rem 0.4rem; vertical-align: top; }
+  th { width: 15rem; color: var(--muted); font-weight: 500; }
+  ul { margin: 0.2rem 0; padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>Decision brief: cell {{ cell }}</h1>
+<div class="muted">{{ pilot_name }} · year {{ year_label }} · H3 cell</div>
+{% if n_synthetic > 0 %}
+<p class="warn">Synthetic data: {{ n_synthetic }} record(s) behind this build are synthetic. These results are not findings about a real place.</p>
+{% endif %}
+<p class="headline">Headline verdict: {{ headline_label }}</p>
+<p class="muted">The headline is the most action-demanding verdict over the charger classes below.</p>
+
+{% for c in classes %}
+<h2>{{ c.class_label }}: {{ c.verdict_label }}</h2>
+<table>
+  <tr><th>Why</th><td><ul>{% for r in c.reasons %}<li>{{ r }}</li>{% endfor %}</ul></td></tr>
+  <tr><th>Confidence</th><td>{{ c.confidence }}</td></tr>
+  <tr><th>Stability</th><td>same verdict in {{ c.stability }} of demand draws</td></tr>
+  <tr><th>Need (P10 – P50 – P90)</th><td>{{ c.need }}</td></tr>
+  <tr><th>Supply in reach</th><td>{% for tier, n in c.supply.items() %}{{ tier }}: {{ n }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+  {% if c.use_on %}
+  <tr><th>Expected use</th><td>{{ c.use_text }}, {{ estimate_label }}{% if c.use_rank %}; {{ c.use_rank }} within the city{% endif %}</td></tr>
+  {% if c.new_use %}
+  <tr><th>One new standard charger here</th><td>{{ c.new_use }} expected use, {{ estimate_label }}</td></tr>
+  {% endif %}
+  {% endif %}
+  <tr><th>Rule check</th><td>{{ c.rule }}</td></tr>
+  <tr><th>Conflict</th><td>{{ c.conflict }}</td></tr>
+  <tr><th>Unknowns</th><td>{% if c.unknowns %}<ul>{% for u in c.unknowns %}<li>{{ u }}</li>{% endfor %}</ul>{% else %}None recorded{% endif %}</td></tr>
+  <tr><th>Next action</th><td>{{ c.next_action }}</td></tr>
+  {% if c.config %}
+  <tr><th>Indicative configuration</th><td>{{ c.config.ports_min }} – {{ c.config.ports_max }} ports at {{ c.config.kw_per_port }} kW</td></tr>
+  {% endif %}
+</table>
+{% if c.verdict in ("build", "upgrade") %}
+<p><strong>Ranked candidate sites</strong></p>
+{% if c.candidates %}
+<table>
+  <tr><th>Candidate</th><td><strong>Score and contributions</strong></td></tr>
+  {% for k in c.candidates %}
+  <tr><th>{{ loop.index }}. {{ k.name }} ({{ k.kind }})</th>
+      <td>score {{ "%.2f"|format(k.score) }}<ul>{% for x in k.contributions %}<li>{{ x.criterion }}: {% if x.missing %}missing (not scored){% else %}{{ "%+.3f"|format(x.value) }}{% endif %}</li>{% endfor %}</ul></td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">No candidate sites listed in or next to this cell.</p>
+{% endif %}
+{% endif %}
+{% endfor %}
+
+<p class="muted">Expected use is a {{ estimate_label }}, not a measurement. A verdict describes a cell, never a named station.</p>
+</body>
+</html>

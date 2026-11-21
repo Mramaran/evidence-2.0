@@ -124,3 +124,42 @@ def fixture_bundle():
         "roads": empty(),
         "substations": empty(),
     }
+
+
+@pytest.fixture(scope="session")
+def processed_fixture_dir(tmp_path_factory, fixture_bundle):
+    """data/processed/ for the synthetic fixture city: one pipeline run per test session."""
+    from evidence.pipeline import run
+
+    out = tmp_path_factory.mktemp("processed_fixture")
+    run(load_settings(), out_root=out, fixtures=fixture_bundle)
+    return out
+
+
+@pytest.fixture
+def brief_fixture(processed_fixture_dir):
+    """Keyword arguments for `render_brief`: one fixture-city cell whose headline verdict is build."""
+    import json
+
+    from evidence.verdict.engine import headline
+
+    out = processed_fixture_dir
+    verdicts = pd.read_parquet(out / "verdicts.parquet")
+    inputs = pd.read_parquet(out / "verdict_inputs.parquet")
+    settings = json.loads((out / "assumptions.json").read_text())["settings"]
+    head = headline(verdicts, settings["classes"]["must_have"])
+    year = int(settings["pilot"]["years"][0])
+    cell = head[(head["year"] == year) & (head["verdict"] == "build")]["cell"].iloc[0]
+
+    def rows(df):
+        return df[(df["cell"] == cell) & (df["year"] == year)].reset_index(drop=True)
+
+    return {
+        "cell": cell,
+        "year": year,
+        "verdict_rows": rows(verdicts),
+        "input_rows": rows(inputs),
+        "candidates": pd.read_parquet(out / "candidates.parquet"),
+        "metrics": json.loads((out / "metrics.json").read_text()),
+        "settings": settings,
+    }
