@@ -16,6 +16,7 @@ dependencies = [
     "statsmodels",
     "rapidfuzz",
     "rasterstats",
+    "rasterio",
     "pyyaml",
     "jinja2",
     "streamlit",

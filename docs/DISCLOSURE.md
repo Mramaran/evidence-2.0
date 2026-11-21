@@ -16,6 +16,7 @@ AI coding assistance was used in this project. Claude Code (Anthropic Claude mod
 | statsmodels | Time-series forecasting for registrations |
 | rapidfuzz | Fuzzy name matching for charger records |
 | rasterstats | Zonal statistics on population rasters |
+| rasterio | Reading population raster CRS and test rasters |
 | pyyaml | Reading config/defaults.yaml |
 | jinja2 | Brief template rendering |
 | streamlit | Dashboard application |
