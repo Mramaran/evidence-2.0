@@ -1,0 +1,12 @@
+# NormCheck rule registry. Every rule here is a PLACEHOLDER until Task 25
+# replaces the wording with the official notification text.
+- id: MOP-2024-URBAN-GRID
+  source_document: "MoP EVCI Guidelines 2024 (PLACEHOLDER: confirm exact title, Task 25)"
+  clause: "PLACEHOLDER: from news summary, replace in Task 25"
+  # effective_date is unknown until Task 25 reads the official text.
+  effective_date: null
+  geography: "India, urban areas (PLACEHOLDER: confirm scope, Task 25)"
+  unit: "public charging stations per 1 km x 1 km grid square"
+  requirement: "at least one public charging station per 1 km x 1 km grid by 2030"
+  version: 1
+  verified: false
