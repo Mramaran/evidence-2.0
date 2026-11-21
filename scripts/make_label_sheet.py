@@ -1,0 +1,33 @@
+"""Write the hand-labelling sheet from the pipeline's candidate pairs."""
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+from evidence.truecount.completeness import sample_pairs
+
+FIELDS = ["name", "operator", "lat", "lon", "power_kw"]
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--n", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--pairs", default="data/processed/pairs.parquet")
+    ap.add_argument("--out", default="data/labels/pairs_to_label.csv")
+    args = ap.parse_args(argv)
+
+    pairs = pd.read_parquet(args.pairs)
+    sheet = sample_pairs(pairs, args.n, args.seed)
+    sheet["map_link"] = ""  # left blank so the sheet works offline
+    cols = ["record_id_a", "record_id_b", "distance_m", "is_match"]
+    cols += [f"{f}_{s}" for s in ("a", "b") for f in FIELDS]
+    cols += ["map_link", "label_a", "label_b"]
+    sheet = sheet[[c for c in cols if c in sheet.columns]]
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.to_csv(out, index=False)
+
+
+if __name__ == "__main__":
+    main()
