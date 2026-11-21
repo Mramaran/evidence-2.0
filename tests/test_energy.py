@@ -56,6 +56,12 @@ def test_class_draws_contract_and_only_requested_segments(settings):
     assert len(cd) == 2 * 20
 
 
+def test_unmapped_segment_is_refused(settings):
+    sim = simulate_daily_kwh({"e2w": 1000, "ecar": 100}, load_parameters(), 5, seed=3)
+    with pytest.raises(ValueError, match="ecar"):
+        to_class_draws(sim, {"e2w": "low_power"}, 2030)
+
+
 def test_sensitivity_sorted_and_omits_constants():
     p = _params()
     p["segments"]["e2w"]["km_day"] = {"low": 10, "mode": 30, "high": 90, "source": "t", "is_placeholder": False}

@@ -66,6 +66,9 @@ def simulate_daily_kwh(fleet: dict, params: dict, n_draws: int, seed: int) -> pd
 
 def to_class_draws(sim: pd.DataFrame, segment_class: dict, year: int) -> pd.DataFrame:
     """Sum segment energy by charger class per draw (the citywide_draws contract)."""
+    unmapped = sorted(set(sim["segment"]) - set(segment_class))
+    if unmapped:
+        raise ValueError(f"segments with no charger class mapping: {unmapped}")
     df = sim.assign(charger_class=sim["segment"].map(segment_class))
     out = df.groupby(["charger_class", "draw"], as_index=False)["kwh_day"].sum()
     out.insert(1, "year", year)
