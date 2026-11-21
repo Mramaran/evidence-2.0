@@ -55,26 +55,16 @@ def tiny_cells(tiny_boundary):
 
 
 @pytest.fixture
-def tiny_sites(tiny_cells):
-    # Temporary hand-built frame matching the `sites` contract; Task 7 switches
-    # to the real consolidation.
-    return pd.DataFrame({
-        "site_id": ["s1", "s2"],
-        "lat": [18.5100, 18.5250],
-        "lon": [73.8500, 73.8650],
-        "name": ["Alpha Charge Hub", "Beta Point"],
-        "operator": ["", ""],
-        "sources": ["ocm|osm", "osm"],
-        "n_sources": [2, 1],
-        "tier": ["A", "C"],
-        "state": ["reported_operational", "unknown"],
-        "charger_class": ["car", "low_power"],
-        "capacity_kw": [30.0, 3.3],
-        "capacity_assumed": [False, False],
-        "qualified": [True, False],
-        "cell": [tiny_cells["cell"][0], tiny_cells["cell"][3]],
-        "is_synthetic": [True, True],
-    })
+def tiny_sites(tiny_records, tiny_boundary, settings):
+    from datetime import date
+
+    from evidence.truecount.dedup import candidate_pairs, cluster_sites, match_pairs
+    from evidence.truecount.normalise import validate_coords
+    from evidence.truecount.tiers import build_sites
+
+    r = validate_coords(tiny_records, tiny_boundary)
+    p = match_pairs(candidate_pairs(r, 500), settings)
+    return build_sites(r, cluster_sites(r, p[p["is_match"]]), settings, date(2026, 11, 21))
 
 
 @pytest.fixture
