@@ -1,0 +1,27 @@
+# ALL values in this file are PLACEHOLDER team assumptions (is_placeholder: true).
+# They are not measured or cited. Replace with sourced values in Task 25.
+segments:
+  e2w:
+    km_day: {low: 20, mode: 30, high: 45, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    kwh_km: {low: 0.025, mode: 0.03, high: 0.04, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    public_share: {low: 0.05, mode: 0.1, high: 0.2, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+  e3w:
+    km_day: {low: 60, mode: 90, high: 120, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    kwh_km: {low: 0.06, mode: 0.08, high: 0.1, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    public_share: {low: 0.2, mode: 0.4, high: 0.6, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+  ecar:
+    km_day: {low: 25, mode: 35, high: 60, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    kwh_km: {low: 0.12, mode: 0.15, high: 0.18, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    public_share: {low: 0.1, mode: 0.2, high: 0.35, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+  ebus:
+    km_day: {low: 150, mode: 200, high: 250, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    kwh_km: {low: 1.0, mode: 1.2, high: 1.4, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    public_share: {low: 0.0, mode: 0.05, high: 0.15, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+  egoods:
+    km_day: {low: 60, mode: 80, high: 120, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    kwh_km: {low: 0.2, mode: 0.3, high: 0.4, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+    public_share: {low: 0.1, mode: 0.25, high: 0.4, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+shared:
+  efficiency: {low: 0.85, mode: 0.9, high: 0.95, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+  scrappage_rate: {low: 0.02, mode: 0.04, high: 0.06, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
+  pilot_share: {low: 0.5, mode: 0.7, high: 0.9, source: "PLACEHOLDER: team assumption, replace in Task 25", is_placeholder: true}
