@@ -23,6 +23,13 @@ def main(argv=None) -> None:
     cols = ["record_id_a", "record_id_b", "distance_m", "is_match"]
     cols += [f"{f}_{s}" for s in ("a", "b") for f in FIELDS]
     cols += ["map_link", "label_a", "label_b"]
+    required = ["record_id_a", "record_id_b", "distance_m", "name_a", "name_b",
+                "operator_a", "operator_b", "lat_a", "lon_a", "lat_b", "lon_b"]
+    missing = [c for c in required if c not in sheet.columns]
+    if missing:
+        raise ValueError(
+            f"pairs file {args.pairs} is missing required columns: {missing}")
+    # optional columns (is_match, power_kw_*) stay tolerant
     sheet = sheet[[c for c in cols if c in sheet.columns]]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

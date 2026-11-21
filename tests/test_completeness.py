@@ -60,3 +60,14 @@ def test_sample_pairs_takes_all_when_few():
     p = _pairs(6)  # 3 matches, 3 non-matches
     s = sample_pairs(p, 20, seed=0)
     assert len(s) == 6
+
+
+def test_label_sheet_missing_columns_raises(tmp_path):
+    import pandas as pd
+    import pytest
+    from scripts.make_label_sheet import main
+    pairs = tmp_path / "p.parquet"
+    pd.DataFrame({"record_id_a": ["a"], "record_id_b": ["b"],
+                  "distance_m": [5.0], "is_match": [True]}).to_parquet(pairs)
+    with pytest.raises(ValueError, match="name_a"):
+        main(["--pairs", str(pairs), "--out", str(tmp_path / "o.csv"), "--n", "1"])
