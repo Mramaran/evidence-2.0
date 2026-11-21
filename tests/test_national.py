@@ -87,3 +87,19 @@ def test_official_vs_open_ratio():
     assert out.loc["Goa", "ratio"] == 0.5
     assert np.isnan(out.loc["Kerala", "ratio"])
     assert out.loc["Assam", "open_data_stations"] == 0 and out.loc["Assam", "ratio"] == 0
+
+
+def test_district_without_rto_mapping_stays_missing():
+    areas = gpd.GeoDataFrame({"district": ["A", "B"]}, geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)], crs="EPSG:4326")
+    pts = pd.DataFrame({"site_id": ["s1"], "lat": [0.5], "lon": [0.5], "n_sources": 1})
+    rto_evs = pd.DataFrame({"rto_code": ["MH01"], "ev_registered": [100]})
+    rto_d = pd.DataFrame({"rto_code": pd.Series(dtype=str), "district": pd.Series(dtype=str)})
+    out = district_indicator(pts, areas, rto_evs, rto_d).set_index("district")
+    assert out["ev_registered"].isna().all()
+    assert out["ev_per_station"].isna().all()
+    assert out.attrs["unmapped_rtos"] == ["MH01"]
+    # a mapped district keeps its real count; an unmapped one is not reported as zero
+    rto_d2 = pd.DataFrame({"rto_code": ["MH01"], "district": ["A"]})
+    out2 = district_indicator(pts, areas, rto_evs, rto_d2).set_index("district")
+    assert out2.loc["A", "ev_registered"] == 100
+    assert np.isnan(out2.loc["B", "ev_registered"])

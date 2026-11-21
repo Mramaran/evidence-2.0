@@ -77,7 +77,7 @@ def district_indicator(points: pd.DataFrame, districts: gpd.GeoDataFrame,
     unmapped = sorted(mapped.loc[mapped["district"].isna(), "rto_code"].astype(str))
     ev = mapped.dropna(subset=["district"]).groupby("district")["ev_registered"].sum()
     out = pd.DataFrame({"district": counts.index, "open_data_stations": counts.to_numpy()})
-    out["ev_registered"] = out["district"].map(ev).fillna(0)
+    out["ev_registered"] = out["district"].map(ev)
     out["ev_per_station"] = _ratio(out["ev_registered"], out["open_data_stations"])
     out.attrs["unmapped_rtos"] = unmapped
     return out
