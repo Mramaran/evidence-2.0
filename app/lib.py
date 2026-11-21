@@ -5,7 +5,9 @@ import json
 import os
 from pathlib import Path
 
+import geopandas as gpd
 import pandas as pd
+import pyarrow.parquet as pq
 import streamlit as st
 
 _ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +42,8 @@ def processed_root(root: str | None = None) -> Path:
 def _read(path: str, mtime: float):
     p = Path(path)
     if p.suffix == ".parquet":
+        if b"geo" in (pq.read_schema(p).metadata or {}):  # GeoParquet: keep the geometry column
+            return gpd.read_parquet(p)
         return pd.read_parquet(p)
     if p.suffix == ".csv":
         return pd.read_csv(p)
@@ -49,7 +53,8 @@ def _read(path: str, mtime: float):
 
 
 def load(name: str, root: str | None = None):
-    """Cached read of one processed file (parquet -> DataFrame, csv -> DataFrame, json/geojson -> dict).
+    """Cached read of one processed file (parquet -> DataFrame, GeoParquet -> GeoDataFrame,
+    csv -> DataFrame, json/geojson -> dict).
 
     The cache key includes the file's modification time, so a new pipeline run is picked up.
     """

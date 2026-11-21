@@ -29,6 +29,7 @@ def test_no_external_urls_or_forbidden_wording():
     assert "no charger" not in text.lower()
     # map_provider=None is pydeck's "no basemap"; map_style=None makes Streamlit fetch a remote basemap.
     assert "map_provider=None" in PAGE.read_text()
+    assert "map_provider=None" in (ROOT / "app" / "Home.py").read_text()
 
 
 def test_card_shows_labelled_use_rule_wording_and_brief(processed_fixture_dir, monkeypatch):

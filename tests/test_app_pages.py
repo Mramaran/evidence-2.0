@@ -1,0 +1,105 @@
+import json
+import pathlib
+import shutil
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import pytest
+from shapely.geometry import box
+from streamlit.testing.v1 import AppTest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _app(page, processed_dir, monkeypatch):
+    monkeypatch.setenv("EVIDENCE_PROCESSED", str(processed_dir))
+    return AppTest.from_file(str(ROOT / page), default_timeout=60).run()
+
+
+def _text(at) -> str:
+    parts = [e.value for kind in ("markdown", "caption", "info", "warning") for e in getattr(at, kind)]
+    return " ".join(parts)
+
+
+@pytest.mark.parametrize("page", ["app/Home.py", "app/pages/2_Evidence.py", "app/pages/3_Screener.py"])
+def test_pages_render(page, processed_fixture_dir, monkeypatch):
+    monkeypatch.setenv("EVIDENCE_PROCESSED", str(processed_fixture_dir))
+    at = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
+    assert not at.exception
+
+
+def test_evidence_page_shows_unmeasured_and_placeholders(processed_fixture_dir, monkeypatch):
+    monkeypatch.setenv("EVIDENCE_PROCESSED", str(processed_fixture_dir))
+    at = AppTest.from_file(str(ROOT / "app/pages/2_Evidence.py"), default_timeout=60).run()
+    text = " ".join(m.value for m in at.markdown).lower()
+    assert "not measured" in text        # matching accuracy is null on the fixture city
+    assert "placeholder" in text and "upper bound" in text
+
+
+def test_evidence_page_gives_reasons_and_published_range(processed_fixture_dir, monkeypatch):
+    at = _app("app/pages/2_Evidence.py", processed_fixture_dir, monkeypatch)
+    text = " ".join(m.value for m in at.markdown).lower()
+    assert "duplicate-matching precision and recall:** not measured. reason:" in text
+    assert "normcheck audit agreement:** not measured. reason:" in text
+    assert "1% – 5%" in text and "modelled estimate" in text and "public-charging share" in text
+    assert "unverified" in text  # the NormCheck rule is verified: false
+    assert "share kept" in text
+
+
+def test_screener_outside_pilot(processed_fixture_dir, monkeypatch):
+    at = _app("app/pages/3_Screener.py", processed_fixture_dir, monkeypatch)
+    at.number_input(key="lat").set_value(28.61)
+    at.number_input(key="lon").set_value(77.21).run()
+    assert not at.exception
+    assert "Outside pilot coverage" in _text(at)
+
+
+def test_screener_inside_pilot_labels_use_and_category_note(processed_fixture_dir, monkeypatch):
+    at = _app("app/pages/3_Screener.py", processed_fixture_dir, monkeypatch)
+    at.number_input(key="lat").set_value(18.51)
+    at.number_input(key="lon").set_value(73.85).run()
+    assert not at.exception
+    text = _text(at)
+    assert "Outside pilot coverage" not in text
+    assert "modelled estimate" in text
+    assert "not an eligibility decision" in text and "PLACEHOLDER" in text
+
+
+def test_home_without_national_inputs_says_not_available(processed_fixture_dir, monkeypatch):
+    at = _app("app/Home.py", processed_fixture_dir, monkeypatch)
+    text = _text(at)
+    assert "not available yet" in text
+    assert "open-data listings, not a census" in text  # the fixture city still has open-data points
+
+
+def test_home_with_state_geometry_shades_and_greys(processed_fixture_dir, tmp_path, monkeypatch):
+    out = tmp_path / "processed"
+    shutil.copytree(processed_fixture_dir, out)
+    # Synthetic states: one with listed stations, one with none (NaN indicator, drawn grey).
+    states = gpd.GeoDataFrame({
+        "state": ["Synthetic North", "Synthetic South"],
+        "stations": [10.0, 0.0],
+        "ev_registered": [5000.0, 800.0],
+        "ev_per_station": [500.0, np.nan],
+        "stations_as_of": ["2026-01-01", "2026-01-01"],
+        "ev_as_of": ["2026-10-31", "2026-10-31"],
+        "open_data_stations": [7.0, 0.0],
+        "ratio": [0.7, np.nan],
+    }, geometry=[box(73, 19, 75, 21), box(73, 17, 75, 19)], crs="EPSG:4326")
+    states.to_parquet(out / "national_states.parquet", index=False)
+    at = _app("app/Home.py", out, monkeypatch)
+    assert not at.exception
+    text = _text(at)
+    assert "official station counts" in text
+    assert "2026-01-01" in text and "2026-10-31" in text
+    assert "no listed stations" in text
+    deck = at.get("deck_gl_json_chart")[0].proto.json
+    assert "http" not in deck and "mapProvider" not in deck
+    layer = next(lyr for lyr in json.loads(deck)["layers"] if lyr["id"] == "states")
+    fills = {f["properties"]["label"]: f["properties"]["fill"] for f in layer["data"]["features"]}
+    south = next(v for k, v in fills.items() if k.startswith("Synthetic South"))
+    north = next(v for k, v in fills.items() if k.startswith("Synthetic North"))
+    assert south[:3] == [200, 200, 200] and north[:3] != [200, 200, 200]
+    tables = [pd.DataFrame(d.value) for d in at.dataframe]
+    assert any({"state", "open_data_stations"} <= set(t.columns) for t in tables)
