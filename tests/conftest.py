@@ -69,15 +69,15 @@ def tiny_sites(tiny_records, tiny_boundary, settings):
 
 @pytest.fixture
 def tiny_demand(tiny_cells):
-    # Temporary hand-built frame matching `demand_cells`; Task 13 switches to
-    # allocate(). 1000 kWh/day (car) and 200 kWh/day (low_power), equal weights.
-    rows = []
-    for cls, total in (("car", 1000.0), ("low_power", 200.0)):
-        for year in (2026, 2030):
-            for c in tiny_cells["cell"]:
-                v = total / len(tiny_cells)
-                rows.append((c, cls, year, v * 0.8, v, v * 1.2, True))
-    return pd.DataFrame(
-        rows,
-        columns=["cell", "charger_class", "year", "kwh_p10", "kwh_p50", "kwh_p90", "in_coverage"],
+    from evidence.wattneed.allocate import allocate
+
+    # Equal weights over tiny_cells; p10 = p50 = p90 citywide kWh/day.
+    weights = pd.Series(1.0 / len(tiny_cells), index=tiny_cells["cell"].to_numpy())
+    summary = pd.DataFrame(
+        [
+            {"charger_class": cls, "year": year, "kwh_p10": total, "kwh_p50": total, "kwh_p90": total}
+            for cls, total in (("car", 1000.0), ("low_power", 200.0))
+            for year in (2026, 2030)
+        ]
     )
+    return allocate(summary, weights)
