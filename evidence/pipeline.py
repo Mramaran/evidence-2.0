@@ -1,0 +1,544 @@
+"""End-to-end pipeline: raw snapshots -> every file the dashboard reads in data/processed/.
+
+    python -m evidence.pipeline [--raw-root data/raw] [--out-root data/processed] [--settings config/defaults.yaml]
+
+Real-data layout (plan Task 3; not yet exercised, because no real data has been
+delivered). Each source lives under ``data/raw/<source>/<YYYY-MM-DD>/`` and the
+latest dated folder per source is used; a file may also sit directly in
+``data/raw/<source>/``. Every file must be registered in ``data/manifest.csv``,
+otherwise ``run`` refuses to start.
+
+- ``ocm/<date>/*.json``: Open Charge Map POI lists (required unless OSM is present).
+- ``osm/<date>/charging_station.geojson`` (required unless OCM is present); optional
+  ``fuel.geojson``, ``parking.geojson``, ``government.geojson``,
+  ``substation.geojson``, ``major_roads.geojson``.
+- ``bee/<date>/*.csv``: BEE list (``normalise_bee`` is not implemented; see Task 5).
+- ``boundaries/<date>/pmc.geojson`` and ``pcmc.geojson`` (required; their union is the
+  pilot boundary); optional ``india_states.geojson`` with a ``state`` column and
+  ``maharashtra_districts.geojson`` with a ``district`` column.
+- ``population/<date>/*.tif``: gridded population raster (required).
+- ``vahan/<date>/registrations.csv`` in the ``registrations`` contract (required);
+  optional ``state_ev_registrations.csv`` (state, ev_registered, as_of) and
+  ``mh_rto_ev_registrations.csv`` (rto_code, ev_registered, as_of).
+- ``national/<date>/state_station_counts.csv`` (state, stations, as_of, source_ref), optional.
+
+Hand labels are read from ``data/labels/pairs.csv`` and ``data/labels/normcheck_audit.csv``
+when present (the folder beside ``raw_root``).
+
+With ``fixtures`` (in-memory frames, see ``tests/conftest.py``) nothing is read from
+``data/raw`` or ``data/labels`` and the manifest is not checked. Optional fixture keys
+``pairs_labels`` and ``normcheck_audit`` stand in for the label files.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import shutil
+from datetime import date, datetime
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import shapely
+
+from evidence.config import load_settings
+from evidence.gap.accessibility import accessibility, distance_matrix, site_supply_kwh, weighted_gini
+from evidence.gap.expected_use import (
+    allocate_demand_to_sites, cell_expected_use, citywide_use, implied_public_share, new_charger_use,
+)
+from evidence.geo import cells_for_boundary, square_grid
+from evidence.national.states import (
+    canonical_state, count_by_area, district_indicator, national_points, official_vs_open, state_indicator,
+)
+from evidence.normcheck.registry import load_rules
+from evidence.normcheck.urban_grid import audit_agreement, evaluate_urban_grid, inherit_to_cells
+from evidence.provenance import COLUMNS as MANIFEST_COLUMNS
+from evidence.provenance import verify_manifest
+from evidence.sites.candidates import criteria, load_candidates
+from evidence.sites.score import rank_stability, score_candidates
+from evidence.sites.screener import load_categories
+from evidence.truecount.completeness import register_completeness
+from evidence.truecount.dedup import candidate_pairs, cluster_sites, match_pairs
+from evidence.truecount.metrics import matching_metrics
+from evidence.truecount.normalise import combine, normalise_bee, normalise_ocm, normalise_osm, validate_coords
+from evidence.truecount.tiers import SITE_COLUMNS, build_sites
+from evidence.verdict.engine import decide, headline, need_thresholds
+from evidence.verdict.stability import demand_scales, threshold_flips, verdict_stability
+from evidence.wattneed.allocate import allocate, cell_weights, population_per_cell
+from evidence.wattneed.energy import load_parameters, sensitivity, simulate_daily_kwh, summarise, to_class_draws
+from evidence.wattneed.fleet import active_fleet, validate_registrations
+from evidence.wattneed.forecast import backtest, forecast_registrations
+
+_ROOT = Path(__file__).resolve().parent.parent
+_TIERS = ["A", "B", "C", "D"]
+_FLIP_PARAMS = ["need_high_quantile", "need_low_quantile", "access_low", "very_low", "moderate"]
+_VERDICT_COLUMNS = ["cell", "charger_class", "year", "verdict", "reasons", "confidence", "stability", "conflict"]
+_STATE_COLUMNS = ["state", "stations", "ev_registered", "ev_per_station", "stations_as_of", "ev_as_of",
+                  "open_data_stations", "ratio"]
+_DISTRICT_COLUMNS = ["district", "open_data_stations", "ev_registered", "ev_per_station"]
+_PAIR_FIELDS = ["name", "operator", "lat", "lon", "power_kw"]
+
+
+# --- reading real data ------------------------------------------------------------
+
+def _source_dir(raw_root: Path, source: str) -> Path:
+    """Latest dated folder of a source, or the source folder itself when it has none."""
+    base = raw_root / source
+    dated = sorted(p for p in base.glob("????-??-??") if p.is_dir()) if base.exists() else []
+    return dated[-1] if dated else base
+
+
+def _find(raw_root: Path, source: str, pattern: str) -> list[Path]:
+    d = _source_dir(raw_root, source)
+    return sorted(p for p in d.glob(pattern) if p.is_file()) if d.exists() else []
+
+
+def _optional(raw_root: Path, source: str, name: str) -> Path | None:
+    found = _find(raw_root, source, name)
+    return found[0] if found else None
+
+
+def _required(raw_root: Path, source: str, pattern: str) -> list[Path]:
+    found = _find(raw_root, source, pattern)
+    if not found:
+        raise FileNotFoundError(f"no {pattern} under {raw_root / source} (see plan Task 3)")
+    return found
+
+
+def _snapshot_ids(manifest: Path) -> dict[Path, str]:
+    if not manifest.exists():
+        return {}
+    base = manifest.resolve().parent
+    with manifest.open(newline="", encoding="utf-8") as fh:
+        return {(base / r["path"]).resolve(): r["snapshot_id"] for r in csv.DictReader(fh)}
+
+
+def _read_geo(path: Path | None):
+    return None if path is None else gpd.read_file(path)
+
+
+def _load_raw(raw_root: Path) -> dict:
+    """The same keys as the test fixture bundle, read from data/raw (plus optional national inputs)."""
+    sid = _snapshot_ids(raw_root.parent / "manifest.csv")
+
+    def snap(p: Path) -> str:
+        return sid.get(p.resolve(), "unregistered")
+
+    frames = []
+    for p in _find(raw_root, "ocm", "*.json"):
+        with p.open(encoding="utf-8") as fh:
+            frames.append(normalise_ocm(json.load(fh), snap(p)))
+    osm_chargers = _optional(raw_root, "osm", "charging_station.geojson")
+    if osm_chargers is not None:
+        frames.append(normalise_osm(gpd.read_file(osm_chargers), snap(osm_chargers)))
+    for p in _find(raw_root, "bee", "*.csv"):
+        frames.append(normalise_bee(pd.read_csv(p), snap(p)))
+    if not frames:
+        raise FileNotFoundError(f"no charger records under {raw_root} (ocm/*.json or osm/charging_station.geojson)")
+
+    bounds = [gpd.read_file(_required(raw_root, "boundaries", name)[0]).to_crs("EPSG:4326")
+              for name in ("pmc.geojson", "pcmc.geojson")]
+    boundary = shapely.union_all([g.geometry.union_all() for g in bounds])
+
+    def table(source: str, name: str, **kw):
+        p = _optional(raw_root, source, name)
+        return None if p is None else pd.read_csv(p, **kw)
+
+    return {
+        "boundary": boundary,
+        "records": combine(*frames),
+        "registrations": pd.read_csv(_required(raw_root, "vahan", "registrations.csv")[0],
+                                     dtype={"month": str, "rto_code": str}),
+        "population_raster": _required(raw_root, "population", "*.tif")[0],
+        "candidates": {k: _read_geo(_optional(raw_root, "osm", f"{k}.geojson"))
+                       for k in ("fuel", "parking", "government")},
+        "roads": _read_geo(_optional(raw_root, "osm", "major_roads.geojson")),
+        "substations": _read_geo(_optional(raw_root, "osm", "substation.geojson")),
+        "state_stations": table("national", "state_station_counts.csv"),
+        "state_evs": table("vahan", "state_ev_registrations.csv"),
+        "mh_rto_evs": table("vahan", "mh_rto_ev_registrations.csv", dtype={"rto_code": str}),
+        "india_states": _read_geo(_optional(raw_root, "boundaries", "india_states.geojson")),
+        "mh_district_bounds": _read_geo(_optional(raw_root, "boundaries", "maharashtra_districts.geojson")),
+    }
+
+
+def _read_labels(labels_dir: Path) -> dict:
+    out = {}
+    for key, name in (("pairs_labels", "pairs.csv"), ("normcheck_audit", "normcheck_audit.csv")):
+        p = labels_dir / name
+        if p.exists():
+            out[key] = pd.read_csv(p)
+    return out
+
+
+# --- JSON and file helpers --------------------------------------------------------
+
+def _clean(value):
+    """JSON-safe copy: NaN/inf -> None, numpy scalars -> Python, dates -> ISO strings."""
+    if isinstance(value, dict):
+        return {str(k): _clean(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_clean(v) for v in value]
+    if isinstance(value, (np.bool_, bool)):
+        return bool(value)
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (float, np.floating)):
+        return float(value) if math.isfinite(value) else None
+    if isinstance(value, (datetime, date, pd.Timestamp)):
+        return value.isoformat()
+    if value is not None and not isinstance(value, (str, int)) and pd.isna(value):
+        return None
+    return value
+
+
+def _write_json(path: Path, obj) -> None:
+    path.write_text(json.dumps(_clean(obj), indent=2, allow_nan=False), encoding="utf-8")
+
+
+def _write_geojson(path: Path, gdf, keep: tuple[str, ...] = ()) -> None:
+    if gdf is None or len(gdf) == 0:
+        path.write_text(json.dumps({"type": "FeatureCollection", "features": []}), encoding="utf-8")
+        return
+    g = gdf.to_crs("EPSG:4326") if gdf.crs is not None else gdf.set_crs("EPSG:4326")
+    cols = [c for c in keep if c in g.columns]
+    path.write_text(g[cols + [g.geometry.name]].to_json(), encoding="utf-8")
+
+
+def _write_table(path: Path, df: pd.DataFrame) -> None:
+    if isinstance(df, gpd.GeoDataFrame):
+        df.to_parquet(path, index=False)
+    else:
+        pd.DataFrame(df).to_parquet(path, index=False)
+
+
+# --- pipeline stages --------------------------------------------------------------
+
+def _pilot_area(boundary, settings):
+    """Pilot boundary buffered by the largest must-have catchment, so border supply serves border cells."""
+    km = max(settings["gap"]["catchment_km"][c] for c in settings["classes"]["must_have"])
+    s = gpd.GeoSeries([boundary], crs="EPSG:4326").to_crs(epsg=settings["pilot"]["utm_epsg"])
+    return s.buffer(km * 1000.0).to_crs("EPSG:4326").iloc[0]
+
+
+def _pairs_table(pairs: pd.DataFrame, records: pd.DataFrame) -> pd.DataFrame:
+    """Candidate pairs with both records' fields (for scripts/make_label_sheet.py)."""
+    info = records.set_index(records["record_id"].astype(str))[_PAIR_FIELDS]
+    out = pairs.copy()
+    for side in ("a", "b"):
+        part = info.reindex(out[f"record_id_{side}"].astype(str).to_numpy())
+        for f in _PAIR_FIELDS:
+            out[f"{f}_{side}"] = part[f].to_numpy()
+    return out
+
+
+def _monthly(reg: pd.DataFrame, segment: str) -> pd.Series:
+    s = reg[reg["segment"] == segment].groupby("month")["registrations"].sum()
+    s.index = pd.PeriodIndex(s.index, freq="M")
+    full = pd.period_range(s.index.min(), s.index.max(), freq="M")
+    return s.reindex(full, fill_value=0.0).astype(float)
+
+
+def _fleets(reg: pd.DataFrame, years: list[int], scrappage: float, min_history: int) -> dict[int, dict]:
+    """Active fleet per year: the first year as of the latest month; later years add the forecast to December."""
+    latest = reg["month"].max()
+    fleets = {years[0]: active_fleet(reg, latest, scrappage).to_dict()}
+    for year in years[1:]:
+        end = f"{year}-12"
+        horizon = (pd.Period(end, freq="M") - pd.Period(latest, freq="M")).n
+        parts = [reg[["month", "segment", "registrations"]]]
+        if horizon > 0:
+            for seg in sorted(reg["segment"].unique()):
+                f = forecast_registrations(_monthly(reg, seg), horizon, min_history)
+                parts.append(pd.DataFrame({"month": f.index.strftime("%Y-%m"), "segment": seg,
+                                           "registrations": f.to_numpy()}))
+        ext = pd.concat(parts, ignore_index=True)
+        fleets[year] = active_fleet(ext, end, scrappage).to_dict()
+    return fleets
+
+
+def _verdict_inputs(cells, demand_cells, sites, rule, settings) -> pd.DataFrame:
+    gap = settings["gap"]
+    det = gap["detour_factor"]
+    use_on = bool(settings["features"]["expected_use"])
+    located = sites[sites["lat"].notna() & sites["lon"].notna()]
+    qualified = located[located["qualified"].astype(bool)]
+    unverified = located[~located["qualified"].astype(bool)]
+    centres = cells[["cell", "lat", "lon"]]
+    frames = []
+    for (cls, year), dem in demand_cells.groupby(["charger_class", "year"], sort=False):
+        dem = dem.merge(centres, on="cell", how="left").reset_index(drop=True)
+        own = qualified[qualified["charger_class"] == cls].reset_index(drop=True)
+        others = qualified[qualified["charger_class"] != cls]
+        d0 = gap["catchment_km"][cls]
+        reach = distance_matrix(dem, own, det) <= d0
+        unv_reach = distance_matrix(dem, unverified, det) <= d0
+        out = dem[["cell", "charger_class", "year", "in_coverage", "kwh_p10", "kwh_p50", "kwh_p90"]].copy()
+        out["access"] = accessibility(dem, own, d0, det).to_numpy()
+        out["n_qualified_reach"] = reach.sum(axis=1).astype(int)
+        out["n_unverified_reach"] = unv_reach.sum(axis=1).astype(int)
+        out["site_in_cell"] = dem["cell"].isin(set(own["cell"])).to_numpy()
+        out["other_class_site_in_cell"] = dem["cell"].isin(set(others["cell"])).to_numpy()
+        out["any_unknown_state_reach"] = (reach & (own["state"] == "unknown").to_numpy()[None, :]).any(axis=1)
+        if use_on:
+            out["expected_use"] = cell_expected_use(dem, own, d0, det).to_numpy()
+            kw = settings["expected_use"]["standard_kw"][cls]
+            out["new_charger_use"] = [new_charger_use(dem, own, row, kw, settings, d0)
+                                      for _, row in dem.iterrows()]
+        else:
+            out["expected_use"] = np.nan
+            out["new_charger_use"] = np.nan
+        out["unreached_kwh"] = allocate_demand_to_sites(dem, own, d0, det)[1].to_numpy()
+        out["rule_result"] = dem["cell"].map(rule).fillna("unknown").to_numpy()
+        out["n_tier_a_reach"] = (reach & (own["tier"] == "A").to_numpy()[None, :]).sum(axis=1).astype(int)
+        frames.append(out)
+    vi = pd.concat(frames, ignore_index=True)
+    vi["year"] = vi["year"].astype(int)
+    return vi
+
+
+def _candidates(inputs, verdicts, vi, settings) -> tuple[pd.DataFrame, float | None]:
+    c = inputs.get("candidates") or {}
+    cands = load_candidates(c.get("fuel"), c.get("parking"), c.get("government"),
+                            settings["pilot"]["h3_resolution"])
+    cfg = settings["sites"]
+    frames, stabilities = [], []
+    for cls in settings["classes"]["must_have"]:
+        for year in settings["pilot"]["years"]:
+            crit = criteria(cands, verdicts, vi, inputs.get("roads"), inputs.get("substations"), settings, cls, year)
+            scored = score_candidates(crit, cfg["weights"])
+            scored["charger_class"] = cls
+            scored["year"] = year
+            frames.append(scored)
+            if len(crit):
+                stabilities.append(rank_stability(crit, cfg["weights"], cfg["rank_perturbation"], cfg["top_n"]))
+    nonempty = [f for f in frames if len(f)]
+    table = pd.concat(nonempty, ignore_index=True) if nonempty else frames[0]
+    stabilities = [s for s in stabilities if not pd.isna(s)]
+    return table, (min(stabilities) if stabilities else None)
+
+
+def _national(inputs, records, settings):
+    points = national_points(records, settings)
+    states = pd.DataFrame({c: pd.Series(dtype=object) for c in _STATE_COLUMNS})
+    if inputs.get("state_stations") is not None and inputs.get("state_evs") is not None:
+        aliases = pd.read_csv(_ROOT / "config" / "state_names.csv")
+        ind = state_indicator(inputs["state_stations"], inputs["state_evs"], aliases)
+        bounds = inputs.get("india_states")
+        if bounds is not None and len(bounds):
+            bounds = bounds.assign(state=canonical_state(bounds["state"], aliases).to_numpy())
+            ovo = official_vs_open(ind, count_by_area(points, bounds, "state"))
+            ind = ind.merge(ovo[["state", "open_data_stations", "ratio"]], on="state", how="left")
+            geo = bounds[["state", "geometry"]].to_crs("EPSG:4326").dissolve(by="state").reset_index()
+            states = gpd.GeoDataFrame(ind.merge(geo, on="state", how="left"), geometry="geometry", crs="EPSG:4326")
+        else:
+            ind["open_data_stations"] = np.nan  # no state boundaries: open-data counts not measured
+            ind["ratio"] = np.nan
+            states = ind[_STATE_COLUMNS]
+    districts = pd.DataFrame({c: pd.Series(dtype=object) for c in _DISTRICT_COLUMNS})
+    dbounds = inputs.get("mh_district_bounds")
+    if dbounds is not None and len(dbounds):
+        rto_evs = inputs.get("mh_rto_evs")
+        if rto_evs is None:
+            rto_evs = pd.DataFrame({"rto_code": pd.Series(dtype=str), "ev_registered": pd.Series(dtype=float)})
+        rto_district = pd.read_csv(_ROOT / "config" / "mh_rto_district.csv", dtype=str)
+        ind = district_indicator(points, dbounds, rto_evs[["rto_code", "ev_registered"]], rto_district)
+        geo = dbounds[["district", "geometry"]].to_crs("EPSG:4326").dissolve(by="district").reset_index()
+        districts = gpd.GeoDataFrame(ind.merge(geo, on="district", how="left"), geometry="geometry",
+                                     crs="EPSG:4326")
+    return states, points, districts
+
+
+def _flips(vi, settings, completeness) -> dict:
+    step = settings["verdict"]["flip_step_relative"]
+    covered = int(vi["in_coverage"].astype("boolean").fillna(False).sum())
+    out = {}
+    for param in _FLIP_PARAMS:
+        base = settings["verdict"].get(param, settings["expected_use"]["bands"].get(param))
+        up = threshold_flips(vi, settings, completeness, param, base * (1 + step))
+        down = threshold_flips(vi, settings, completeness, param, base * (1 - step))
+        out[param] = {
+            "up": up, "down": down,
+            "share_kept_up": 1 - up / covered if covered else None,
+            "share_kept_down": 1 - down / covered if covered else None,
+        }
+    return out
+
+
+def _public_share_p50(sim: pd.DataFrame, segment_class: dict, cls: str) -> float | None:
+    s = sim[sim["segment"].map(segment_class) == cls]
+    if s.empty:
+        return None
+    g = s.assign(w=s["kwh_day"] * s["public_share"]).groupby("draw")[["w", "kwh_day"]].sum()
+    share = (g["w"] / g["kwh_day"].where(g["kwh_day"] > 0)).dropna()
+    return float(share.median()) if len(share) else None
+
+
+# --- the run ----------------------------------------------------------------------
+
+def run(settings: dict, raw_root="data/raw", out_root="data/processed", fixtures: dict | None = None) -> dict:
+    """Build every processed file; return the measured numbers written to metrics.json."""
+    raw_root, out = Path(raw_root), Path(out_root)
+    manifest = raw_root.parent / "manifest.csv"
+    if fixtures is None:
+        problems = verify_manifest(manifest, raw_root)
+        if problems:
+            raise RuntimeError("data/raw does not match the manifest: " + "; ".join(problems))
+        inputs = _load_raw(raw_root)
+        inputs.update(_read_labels(raw_root.parent / "labels"))
+    else:
+        inputs = fixtures
+    out.mkdir(parents=True, exist_ok=True)
+
+    params = load_parameters(_ROOT / "config" / "parameters.yaml")
+    must = list(settings["classes"]["must_have"])
+    years = [int(y) for y in settings["pilot"]["years"]]
+    res = settings["pilot"]["h3_resolution"]
+    tc, wn, vcfg = settings["truecount"], settings["wattneed"], settings["verdict"]
+    seg_class = {s: c for s, c in settings["segment_class"].items() if c in must}
+    today = date.today()
+
+    # TrueCount: pilot register (records outside the buffered pilot area are left out).
+    boundary = inputs["boundary"]
+    records = inputs["records"].copy()
+    checked = validate_coords(records, _pilot_area(boundary, settings))
+    n_outside = int((checked["coord_issue"] == "outside_area").sum())
+    pilot = checked[checked["coord_issue"] != "outside_area"].reset_index(drop=True)
+    pairs = match_pairs(candidate_pairs(pilot, tc["sample_distance_m"]), settings)
+    sites = build_sites(pilot, cluster_sites(pilot, pairs[pairs["is_match"].astype(bool)]), settings, today)
+    completeness = register_completeness(sites, "ocm", "osm")
+    comp = completeness["completeness_upper"]
+
+    # Geography and NormCheck.
+    cells = cells_for_boundary(boundary, res)
+    squares = evaluate_urban_grid(square_grid(boundary, settings["pilot"]["utm_epsg"], 1000), sites, comp, settings)
+    rule = inherit_to_cells(cells, squares)
+
+    # WattNeed: fleet, forecast, Monte Carlo energy, spread to cells.
+    reg = validate_registrations(inputs["registrations"])
+    reg = reg[reg["segment"].isin(seg_class)].reset_index(drop=True)
+    scrappage = float(params["shared"]["scrappage_rate"]["mode"])
+    fleets = _fleets(reg, years, scrappage, wn["min_history_months"])
+    sims = {y: simulate_daily_kwh(fleets[y], params, wn["mc_draws"], wn["seed"]) for y in years}
+    citywide_draws = pd.concat([to_class_draws(sims[y], seg_class, y) for y in years], ignore_index=True)
+    if "population" in inputs:
+        population = inputs["population"]
+    else:
+        population = population_per_cell(inputs["population_raster"], cells)
+    weights = cell_weights(population.reindex(cells["cell"].to_numpy()))
+    demand_cells = allocate(summarise(citywide_draws), weights)
+    demand_cells["year"] = demand_cells["year"].astype(int)
+
+    # Gap, expected use, verdicts.
+    sites_s = sites.assign(supply_kwh=site_supply_kwh(sites, settings).to_numpy())
+    vi = _verdict_inputs(cells, demand_cells, sites_s, rule, settings)
+    thresholds = need_thresholds(vi, settings)
+    verdicts = decide(vi, settings, comp, thresholds)
+    scales = demand_scales(citywide_draws, vcfg["stability_draws"], wn["seed"])
+    verdicts["stability"] = verdict_stability(vi, scales, settings, comp, thresholds)
+    verdicts = verdicts[_VERDICT_COLUMNS]
+    head = headline(verdicts, must)
+    candidates, rank_stab = _candidates(inputs, verdicts, vi, settings)
+    states, points, districts = _national(inputs, records, settings)
+
+    # Metrics.
+    in_pilot = sites_s[sites_s["lat"].notna()]
+    in_pilot = in_pilot[shapely.covers(boundary, shapely.points(in_pilot["lon"], in_pilot["lat"]))]
+    first = years[0]
+    citywide, implied = {}, {}
+    for cls in must:
+        dem = demand_cells[(demand_cells["charger_class"] == cls) & (demand_cells["year"] == first)]
+        sup = in_pilot[in_pilot["qualified"].astype(bool) & (in_pilot["charger_class"] == cls)]["supply_kwh"]
+        cw = citywide_use(float(dem["kwh_p50"].sum(skipna=True)), float(sup.sum()))
+        citywide[cls] = cw
+        share = _public_share_p50(sims[first], seg_class, cls)
+        implied[cls] = (list(implied_public_share(cw, share, settings["expected_use"]["published_range"]))
+                        if cw and share is not None else None)
+    gini = {}
+    for cls in must:
+        gini[cls] = {}
+        for year in years:
+            g = vi[(vi["charger_class"] == cls) & (vi["year"] == year) & vi["in_coverage"].astype(bool)]
+            gini[cls][str(year)] = weighted_gini(g["access"], g["kwh_p50"])
+    ages = (pd.Timestamp(today) - pd.to_datetime(pilot["last_updated"])).dt.days.dropna()
+    matching = None
+    if inputs.get("pairs_labels") is not None:
+        lab = inputs["pairs_labels"].drop(columns=["is_match"], errors="ignore")
+        lab = lab.astype({"record_id_a": str, "record_id_b": str})
+        cur = pairs[["record_id_a", "record_id_b", "is_match"]].astype({"record_id_a": str, "record_id_b": str})
+        lab = lab.merge(cur, on=["record_id_a", "record_id_b"], how="left")
+        # A labelled pair that is no longer a candidate pair is not matched by the current rules.
+        lab["is_match"] = lab["is_match"].astype("boolean").fillna(False).astype(bool)
+        matching = matching_metrics(lab)
+    audit = inputs.get("normcheck_audit")
+    metrics = {
+        "tier_shares": (sites["tier"].value_counts(normalize=True).reindex(_TIERS, fill_value=0.0).to_dict()
+                        if len(sites) else None),
+        "coord_valid_rate": float((pilot["coord_issue"] == "none").mean()) if len(pilot) else None,
+        "record_age_days_median": float(ages.median()) if len(ages) else None,
+        "completeness": completeness,
+        "matching": matching,
+        "backtest": {seg: backtest(_monthly(reg, seg), wn["holdout_months"], wn["min_history_months"])
+                     for seg in sorted(reg["segment"].unique())},
+        "sensitivity_top3": sensitivity(sims[first]).head(3).to_dict("records"),
+        "gini": gini,
+        "citywide_use_2026": citywide,
+        "implied_public_share": implied,
+        "verdict_counts": verdicts["verdict"].value_counts().to_dict(),
+        "stability_mean": float(verdicts["stability"].mean()),
+        "flips": _flips(vi, settings, comp),
+        "rank_stability": rank_stab,
+        "normcheck_agreement": audit_agreement(squares, audit) if audit is not None else None,
+        "n_synthetic_records": int(records["is_synthetic"].astype(bool).sum()),
+        "n_outside_area": n_outside,
+    }
+    metrics = _clean(metrics)
+
+    # Write.
+    _write_table(out / "sites.parquet", sites[SITE_COLUMNS])
+    _write_table(out / "pairs.parquet", _pairs_table(pairs, pilot))
+    _write_geojson(out / "cells.geojson", cells, ("cell", "lat", "lon"))
+    _write_geojson(out / "squares.geojson", squares, ("square_id", "result", "confidence"))
+    _write_geojson(out / "boundary.geojson",
+                   gpd.GeoDataFrame({"name": [settings["pilot"]["name"]]}, geometry=[boundary], crs="EPSG:4326"),
+                   ("name",))
+    _write_geojson(out / "major_roads.geojson", inputs.get("roads"), ("name", "highway"))
+    _write_table(out / "demand_cells.parquet", demand_cells)
+    _write_table(out / "citywide_draws.parquet", citywide_draws)
+    _write_table(out / "verdict_inputs.parquet", vi)
+    _write_table(out / "verdicts.parquet", verdicts)
+    _write_table(out / "headline.parquet", head)
+    _write_table(out / "candidates.parquet", candidates)
+    _write_table(out / "national_states.parquet", states)
+    _write_table(out / "national_points.parquet", points)
+    _write_table(out / "mh_districts.parquet", districts)
+    if fixtures is None and manifest.exists():
+        shutil.copyfile(manifest, out / "sources.csv")
+    else:
+        (out / "sources.csv").write_text(",".join(MANIFEST_COLUMNS) + "\n", encoding="utf-8")
+    _write_json(out / "assumptions.json", {
+        "settings": settings,
+        "parameters": params,
+        "rules": load_rules(),
+        "pm_edrive": load_categories(),
+        "fixture_run": fixtures is not None,
+    })
+    _write_json(out / "metrics.json", metrics)
+    return metrics
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description="Run the EVidence pipeline on data/raw")
+    ap.add_argument("--raw-root", default="data/raw")
+    ap.add_argument("--out-root", default="data/processed")
+    ap.add_argument("--settings", default="config/defaults.yaml")
+    args = ap.parse_args(argv)
+    metrics = run(load_settings(args.settings), args.raw_root, args.out_root)
+    print(json.dumps(metrics["verdict_counts"], indent=2))
+
+
+if __name__ == "__main__":
+    main()

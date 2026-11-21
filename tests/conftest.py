@@ -19,13 +19,11 @@ def settings():
     return load_settings()
 
 
-@pytest.fixture
-def tiny_boundary():
+def _tiny_boundary():
     return box(73.84, 18.50, 73.87, 18.53)
 
 
-@pytest.fixture
-def tiny_records():
+def _tiny_records():
     nan = np.nan
     # (record_id, name, lat, lon, power_kw, connectors, n_ports, state)
     rows = [
@@ -47,6 +45,16 @@ def tiny_records():
     df["is_synthetic"] = True
     df["coord_issue"] = None
     return df[_RECORD_COLUMNS]
+
+
+@pytest.fixture
+def tiny_boundary():
+    return _tiny_boundary()
+
+
+@pytest.fixture
+def tiny_records():
+    return _tiny_records()
 
 
 @pytest.fixture
@@ -81,3 +89,38 @@ def tiny_demand(tiny_cells):
         ]
     )
     return allocate(summary, weights)
+
+
+def _synthetic_registrations() -> pd.DataFrame:
+    """36 synthetic months (2023-11 .. 2026-10) for one synthetic RTO, three segments, with growth."""
+    months = pd.period_range("2023-11", "2026-10", freq="M").strftime("%Y-%m")
+    start = {"e2w": 400.0, "e3w": 60.0, "ecar": 80.0}
+    growth = {"e2w": 12.0, "e3w": 2.0, "ecar": 3.0}
+    rows = [
+        {"rto_code": "SYN01", "state": "Synthetic", "month": m, "segment": seg,
+         "registrations": start[seg] + growth[seg] * i, "imputed": False}
+        for seg in start for i, m in enumerate(months)
+    ]
+    return pd.DataFrame(rows)
+
+
+@pytest.fixture(scope="session")
+def fixture_bundle():
+    """In-memory inputs for `evidence.pipeline.run(..., fixtures=...)`. Everything is synthetic."""
+    import geopandas as gpd
+
+    boundary = _tiny_boundary()
+    cells = cells_for_boundary(boundary, 8)
+
+    def empty():
+        return gpd.GeoDataFrame({"name": pd.Series(dtype=str)}, geometry=[], crs="EPSG:4326")
+
+    return {
+        "boundary": boundary,
+        "records": _tiny_records(),
+        "registrations": _synthetic_registrations(),
+        "population": pd.Series(1000.0, index=cells["cell"].to_numpy(), name="population"),
+        "candidates": {"fuel": empty(), "parking": empty(), "government": empty()},
+        "roads": empty(),
+        "substations": empty(),
+    }
