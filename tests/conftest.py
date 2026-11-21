@@ -5,6 +5,7 @@ import pytest
 from shapely.geometry import box
 
 from evidence.config import load_settings
+from evidence.geo import cells_for_boundary
 
 _RECORD_COLUMNS = [
     "record_id", "source", "name", "operator", "lat", "lon", "power_kw",
@@ -49,13 +50,8 @@ def tiny_records():
 
 
 @pytest.fixture
-def tiny_cells():
-    # Temporary hand-built frame; Task 4 switches to cells_for_boundary.
-    return pd.DataFrame({
-        "cell": ["cell_a", "cell_b", "cell_c", "cell_d"],
-        "lat": [18.505, 18.505, 18.520, 18.520],
-        "lon": [73.845, 73.860, 73.845, 73.860],
-    })
+def tiny_cells(tiny_boundary):
+    return cells_for_boundary(tiny_boundary, 8)
 
 
 @pytest.fixture
