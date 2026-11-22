@@ -2,6 +2,7 @@ import h3
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pytest
 from shapely.geometry import LineString, Point, Polygon
 
 from evidence.sites.candidates import criteria, load_candidates
@@ -95,7 +96,7 @@ def test_criteria_ring1_filter_target_cell_and_normalisation(settings):
         "cell": [home, h3.latlng_to_cell(18.53, 73.86, 8), far]})
     own = cands.loc[1, "cell"]
     verdicts = _verdicts({n1: "build", n2: "upgrade", own: "build", far: "dont_build", home: "verify_first"})
-    vi = _inputs(list(verdicts["cell"]), [100.0, 300.0, 200.0, 50.0, 10.0], ["fail", "unknown", "pass", "pass", "pass"])
+    vi = _inputs(list(verdicts["cell"]), [100.0, 300.0, 200.0, 50.0, 10.0], ["fail_no_listed_station", "unknown", "pass", "pass", "pass"])
     out = criteria(cands, verdicts, vi, None, None, settings, "car", 2026)
     assert "far" not in set(out["candidate_id"])
     near = out[out["candidate_id"] == "near"]
@@ -114,7 +115,7 @@ def test_criteria_distances_and_neutral_when_equal(settings):
     cands = pd.DataFrame({"candidate_id": ["p", "q"], "kind": ["fuel", "fuel"], "name": ["", ""],
                           "lat": [lat, lat], "lon": [lon, lon + 0.002], "cell": [home, home]})
     verdicts = _verdicts({home: "build"})
-    vi = _inputs([home], [100.0], ["fail"])
+    vi = _inputs([home], [100.0], ["fail_no_listed_station"])
     road = gpd.GeoDataFrame(geometry=[LineString([(73.8601, 18.50), (73.8601, 18.54)])], crs="EPSG:4326")
     sub = gpd.GeoDataFrame(geometry=[Point(73.8601, 18.52)], crs="EPSG:4326")
     out = criteria(cands, verdicts, vi, road, sub, settings, "car", 2026).set_index("candidate_id")
@@ -132,3 +133,19 @@ def test_criteria_no_target_cells(settings):
     v = _verdicts({cands.loc[0, "cell"]: "dont_build"})
     out = criteria(cands, v, _inputs([cands.loc[0, "cell"]], [1.0], ["pass"]), None, None, settings, "car", 2026)
     assert out.empty and "unmet_demand" in out.columns
+
+def test_coverage_gap_uses_the_rule_result_contract_values(settings):
+    """Final review C1: rule_result is pass / unknown / fail_no_listed_station (the squares contract)."""
+    lat, lon = 18.52, 73.86
+    home = h3.latlng_to_cell(lat, lon, 8)
+    n1, n2 = h3.grid_disk(home, 1)[1:3]
+    cands = pd.DataFrame({"candidate_id": ["c"], "kind": ["fuel"], "name": [""], "lat": [lat], "lon": [lon],
+                          "cell": [home]})
+    verdicts = _verdicts({home: "build", n1: "build", n2: "upgrade"})
+    vi = _inputs([home, n1, n2], [10.0, 10.0, 10.0], ["fail_no_listed_station", "unknown", "pass"])
+    out = criteria(cands, verdicts, vi, None, None, settings, "car", 2026).set_index("target_cell")
+    assert out.loc[home, "coverage_gap"] == 1.0
+    assert out.loc[n1, "coverage_gap"] == 0.5 and out.loc[n2, "coverage_gap"] == 0.0
+    bad = _inputs([home], [10.0], ["fail"])           # not a contract value: refused, never NaN
+    with pytest.raises(ValueError, match="fail"):
+        criteria(cands, _verdicts({home: "build"}), bad, None, None, settings, "car", 2026)

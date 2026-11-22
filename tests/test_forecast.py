@@ -28,3 +28,17 @@ def test_forecast_continues_period_index():
     f = forecast_registrations(s, 12)
     assert f.index[0] == s.index[-1] + 1 and len(f) == 12
     assert f.attrs["method"] == "holt_damped" and (f >= 0).all()
+
+def test_backtest_short_history_is_insufficient_not_a_crash():
+    """Final review I7 (Review Focus 3): history no longer than the holdout."""
+    for n in (3, 6):
+        r = backtest(_s([5.0] * n), 6, 24)
+        assert r == {"wape_model": None, "wape_naive": None, "method": "insufficient_history", "n_train": 0}
+    r = backtest(_s([5.0] * 7), 6, 24)
+    assert r["n_train"] == 1 and r["method"] == "naive_mean"
+
+
+def test_backtest_refuses_zero_holdout():
+    import pytest
+    with pytest.raises(ValueError, match="holdout_months"):
+        backtest(_s([5.0] * 36), 0)

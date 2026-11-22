@@ -86,7 +86,8 @@ def test_official_vs_open_ratio():
     out = official_vs_open(ind, open_counts).set_index("state")
     assert out.loc["Goa", "ratio"] == 0.5
     assert np.isnan(out.loc["Kerala", "ratio"])
-    assert out.loc["Assam", "open_data_stations"] == 0 and out.loc["Assam", "ratio"] == 0
+    # Assam has no count at all (no polygon in the boundary file): missing, never 0 (final review I4/TI-3).
+    assert pd.isna(out.loc["Assam", "open_data_stations"]) and np.isnan(out.loc["Assam", "ratio"])
 
 
 def test_district_without_rto_mapping_stays_missing():
@@ -103,3 +104,14 @@ def test_district_without_rto_mapping_stays_missing():
     out2 = district_indicator(pts, areas, rto_evs, rto_d2).set_index("district")
     assert out2.loc["A", "ev_registered"] == 100
     assert np.isnan(out2.loc["B", "ev_registered"])
+
+def test_state_without_polygon_is_not_measured_but_empty_polygon_is_zero():
+    """A polygon with no points is a real 0; a state missing from the boundary file is not measured."""
+    bounds = gpd.GeoDataFrame({"state": ["Maharashtra", "Goa"]}, geometry=[box(72.6, 15.9, 80.9, 22.1),
+                              box(73.6, 14.9, 74.3, 15.8)], crs="EPSG:4326")
+    pts = pd.DataFrame({"site_id": ["s1", "s2"], "lat": [18.5, 34.15], "lon": [73.85, 77.58], "n_sources": 1})
+    ind = pd.DataFrame({"state": ["Maharashtra", "Goa", "Ladakh"], "stations": [100, 5, 10]})
+    out = official_vs_open(ind, count_by_area(pts, bounds, "state")).set_index("state")
+    assert out.loc["Maharashtra", "open_data_stations"] == 1 and out.loc["Maharashtra", "ratio"] == 0.01
+    assert out.loc["Goa", "open_data_stations"] == 0 and out.loc["Goa", "ratio"] == 0
+    assert pd.isna(out.loc["Ladakh", "open_data_stations"]) and np.isnan(out.loc["Ladakh", "ratio"])

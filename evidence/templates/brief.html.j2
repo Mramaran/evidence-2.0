@@ -24,6 +24,14 @@
 {% if n_synthetic > 0 %}
 <p class="warn">Synthetic data: {{ n_synthetic }} record(s) behind this build are synthetic. These results are not findings about a real place.</p>
 {% endif %}
+{% if placeholder_notice %}
+<p class="warn">{{ placeholder_notice }}</p>
+{% endif %}
+{% if thresholds_moved %}
+<p class="warn">Thresholds moved from the pipeline's cut-offs, so the verdicts below were re-run:
+{% for t in thresholds_moved %}{{ t.name }} {{ t.pipeline }} → {{ t.now }}{% if not loop.last %}; {% endif %}{% endfor %}.
+Stability was measured only at the pipeline's cut-offs and is not shown.</p>
+{% endif %}
 <p class="headline">Headline verdict: {{ headline_label }}</p>
 <p class="muted">The headline is the most action-demanding verdict over the charger classes below.</p>
 
@@ -32,8 +40,9 @@
 <table>
   <tr><th>Why</th><td><ul>{% for r in c.reasons %}<li>{{ r }}</li>{% endfor %}</ul></td></tr>
   <tr><th>Confidence</th><td>{{ c.confidence }}</td></tr>
-  <tr><th>Stability</th><td>same verdict in {{ c.stability }} of demand draws</td></tr>
-  <tr><th>Need (P10 – P50 – P90)</th><td>{{ c.need }}</td></tr>
+  <tr><th>Stability</th><td>{{ c.stability_text }}</td></tr>
+  <tr><th>Numbers behind it</th><td><ul>{% for n in c.numbers %}<li>{{ n }}</li>{% endfor %}</ul></td></tr>
+  <tr><th>Need (P10 – P50 – P90)</th><td>{{ c.need }} ({{ c.need_label }})</td></tr>
   <tr><th>Supply in reach</th><td>{% for tier, n in c.supply.items() %}{{ tier }}: {{ n }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
   {% if c.use_on %}
   <tr><th>Expected use</th><td>{{ c.use_text }}, {{ estimate_label }}{% if c.use_rank %}; {{ c.use_rank }} within the city{% endif %}</td></tr>

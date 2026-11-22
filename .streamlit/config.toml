@@ -1,0 +1,12 @@
+# Streamlit reads this file from the directory it is started in: run the dashboard from the
+# repository root with `streamlit run app/Home.py`.
+# No network call at runtime (plan Global Constraints): no usage telemetry, no first-run prompt.
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[client]
+toolbarMode = "viewer"

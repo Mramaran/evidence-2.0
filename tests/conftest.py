@@ -44,7 +44,11 @@ def _tiny_records():
     df["snapshot_id"] = "fixture-synthetic"
     df["is_synthetic"] = True
     df["coord_issue"] = None
-    return df[_RECORD_COLUMNS]
+    df = df[_RECORD_COLUMNS].copy()
+    # Optional source locality (OCM AddressInfo.Town): attributes the two bad-coordinate records
+    # (Gamma at 0,0 and Delta swapped) to the synthetic pilot city.
+    df["locality"] = "Pune (synthetic)"
+    return df
 
 
 @pytest.fixture

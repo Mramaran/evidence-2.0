@@ -35,3 +35,52 @@ def test_brief_lists_ranked_candidates_with_contributions(brief_fixture):
     assert "Synthetic fuel stop" in html
     assert "road_access" in html and "missing" in html.lower()   # missing factor shown, not scored as zero
     assert f"{scored['score'].iloc[0]:.2f}" in html
+
+def test_brief_flags_placeholder_inputs_and_unverified_rule(brief_fixture):
+    """Final review I1: the exported brief stands alone, so it carries the placeholder notice itself."""
+    html = render_brief(**brief_fixture)
+    assert "Placeholder inputs" in html and "placeholder team assumptions" in html
+    assert "not yet verified against the official text" in html
+    clean = {**brief_fixture["metrics"], "n_placeholder_params": 0, "n_unverified_rules": 0}
+    html = render_brief(**{**brief_fixture, "metrics": clean})
+    assert "Placeholder inputs" not in html and "not yet verified" not in html
+
+
+def test_brief_gives_the_numbers_behind_the_reasons(brief_fixture):
+    """Final review D4 (spec 7.8): accessibility, need and use next to the cut-offs they were tested against."""
+    html = render_brief(**brief_fixture)
+    access_low = brief_fixture["settings"]["verdict"]["access_low"]
+    assert "Numbers behind it" in html and f"(low below {access_low:g})" in html
+    assert "Need P50:" in html and "high from" in html and "low below" in html
+    assert "very low below 2.0%, high from 15%" in html
+    assert "spread to cells by population weight" in html            # final review I6
+
+
+def test_brief_build_reason_says_qualified(brief_fixture):
+    """Final review I5: Build tests qualified sites in the cell, and says so."""
+    html = render_brief(**brief_fixture)
+    assert "no qualified site of any class in the cell" in html
+    assert "no listed site of any class" not in html
+
+
+def test_brief_marks_moved_thresholds_and_drops_stored_stability(brief_fixture):
+    """Final review D1: a brief exported after a slider move says so and does not quote stability."""
+    import copy
+
+    live = copy.deepcopy(brief_fixture["settings"])
+    live["verdict"]["access_low"] = 0.5
+    html = render_brief(**{**brief_fixture, "settings": live}, baseline=brief_fixture["settings"])
+    assert "Thresholds moved" in html and "access_low 1.0 → 0.5" in html
+    assert "not measured at these thresholds" in html and "of demand draws" not in html
+    same = render_brief(**brief_fixture, baseline=brief_fixture["settings"])
+    assert "Thresholds moved" not in same and "of demand draws" in same
+
+
+def test_unknowns_name_unverified_records_in_cell_and_assumed_capacity():
+    from evidence.brief import cell_unknowns
+    row = {"kwh_p50": 10.0, "n_unverified_reach": 1, "any_unknown_state_reach": False, "rule_result": "pass",
+           "expected_use": 0.1, "unverified_site_in_cell": True, "n_assumed_capacity_reach": 2}
+    text = " ".join(cell_unknowns(pd.Series(row), 0.9, True))
+    assert "listed but unverified record" in text and "2 qualified site(s) in reach have an assumed capacity" in text
+    row.update(unverified_site_in_cell=False, n_assumed_capacity_reach=0)
+    assert cell_unknowns(pd.Series(row), 0.9, True) == ["1 unverified record(s) in reach."]

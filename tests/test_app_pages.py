@@ -103,3 +103,45 @@ def test_home_with_state_geometry_shades_and_greys(processed_fixture_dir, tmp_pa
     assert south[:3] == [200, 200, 200] and north[:3] != [200, 200, 200]
     tables = [pd.DataFrame(d.value) for d in at.dataframe]
     assert any({"state", "open_data_stations"} <= set(t.columns) for t in tables)
+
+def test_evidence_page_lists_concrete_flagged_items_and_share_kept_values(processed_fixture_dir, monkeypatch):
+    """Final review TI-1 / M13: concrete flagged items, not the empty-state sentence; real share-kept values."""
+    at = _app("app/pages/2_Evidence.py", processed_fixture_dir, monkeypatch)
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown).lower()
+    assert "parameter e2w.km_day (placeholder)" in text
+    assert "rule mop-2024-urban-grid (unverified" in text
+    assert "no parameter or rule is marked placeholder or unverified" not in text
+    metrics = json.loads((processed_fixture_dir / "metrics.json").read_text())
+    flips = next(pd.DataFrame(d.value) for d in at.dataframe if "share kept (up)" in pd.DataFrame(d.value).columns)
+    shown = dict(zip(flips["cut-off"], flips["share kept (up)"]))
+    def pct(x):                                   # the page's own percentage format
+        x = float(x) * 100.0
+        return f"{x:,.0f}%" if abs(x) >= 100 else f"{x:.3g}%"
+
+    for param, f in metrics["flips"].items():
+        assert shown[param] == pct(f["share_kept_up"])
+
+
+def test_evidence_page_states_modelling_assumptions(processed_fixture_dir, monkeypatch):
+    """Final review I6 (spec 7.4, 7.11): the allocation method and other modelling assumptions are listed."""
+    at = _app("app/pages/2_Evidence.py", processed_fixture_dir, monkeypatch)
+    assert "Modelling assumptions" in [h.value for h in at.header]
+    text = " ".join(m.value for m in at.markdown).lower()
+    assert "allocated by population" in text and "shared.pilot_share" in text and "detour factor" in text
+    assert "registration months imputed as 0" in text and "assumed capacity" in text
+
+
+@pytest.mark.parametrize("page", ["app/Home.py", "app/pages/2_Evidence.py", "app/pages/3_Screener.py",
+                                  "app/pages/1_Pune_Map.py"])
+def test_every_page_banner_flags_placeholder_inputs(page, processed_fixture_dir, monkeypatch):
+    """Final review I1: the shared banner names placeholder parameters and unverified rules on every page."""
+    at = _app(page, processed_fixture_dir, monkeypatch)
+    assert any("Placeholder inputs" in w.value for w in at.warning)
+
+
+def test_screener_rule_check_says_rule_unverified(processed_fixture_dir, monkeypatch):
+    at = _app("app/pages/3_Screener.py", processed_fixture_dir, monkeypatch)
+    at.number_input(key="lat").set_value(18.51)
+    at.number_input(key="lon").set_value(73.85).run()
+    assert "not yet verified against the official text" in _text(at)

@@ -1,4 +1,11 @@
-pilot: {name: "Pune (PMC + PCMC)", h3_resolution: 8, utm_epsg: 32643, years: [2026, 2030]}
+pilot:
+  name: "Pune (PMC + PCMC)"
+  h3_resolution: 8
+  utm_epsg: 32643
+  years: [2026, 2030]
+  # A record with unusable coordinates is kept in the pilot register (as Tier D) when its source
+  # locality names one of these (case-insensitive) or its swapped coordinates fall in the pilot.
+  locality_keywords: [pune, pimpri, chinchwad]
 classes: {must_have: [low_power, car], stretch: [heavy]}
 segment_class: {e2w: low_power, e3w: low_power, ecar: car, ebus: heavy, egoods: heavy}
 truecount:

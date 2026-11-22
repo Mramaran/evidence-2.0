@@ -21,7 +21,9 @@ def evaluate_urban_grid(squares, sites, completeness, settings) -> gpd.GeoDataFr
     s = pd.DataFrame(sites)
     s = s[s["lat"].notna() & s["lon"].notna()]
     pts = gpd.GeoDataFrame(
-        {"qualified": s["qualified"].astype(bool).to_numpy(), "tier": s["tier"].to_numpy()},
+        # An unknown qualification is not qualified supply (missing never passes a square).
+        {"qualified": s["qualified"].astype("boolean").fillna(False).astype(bool).to_numpy(),
+         "tier": s["tier"].to_numpy()},
         geometry=gpd.points_from_xy(s["lon"].to_numpy(), s["lat"].to_numpy()),
         crs=4326,
     ).to_crs(squares.crs)

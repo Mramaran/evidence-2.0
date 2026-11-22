@@ -31,6 +31,34 @@ def allocate_demand_to_sites(demand: pd.DataFrame, sites: pd.DataFrame, d0_km: f
     return load, unreached
 
 
+def unmet_demand(demand: pd.DataFrame, sites: pd.DataFrame, d0_km: float, detour_factor: float) -> pd.Series:
+    """Cell -> demand that no site in reach can take (kWh/day), limited by site capacity.
+
+    Each cell's demand is split across reachable sites by G(d) as in `allocate_demand_to_sites`.
+    A site j with load L_j and daily supply S_j serves the share min(1, S_j / L_j) of what it is
+    sent, so unmet_i = D_i x (1 - sum_j share_ij x min(1, S_j / L_j)). A cell with no site in reach
+    keeps all its demand. Served plus unmet equals total demand. NaN demand stays NaN; a site in
+    reach with unknown supply makes the cell's unmet demand NaN (never zero).
+    """
+    cells = demand["cell"].to_numpy()
+    d = demand["kwh_p50"].to_numpy(dtype=float)
+    d0 = np.where(np.isnan(d), 0.0, d)
+    if len(sites) == 0:
+        return pd.Series(np.where(np.isnan(d), np.nan, d0), index=cells, name="unmet_kwh")
+    g = _weights(demand, sites, d0_km, detour_factor)
+    tot = g.sum(axis=1)
+    reached = tot > 0
+    share = np.divide(g, tot[:, None], out=np.zeros_like(g), where=reached[:, None])
+    load = d0 @ share
+    supply = sites["supply_kwh"].to_numpy(dtype=float)
+    served = np.where(load > 0, np.minimum(1.0, np.divide(supply, load, out=np.ones_like(load), where=load > 0)), 1.0)
+    served = np.where(np.isnan(supply), np.nan, served)
+    taken = np.where(share > 0, share * served[None, :], 0.0).sum(axis=1)
+    out = pd.Series(d0 * (1.0 - taken), index=cells, name="unmet_kwh")
+    out[np.isnan(d)] = np.nan
+    return out.clip(lower=0.0)
+
+
 def cell_expected_use(demand: pd.DataFrame, sites: pd.DataFrame, d0_km: float, detour_factor: float) -> pd.Series:
     """Cell -> mean of load / supply over reachable sites, weighted by G(d) x supply. NaN when none in reach."""
     cells = demand["cell"].to_numpy()

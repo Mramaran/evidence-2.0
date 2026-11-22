@@ -20,7 +20,8 @@ def main(argv=None) -> None:
     pairs = pd.read_parquet(args.pairs)
     sheet = sample_pairs(pairs, args.n, args.seed)
     sheet["map_link"] = ""  # left blank so the sheet works offline
-    cols = ["record_id_a", "record_id_b", "distance_m", "is_match"]
+    # The matcher's own prediction (is_match) is never shown: annotators label independently of it.
+    cols = ["record_id_a", "record_id_b", "distance_m"]
     cols += [f"{f}_{s}" for s in ("a", "b") for f in FIELDS]
     cols += ["map_link", "label_a", "label_b"]
     required = ["record_id_a", "record_id_b", "distance_m", "name_a", "name_b",
@@ -29,7 +30,7 @@ def main(argv=None) -> None:
     if missing:
         raise ValueError(
             f"pairs file {args.pairs} is missing required columns: {missing}")
-    # optional columns (is_match, power_kw_*) stay tolerant
+    # optional columns (power_kw_*) stay tolerant
     sheet = sheet[[c for c in cols if c in sheet.columns]]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

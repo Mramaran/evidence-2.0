@@ -8,7 +8,8 @@ import pandas as pd
 
 _CANDIDATE_COLUMNS = ["candidate_id", "kind", "name", "lat", "lon", "cell"]
 _CRITERIA = ["unmet_demand", "coverage_gap", "road_access", "policy_priority", "readiness", "cost_risk"]
-_COVERAGE_GAP = {"fail": 1.0, "unknown": 0.5, "pass": 0.0}
+# Keyed on the `squares` / `verdict_inputs.rule_result` contract values.
+_COVERAGE_GAP = {"fail_no_listed_station": 1.0, "unknown": 0.5, "pass": 0.0}
 
 
 def load_candidates(fuel, parking, government, resolution: int) -> pd.DataFrame:
@@ -76,7 +77,11 @@ def criteria(cands, verdicts, verdict_inputs, roads, substations, settings, char
     vi = verdict_inputs[(verdict_inputs["charger_class"] == charger_class) & (verdict_inputs["year"] == year)]
     vi = vi.drop_duplicates("cell").set_index("cell")
     out["unmet_demand"] = _minmax(out["target_cell"].map(vi["unreached_kwh"]).astype(float))
-    out["coverage_gap"] = out["target_cell"].map(vi["rule_result"]).map(_COVERAGE_GAP).astype(float)
+    rule = out["target_cell"].map(vi["rule_result"])
+    unmapped = sorted(set(rule.dropna().astype(str)) - set(_COVERAGE_GAP))
+    if unmapped:
+        raise ValueError(f"rule_result values with no coverage_gap mapping: {unmapped}")
+    out["coverage_gap"] = rule.map(_COVERAGE_GAP).astype(float)  # a missing rule result stays NaN
     epsg = settings["pilot"]["utm_epsg"]
     road_d = _nearest_distance_m(out["lat"], out["lon"], roads, epsg)
     out["road_access"] = 1.0 - _minmax(road_d)

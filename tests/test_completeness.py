@@ -71,3 +71,19 @@ def test_label_sheet_missing_columns_raises(tmp_path):
                   "distance_m": [5.0], "is_match": [True]}).to_parquet(pairs)
     with pytest.raises(ValueError, match="name_a"):
         main(["--pairs", str(pairs), "--out", str(tmp_path / "o.csv"), "--n", "1"])
+
+def test_label_sheet_hides_the_matcher_prediction(tmp_path):
+    """Final review P-I2: annotators never see is_match."""
+    import pandas as pd
+    from scripts.make_label_sheet import FIELDS, main
+    p = _pairs(10)
+    for side in ("a", "b"):
+        for f in FIELDS:
+            p[f"{f}_{side}"] = 1.0 if f in ("lat", "lon", "power_kw") else "x"
+    pairs = tmp_path / "p.parquet"
+    p.to_parquet(pairs)
+    out = tmp_path / "o.csv"
+    main(["--pairs", str(pairs), "--out", str(out), "--n", "6"])
+    sheet = pd.read_csv(out)
+    assert "is_match" not in sheet.columns
+    assert {"record_id_a", "record_id_b", "name_a", "name_b", "label_a", "label_b"} <= set(sheet.columns)

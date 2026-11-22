@@ -6,7 +6,7 @@ import math
 import streamlit as st
 
 from app.lib import load, synthetic_banner
-from evidence.brief import CLASS_LABELS, ESTIMATE_LABEL, RULE_WORDING, USE_BAND_WORDING
+from evidence.brief import CLASS_LABELS, ESTIMATE_LABEL, RULE_WORDING, UNVERIFIED_RULE_NOTE, USE_BAND_WORDING
 from evidence.sites.screener import screen_proposal
 
 st.set_page_config(page_title="Proposal screener", layout="wide")
@@ -55,7 +55,8 @@ else:
         band = USE_BAND_WORDING.get(result["expected_use_band"], result["expected_use_band"])
         value = "" if use is None or math.isnan(use) else f" ({use:.1%})"
         lines.append(f"**Expected use of one new standard charger here:** {band}{value}, {ESTIMATE_LABEL}")
-    lines.append(f"**Rule check:** {RULE_WORDING.get(result['rule_result'], result['rule_result'])}")
+    rule_note = UNVERIFIED_RULE_NOTE if int(metrics.get("n_unverified_rules") or 0) > 0 else ""
+    lines.append(f"**Rule check:** {RULE_WORDING.get(result['rule_result'], result['rule_result'])}{rule_note}")
     lines.append(f"**Conflict:** {result['conflict'] or 'None'}")
     st.markdown("\n\n".join(lines))
 

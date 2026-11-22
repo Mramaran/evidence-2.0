@@ -110,12 +110,27 @@ rate = metrics.get("coord_valid_rate")
 if rate is None:
     unmeasured("Coordinate validity rate", "no record is in the pilot area.")
 else:
-    st.markdown(f"**Coordinate validity rate:** {pct(rate)} of records in the pilot area have valid coordinates.")
+    st.markdown(f"**Coordinate validity rate:** {pct(rate)} of pilot records have valid coordinates. Pilot "
+                "records are those with valid coordinates inside the buffered pilot area, plus records with "
+                "unusable coordinates attributed to the pilot (swapped coordinates fall inside it, or the "
+                "source names Pune or Pimpri-Chinchwad).")
+bad_national = metrics.get("n_invalid_unattributed")
+if bad_national is not None:
+    st.markdown(f"**Records with unusable coordinates not attributable to the pilot:** {int(bad_national)} "
+                "(from the all-India inputs; left out of the Pune register and its numbers).")
 age = metrics.get("record_age_days_median")
+undated = metrics.get("n_records_undated")
 if age is None:
     unmeasured("Median record age", "no record carries a last-updated date.")
 else:
-    st.markdown(f"**Median record age:** {age:,.0f} days since last update.")
+    st.markdown(f"**Median record age:** {age:,.0f} days since last update, over pilot records with a date.")
+if undated:
+    st.markdown(f"**Records with no last-updated date:** {int(undated)}. Their age is unknown; they are not "
+                "treated as stale, so a named single-source record without a date can still be Tier B.")
+n_assumed = metrics.get("n_capacity_assumed")
+if n_assumed is not None:
+    st.markdown(f"**Qualified sites in the pilot with an assumed capacity:** {int(n_assumed)} (power not listed, "
+                "so the class default is used, or the port count is not listed and taken as 1).")
 
 comp = metrics.get("completeness") or {}
 src_a, src_b = comp.get("source_a", "source A"), comp.get("source_b", "source B")
@@ -149,13 +164,26 @@ else:
     st.markdown(f"**Forecast backtest per segment** (last {settings['wattneed']['holdout_months']} months held "
                 "out; error as WAPE, lower is better; naive baseline repeats the last training month)")
     zero = "the holdout months total zero registrations"
+    short = "the history is no longer than the holdout"
     rows = []
     for seg, b in backtests.items():
         m, n = b.get("wape_model"), b.get("wape_naive")
+        reason = short if b.get("method") == "insufficient_history" else zero
         rows.append({"segment": seg, "method": b.get("method"), "training months": b.get("n_train"),
-                     "model WAPE": cell(m, pct, zero), "naive WAPE": cell(n, pct, zero),
+                     "model WAPE": cell(m, pct, reason), "naive WAPE": cell(n, pct, reason),
                      "model beats naive": "not measured" if m is None or n is None else ("yes" if m < n else "no")})
     st.dataframe(pd.DataFrame(rows), hide_index=True)
+imputed = metrics.get("imputed_months") or {}
+if imputed:
+    st.markdown("**Registration months imputed as 0** (a month missing inside a segment's series is filled "
+                "with 0 registrations; this lowers demand, most of all when it falls near the end of the "
+                "series and pulls the forecast down): "
+                + ", ".join(f"{seg} {int(n)}" for seg, n in imputed.items()))
+no_reg = metrics.get("classes_without_registrations") or []
+if no_reg:
+    st.markdown(":orange-background[**Charger classes with no registrations:** "
+                + ", ".join(CLASS_LABELS.get(c, c) for c in no_reg)
+                + ". Every cell of these classes is Not enough evidence; demand is missing, not zero.]")
 top = metrics.get("sensitivity_top3") or []
 if not top:
     unmeasured("Top sensitivity drivers", "no parameter varies across the Monte Carlo draws.")
@@ -188,6 +216,8 @@ for cls, use in (metrics.get("citywide_use_2026") or {}).items():
     label = CLASS_LABELS.get(cls, cls)
     if use is None:
         unmeasured(f"{label}, city-wide expected use",
+                   "no registrations are mapped to this class, so its demand is missing."
+                   if cls in no_reg else
                    "no qualified supply of this class is located in the pilot area, so demand cannot be "
                    "divided by capacity.")
         continue
@@ -245,6 +275,36 @@ if agreement is None:
 else:
     st.markdown(f"**NormCheck audit agreement:** {pct(agreement)} of audited grid squares agree with the rule check.")
 
+# --- modelling assumptions ----------------------------------------------------------------
+st.header("Modelling assumptions")
+gap_cfg, tc_cfg = settings["gap"], settings["truecount"]
+raster = metrics.get("population_raster") or {}
+seg_map = ", ".join(f"{s} → {CLASS_LABELS.get(c, c)}" for s, c in settings["segment_class"].items())
+caps = ", ".join(f"{CLASS_LABELS.get(c, c)} {kw:g} kW" for c, kw in tc_cfg["default_capacity_kw"].items())
+assumption_list = [
+    "**Demand per cell is allocated by population.** City-wide (RTO-level) demand is spread to H3 cells in "
+    "proportion to each cell's population from the gridded population raster. A cell's kWh/day is a "
+    f"{ESTIMATE_LABEL}, not a local measurement.",
+    "**Pilot share.** RTO areas are larger than PMC + PCMC; the share of RTO demand assigned to the pilot is the "
+    "parameter shared.pilot_share, a team assumption.",
+    f"**Distance.** Straight-line distance × a detour factor of {gap_cfg['detour_factor']:g}, not road-network "
+    "distance.",
+    f"**Segment to charger class.** {seg_map}.",
+    f"**Capacity when power is not listed.** The class default: {caps}. A missing port count is taken as 1. "
+    "Either way the site's capacity is marked assumed.",
+    f"**Deliverable supply.** Capacity × {gap_cfg['operating_hours']:g} operating hours × "
+    f"{gap_cfg['availability']:g} availability per day.",
+    "**Missing registration months** inside a segment's series are imputed as 0.",
+]
+if raster.get("pixel_m"):
+    assumption_list.append(
+        f"**Population raster.** Pixel about {raster['pixel_m']:,.0f} m; "
+        + ("each pixel is split into "
+           f"{int(raster['upsample'])} × {int(raster['upsample'])} equal sub-pixels (people spread evenly within "
+           "a pixel) because the pixels are not much smaller than a cell." if (raster.get("upsample") or 1) > 1
+           else "pixels are summed by the cell holding their centre."))
+st.markdown("\n".join(f"- {a}" for a in assumption_list))
+
 # --- defaults -----------------------------------------------------------------------------
 st.header("Defaults and assumptions")
 st.markdown("**Every default this build ran with** (config/defaults.yaml)")
@@ -257,3 +317,8 @@ st.dataframe(pd.DataFrame([{k: text(v) for k, v in rule.items()} for rule in ass
 st.markdown("**PM E-DRIVE category notes** (information only)")
 st.dataframe(pd.DataFrame([{"category": k, "note": text(v)}
                            for k, v in (assumptions.get("pm_edrive") or {}).items()]), hide_index=True)
+files = metrics.get("input_files")
+if files:
+    st.markdown("**Input file used for each input** (newest dated folder holding it)")
+    st.dataframe(pd.DataFrame([{"input": k, "file": text(v) if v is not None else "not supplied"}
+                               for k, v in files.items()]), hide_index=True)

@@ -16,6 +16,11 @@ from evidence.verdict.engine import VERDICT_LABELS, headline
 
 ESTIMATE_LABEL = "modelled estimate"
 
+# Per-cell demand is not measured: citywide demand is spread to cells by population weight (spec 7.4).
+DEMAND_LABEL = "modelled, spread to cells by population weight (an assumption)"
+
+UNVERIFIED_RULE_NOTE = " (rule wording not yet verified against the official text)"
+
 CLASS_LABELS = {"low_power": "Low power (e-2W / e-3W)", "car": "Car", "heavy": "Heavy (bus / goods)"}
 
 RULE_WORDING = {"pass": "Pass", "unknown": "Unknown", "fail_no_listed_station": "No listed station"}
@@ -27,7 +32,7 @@ REASON_TEXT = {
     "no_demand_inputs": "Demand inputs are missing or the cell is outside data coverage",
     "unverified_supply_in_reach": "Unverified records in reach could change the verdict if they are real",
     "high_need": "High need for this class",
-    "no_listed_supply_in_reach": "Low accessibility and no listed site of any class in the cell",
+    "no_listed_supply_in_reach": "Low accessibility and no qualified site of any class in the cell",
     "extend_existing_site": "A listed site of another class in the cell could be extended",
     "high_expected_use": "Expected use of supply in reach is high (modelled estimate)",
     "low_need": "Low need for this class",
@@ -73,6 +78,14 @@ def supply_by_tier(row) -> dict[str, int]:
     return out
 
 
+def _get(row, key, default=None):
+    try:
+        value = row[key]
+    except (KeyError, IndexError):
+        return default
+    return default if value is None or (not isinstance(value, str) and pd.isna(value)) else value
+
+
 def cell_unknowns(row, completeness, use_on: bool) -> list[str]:
     """What the verdict for this cell and class does not know."""
     out = []
@@ -80,6 +93,13 @@ def cell_unknowns(row, completeness, use_on: bool) -> list[str]:
         out.append("Demand inputs for this cell are missing.")
     if int(row["n_unverified_reach"]) > 0:
         out.append(f"{int(row['n_unverified_reach'])} unverified record(s) in reach.")
+    if bool(_get(row, "unverified_site_in_cell", False)):
+        out.append("A listed but unverified record (Tier C, planned, under construction or not operational) "
+                   "lies in the cell; it is not counted as supply.")
+    n_assumed = int(_get(row, "n_assumed_capacity_reach", 0))
+    if n_assumed > 0:
+        out.append(f"{n_assumed} qualified site(s) in reach have an assumed capacity (power or port count "
+                   "not listed; a default is used).")
     if bool(row["any_unknown_state_reach"]):
         out.append("The operating state of a qualified site in reach is unknown.")
     if row["rule_result"] == "unknown":
@@ -127,9 +147,35 @@ def ranked_candidates(candidates: pd.DataFrame, cell: str, charger_class: str, y
     return out
 
 
+def _numbers(input_row, settings: dict, use_on: bool, need_cut) -> list[str]:
+    """The numbers behind the reason codes, each next to the cut-off it was tested against (spec 7.8)."""
+    v = settings["verdict"]
+    bands = settings["expected_use"]["bands"]
+    access = _num(input_row["access"])
+    out = [("Accessibility: missing" if pd.isna(access) else f"Accessibility: {access:.3g}")
+           + f" (low below {float(v['access_low']):g})"]
+    low, high = need_cut if need_cut is not None else (None, None)
+    p50 = _kwh(input_row["kwh_p50"])
+    if low is None or high is None or pd.isna(_num(low)) or pd.isna(_num(high)):
+        out.append(f"Need P50: {p50} kWh/day (need cut-offs not available: no covered cell with demand)")
+    else:
+        out.append(f"Need P50: {p50} kWh/day (high from {_kwh(high)}, low below {_kwh(low)} kWh/day; "
+                   f"quantiles {v['need_high_quantile']:g} and {v['need_low_quantile']:g} over covered cells "
+                   "of this class and year)")
+    if use_on:
+        out.append(f"Expected use: {_pct(input_row['expected_use'])} ({ESTIMATE_LABEL}; very low below "
+                   f"{float(bands['very_low']):.1%}, high from {float(bands['moderate']):.0%})")
+    return out
+
+
 def class_summary(verdict_row, input_row, settings: dict, completeness, candidates=None,
-                  use_rank: float | None = None) -> dict:
-    """Everything the card and the brief show for one cell, class and year."""
+                  use_rank: float | None = None, need_cut=None, thresholds_moved: bool = False,
+                  rule_unverified: bool = False) -> dict:
+    """Everything the card and the brief show for one cell, class and year.
+
+    `need_cut` is the (low, high) need cut-off in kWh/day for this class and year; with
+    `thresholds_moved` the stored stability (measured at the pipeline's cut-offs) is not shown.
+    """
     cls = verdict_row["charger_class"]
     verdict = verdict_row["verdict"]
     use_on = bool(settings["features"]["expected_use"])
@@ -145,8 +191,11 @@ def class_summary(verdict_row, input_row, settings: dict, completeness, candidat
         "confidence": verdict_row["confidence"],
         "stability": _pct(verdict_row.get("stability")),
         "need": f"{_kwh(input_row['kwh_p10'])} – {_kwh(input_row['kwh_p50'])} – {_kwh(input_row['kwh_p90'])} kWh/day",
+        "need_label": DEMAND_LABEL,
+        "numbers": _numbers(input_row, settings, use_on, need_cut),
         "supply": supply_by_tier(input_row),
-        "rule": RULE_WORDING.get(input_row["rule_result"], str(input_row["rule_result"])),
+        "rule": RULE_WORDING.get(input_row["rule_result"], str(input_row["rule_result"]))
+                + (UNVERIFIED_RULE_NOTE if rule_unverified else ""),
         "conflict": conflict if isinstance(conflict, str) and conflict else "None",
         "unknowns": cell_unknowns(input_row, completeness, use_on),
         "next_action": NEXT_ACTION[verdict],
@@ -154,6 +203,12 @@ def class_summary(verdict_row, input_row, settings: dict, completeness, candidat
         "candidates": [],
         "config": None,
     }
+    if thresholds_moved:
+        out["stability_text"] = "not measured at these thresholds (stability is measured at the pipeline's cut-offs)"
+    elif pd.isna(_num(verdict_row.get("stability"))):
+        out["stability_text"] = "not measured"
+    else:
+        out["stability_text"] = f"same verdict in {out['stability']} of demand draws"
     if use_on:
         band = use_band(_num(input_row["expected_use"]), bands)
         out["use_band"] = USE_BAND_WORDING[band]
@@ -171,10 +226,47 @@ def class_summary(verdict_row, input_row, settings: dict, completeness, candidat
     return out
 
 
+_CUT_OFFS = [("verdict", "need_high_quantile"), ("verdict", "need_low_quantile"), ("verdict", "access_low"),
+             ("expected_use.bands", "very_low"), ("expected_use.bands", "low"), ("expected_use.bands", "moderate")]
+
+
+def _cut_off(settings: dict, path: str, name: str):
+    node = settings
+    for part in path.split("."):
+        node = node.get(part, {}) if isinstance(node, dict) else {}
+    return node.get(name) if isinstance(node, dict) else None
+
+
+def moved_cut_offs(settings: dict, baseline: dict | None) -> list[dict]:
+    """Cut-offs that differ from the pipeline's (`baseline`): name, pipeline value, value now."""
+    if baseline is None:
+        return []
+    out = []
+    for path, name in _CUT_OFFS:
+        now, then = _cut_off(settings, path, name), _cut_off(baseline, path, name)
+        if now != then:
+            out.append({"name": name, "pipeline": then, "now": now})
+    return out
+
+
+def _need_cut(thresholds, metrics: dict, cls: str, year: int):
+    if thresholds is not None:
+        return thresholds.get((cls, int(year)))
+    stored = ((metrics.get("need_thresholds") or {}).get(cls) or {}).get(str(int(year)))
+    return tuple(stored) if stored else None
+
+
 def card(cell: str, year: int, verdict_rows: pd.DataFrame, input_rows: pd.DataFrame, candidates,
-         metrics: dict, settings: dict) -> dict:
-    """Headline and per-class summaries for one cell and year. `input_rows` may carry a `use_rank` column."""
+         metrics: dict, settings: dict, baseline: dict | None = None, thresholds: dict | None = None) -> dict:
+    """Headline and per-class summaries for one cell and year. `input_rows` may carry a `use_rank` column.
+
+    `baseline` is the settings the pipeline ran with: when `settings` moves a cut-off away from it, the
+    card lists the moved cut-offs and does not quote the stored stability. `thresholds` is the
+    (class, year) -> (low, high) need cut-off at `settings`; by default the pipeline's from metrics.
+    """
     classes = list(settings["classes"]["must_have"])
+    moved = moved_cut_offs(settings, baseline)
+    n_unverified_rules = int(metrics.get("n_unverified_rules") or 0)
     v = verdict_rows[(verdict_rows["cell"] == cell) & (verdict_rows["year"].astype(int) == int(year))]
     vi = input_rows[(input_rows["cell"] == cell) & (input_rows["year"].astype(int) == int(year))]
     vi = vi.drop_duplicates("charger_class").set_index("charger_class")
@@ -188,7 +280,9 @@ def card(cell: str, year: int, verdict_rows: pd.DataFrame, input_rows: pd.DataFr
             continue
         irow = vi.loc[cls]
         rank = irow["use_rank"] if "use_rank" in irow.index else None
-        per_class.append(class_summary(rows.iloc[0], irow, settings, completeness, candidates, rank))
+        per_class.append(class_summary(rows.iloc[0], irow, settings, completeness, candidates, rank,
+                                       need_cut=_need_cut(thresholds, metrics, cls, year),
+                                       thresholds_moved=bool(moved), rule_unverified=n_unverified_rules > 0))
     return {
         "cell": cell,
         "year": int(year),
@@ -198,13 +292,33 @@ def card(cell: str, year: int, verdict_rows: pd.DataFrame, input_rows: pd.DataFr
         "classes": per_class,
         "estimate_label": ESTIMATE_LABEL,
         "n_synthetic": int(metrics.get("n_synthetic_records") or 0),
+        "n_placeholder_params": int(metrics.get("n_placeholder_params") or 0),
+        "n_unverified_rules": n_unverified_rules,
+        "thresholds_moved": moved,
         "pilot_name": settings["pilot"]["name"],
     }
 
 
-def render_brief(cell: str, year: int, verdict_rows, input_rows, candidates, metrics, settings) -> str:
+def placeholder_notice(metrics: dict) -> str | None:
+    """One sentence when parameters are placeholders or rules are unverified; None otherwise."""
+    n_par = int(metrics.get("n_placeholder_params") or 0)
+    n_rule = int(metrics.get("n_unverified_rules") or 0)
+    parts = []
+    if n_par:
+        parts.append(f"{n_par} demand-model parameter(s) are placeholder team assumptions, not cited values")
+    if n_rule:
+        parts.append(f"{n_rule} NormCheck rule(s) are not yet verified against the official text")
+    if not parts:
+        return None
+    return ("Placeholder inputs: " + "; ".join(parts) + ". Need, expected use and the rule check rest on them; "
+            "the Evidence page lists each one.")
+
+
+def render_brief(cell: str, year: int, verdict_rows, input_rows, candidates, metrics, settings,
+                 baseline: dict | None = None, thresholds: dict | None = None) -> str:
     """One-page decision brief for a cell as self-contained HTML (no external resource)."""
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(_TEMPLATES), autoescape=True,
                              trim_blocks=True, lstrip_blocks=True)
     return env.get_template("brief.html.j2").render(
-        **card(cell, year, verdict_rows, input_rows, candidates, metrics, settings))
+        placeholder_notice=placeholder_notice(metrics),
+        **card(cell, year, verdict_rows, input_rows, candidates, metrics, settings, baseline, thresholds))

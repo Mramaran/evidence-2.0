@@ -38,7 +38,8 @@ def test_reregister_replaces_row_and_path_is_relative(tmp_path):
     raw = tmp_path / "raw"; raw.mkdir(); m = tmp_path / "manifest.csv"
     a = raw / "a.csv"; a.write_text("x"); register_snapshot(a, "bee", "u", "l", "2026-11-23", manifest=m)
     a.write_text("y"); sid = register_snapshot(a, "bee", "u", "l", "2026-11-24", manifest=m)
-    rows = list(csv.DictReader(m.open()))
+    with m.open(newline="") as fh:
+        rows = list(csv.DictReader(fh))
     assert len(rows) == 1 and rows[0]["snapshot_id"] == sid
     assert rows[0]["path"] == "raw/a.csv"
     assert verify_manifest(m, raw_root=raw) == []

@@ -41,3 +41,18 @@ def test_population_per_cell_zonal_sum_and_nodata(tmp_path):
     pop = population_per_cell(path, cells)
     assert pop["has_pop"] == 40.0
     assert np.isnan(pop["no_data"])
+
+def test_coarse_raster_is_split_so_no_cell_is_empty_or_doubled(tmp_path):
+    """Final review I5: a ~1 km (30 arcsec) raster against ~0.74 km2 H3 res-8 cells."""
+    from evidence.geo import cells_for_boundary
+    cells = cells_for_boundary(box(73.80, 18.45, 73.90, 18.55), 8)
+    deg = 30 / 3600
+    n = int(0.3 / deg)
+    path = tmp_path / "pop_1km.tif"
+    with rasterio.open(path, "w", driver="GTiff", height=n, width=n, count=1, dtype="float32",
+                       crs="EPSG:4326", transform=from_origin(73.75, 18.60, deg, deg), nodata=-1) as dst:
+        dst.write(np.full((1, n, n), 1000.0, dtype="float32"))
+    pop = population_per_cell(path, cells)
+    assert pop.notna().all()                                       # every cell gets people
+    assert pop.max() / pop.min() < 1.3                             # uniform density stays near-uniform
+    assert pop.attrs["upsample"] > 1 and 800 < pop.attrs["pixel_m"] < 1000

@@ -9,7 +9,7 @@ import pydeck as pdk
 import streamlit as st
 
 from app.lib import RULE_COLOURS, TIER_COLOURS, VERDICT_COLOURS, load, synthetic_banner, use_rank
-from evidence.brief import CLASS_LABELS, ESTIMATE_LABEL, RULE_WORDING, card, render_brief
+from evidence.brief import CLASS_LABELS, DEMAND_LABEL, ESTIMATE_LABEL, RULE_WORDING, card, render_brief
 from evidence.verdict.engine import HEADLINE_ORDER, VERDICT_LABELS, decide, need_thresholds
 
 st.set_page_config(page_title="Pune verdict map", layout="wide")
@@ -76,7 +76,8 @@ current = _run(live)
 # Stability was measured at the pipeline's thresholds; it is carried over to the re-run verdicts.
 current = current.merge(stored[["cell", "charger_class", "year", "stability"]],
                         on=["cell", "charger_class", "year"], how="left")
-moved = live != settings
+# Need cut-offs at the live thresholds, shown next to the need on the card and in the brief.
+live_thresholds = need_thresholds(inputs.drop(columns=["use_rank"]), live)
 
 sel = ((inputs["charger_class"] == cls) & (inputs["year"] == year)).to_numpy()
 changed = int((base["verdict"].to_numpy()[sel] != current["verdict"].to_numpy()[sel]).sum())
@@ -125,8 +126,8 @@ if show_rule:
                             line_width_min_pixels=1))
 if show_demand:
     layers.append(_hex_layer("demand", _ramp(view["kwh_p50"], [255, 247, 188], [204, 76, 2]),
-                             [f"Demand P50: {x:,.0f} kWh/day" if pd.notna(x) else "Demand: missing"
-                              for x in view["kwh_p50"]]))
+                             [f"Demand P50: {x:,.0f} kWh/day ({DEMAND_LABEL})" if pd.notna(x)
+                              else "Demand: missing" for x in view["kwh_p50"]]))
 if show_access:
     layers.append(_hex_layer("accessibility", _ramp(view["access"], [237, 248, 251], [0, 109, 44]),
                              [f"Accessibility: {x:.3f}" if pd.notna(x) else "Accessibility: missing"
@@ -175,18 +176,22 @@ with right:
     cell = st.selectbox("Cell", order, format_func=lambda c: f"{c} ({VERDICT_LABELS[HEADLINE_ORDER[head[c]]]})",
                         key="cell")
     if cell is not None:
-        info = card(cell, year, current, inputs, candidates, metrics, live)
+        info = card(cell, year, current, inputs, candidates, metrics, live, baseline=settings,
+                    thresholds=live_thresholds)
         st.subheader(f"Cell {cell}")
         st.markdown(f"**Headline verdict: {info['headline_label']}**")
-        if moved:
-            st.caption("Thresholds moved: verdicts re-run; stability is from the pipeline's thresholds.")
+        if info["thresholds_moved"]:
+            st.caption("Thresholds moved: verdicts re-run at "
+                       + "; ".join(f"{t['name']} {t['pipeline']} → {t['now']}" for t in info["thresholds_moved"])
+                       + ". Stability was measured only at the pipeline's cut-offs, so it is not shown.")
         for c in info["classes"]:
             st.markdown(f"#### {c['class_label']}: {c['verdict_label']}")
             lines = [
                 "**Why:** " + "; ".join(c["reasons"]),
                 f"**Confidence:** {c['confidence']}",
-                f"**Stability:** same verdict in {c['stability']} of demand draws",
-                f"**Need (P10 – P50 – P90):** {c['need']}",
+                f"**Stability:** {c['stability_text']}",
+                "**Numbers behind it:** " + "; ".join(c["numbers"]),
+                f"**Need (P10 – P50 – P90):** {c['need']} ({c['need_label']})",
                 "**Supply in reach:** " + "; ".join(f"{k}: {n}" for k, n in c["supply"].items()),
             ]
             if c["use_on"]:
@@ -217,6 +222,7 @@ with right:
                                "factor, not a zero.")
                 else:
                     st.caption("No candidate sites listed in or next to this cell.")
-        html = render_brief(cell, year, current, inputs, candidates, metrics, live)
+        html = render_brief(cell, year, current, inputs, candidates, metrics, live, baseline=settings,
+                            thresholds=live_thresholds)
         st.download_button("Download decision brief (HTML)", data=html, file_name=f"brief_{cell}_{year}.html",
                            mime="text/html")

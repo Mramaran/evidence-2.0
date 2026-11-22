@@ -10,6 +10,8 @@ import pandas as pd
 import pyarrow.parquet as pq
 import streamlit as st
 
+from evidence.brief import placeholder_notice
+
 _ROOT = Path(__file__).resolve().parent.parent
 
 VERDICT_COLOURS: dict[str, list[int]] = {
@@ -65,11 +67,16 @@ def load(name: str, root: str | None = None):
 
 
 def synthetic_banner(metrics: dict) -> bool:
-    """Warn when any record behind this build is synthetic. Returns True when the warning is shown."""
+    """The shared banner on every page: warn when any record behind this build is synthetic, and
+    when demand parameters are placeholders or NormCheck rules are unverified (the numbers on every
+    page rest on them). Returns True when the synthetic-data warning is shown."""
     n = int(metrics.get("n_synthetic_records") or 0)
     if n > 0:
         st.warning(f"Synthetic data: {n} record(s) behind this build are synthetic. "
                    "These results are not findings about a real place.")
+    note = placeholder_notice(metrics)
+    if note:
+        st.warning(note)
     return n > 0
 
 

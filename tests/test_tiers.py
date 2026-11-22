@@ -51,3 +51,33 @@ def test_stale_single_source_is_tier_c_and_missing_date_is_not_stale(tiny_record
     recs.loc[recs["record_id"] == "osm:2", "last_updated"] = pd.NaT
     _, s = _sites(recs, tiny_boundary, settings)
     assert s.set_index("name").loc["Beta Point", "tier"] == "B"
+
+def _one(settings, **fields):
+    import numpy as np
+    import pandas as pd
+    base = {"record_id": "ocm:9", "source": "ocm", "name": "Synthetic", "operator": "", "lat": 18.51,
+            "lon": 73.85, "power_kw": np.nan, "connectors": "", "n_ports": np.nan, "state": "unknown",
+            "last_updated": pd.Timestamp("2026-10-01"), "snapshot_id": "t", "is_synthetic": True,
+            "coord_issue": "none"}
+    r = pd.DataFrame([{**base, **fields}])
+    return build_sites(r, pd.Series({"ocm:9": "S1"}), settings, date(2026, 11, 21)).iloc[0]
+
+
+def test_default_capacity_is_flagged_assumed(settings):
+    """Final review TI-6: power not listed, class known from the connector -> class default, assumed."""
+    s = _one(settings, connectors="ccs2")
+    assert s["charger_class"] == "car" and s["capacity_kw"] == 30 and s["capacity_assumed"]
+
+
+def test_missing_port_count_is_flagged_assumed(settings):
+    """Final review I2/M2: power listed but no port count -> 1 port taken, and the capacity is assumed."""
+    s = _one(settings, connectors="ccs2", power_kw=60.0)
+    assert s["capacity_kw"] == 60 and s["capacity_assumed"]
+    s = _one(settings, connectors="ccs2", power_kw=60.0, n_ports=2.0)
+    assert s["capacity_kw"] == 120 and not s["capacity_assumed"]
+
+
+def test_record_capacity_is_used_over_max_power_times_ports(settings):
+    """Final review I1 (OCM): a mixed-connector record's own capacity, not fastest power x every port."""
+    s = _one(settings, connectors="ccs2|type2", power_kw=60.0, n_ports=7.0, record_capacity_kw=73.2)
+    assert abs(s["capacity_kw"] - 73.2) < 1e-9 and not s["capacity_assumed"]

@@ -25,12 +25,18 @@ def _register_tiered(out_root: Path) -> bool:
 
 
 def _pairs_labelled(labels: Path) -> bool:
+    """At least MIN_LABELLED_PAIRS rows with both labels, and every given label is 0 or 1
+    (the pipeline's matching_metrics refuses anything else, so the gate must too)."""
     if not labels.exists():
         return False
     df = pd.read_csv(labels)
     if not {"label_a", "label_b"} <= set(df.columns):
         return False
-    return int(df[["label_a", "label_b"]].notna().all(axis=1).sum()) >= MIN_LABELLED_PAIRS
+    lab = df[["label_a", "label_b"]]
+    num = lab.apply(pd.to_numeric, errors="coerce")
+    if (lab.notna() & ~num.isin([0, 1])).any().any():
+        return False
+    return int(lab.notna().all(axis=1).sum()) >= MIN_LABELLED_PAIRS
 
 
 def _demand_baseline_runs(out_root: Path) -> bool:

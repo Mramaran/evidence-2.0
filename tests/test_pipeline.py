@@ -214,8 +214,11 @@ def test_expected_use_feature_off_leaves_use_missing(tmp_path, settings, fixture
     assert "citywide_use_2026" in m                  # the metric is still written
 
 
-def test_run_reads_a_registered_raw_tree(tmp_path, settings):
-    """The non-fixture path: data/raw/<source>/<date>/ files, all in the manifest (synthetic content)."""
+def _write_raw_tree(tmp_path, osm_charger_day: str = "2026-11-22", extra_osm_day: str | None = None):
+    """A synthetic data/raw tree, every file registered in data/manifest.csv. Returns raw_root.
+
+    `osm_charger_day` is the dated folder of osm/charging_station.geojson; `extra_osm_day` adds
+    osm/<day>/fuel.geojson (a layer exported on another day)."""
     import geopandas as gpd
     import rasterio
     from rasterio.transform import from_origin
@@ -227,6 +230,7 @@ def test_run_reads_a_registered_raw_tree(tmp_path, settings):
     raw, day = tmp_path / "data" / "raw", "2026-11-22"
     manifest = tmp_path / "data" / "manifest.csv"
     folders = {s: raw / s / day for s in ("ocm", "osm", "boundaries", "population", "vahan")}
+    folders["osm"] = raw / "osm" / osm_charger_day
     for f in folders.values():
         f.mkdir(parents=True)
     ocm = [{"ID": 1, "AddressInfo": {"Title": "Alpha Charge Hub", "Latitude": 18.51, "Longitude": 73.85},
@@ -244,9 +248,18 @@ def test_run_reads_a_registered_raw_tree(tmp_path, settings):
                        nodata=-1) as dst:
         dst.write(np.ones((1, 40, 40), dtype="float32"))
     _synthetic_registrations().to_csv(folders["vahan"] / "registrations.csv", index=False)
+    if extra_osm_day is not None:
+        (raw / "osm" / extra_osm_day).mkdir(parents=True, exist_ok=True)
+        gpd.GeoDataFrame({"name": ["Synthetic fuel"]}, geometry=[Point(73.86, 18.52)], crs="EPSG:4326").to_file(
+            raw / "osm" / extra_osm_day / "fuel.geojson", driver="GeoJSON")
     for f in sorted(p for p in raw.rglob("*") if p.is_file()):
         register_snapshot(f, f.parent.parent.name, "synthetic://test", "test-only", day, manifest=manifest)
+    return raw
 
+
+def test_run_reads_a_registered_raw_tree(tmp_path, settings):
+    """The non-fixture path: data/raw/<source>/<date>/ files, all in the manifest (synthetic content)."""
+    raw = _write_raw_tree(tmp_path)
     m = run(settings, raw_root=raw, out_root=tmp_path / "out")
     out = tmp_path / "out"
     sites = pd.read_parquet(out / "sites.parquet")
@@ -255,3 +268,125 @@ def test_run_reads_a_registered_raw_tree(tmp_path, settings):
     assert len(pd.read_csv(out / "sources.csv")) == 6
     assert json.loads((out / "assumptions.json").read_text())["fixture_run"] is False
     assert pd.read_parquet(out / "demand_cells.parquet")["in_coverage"].any()
+
+
+# --- final review fixes -------------------------------------------------------------
+
+def _rows(out, name="verdicts.parquet"):
+    return pd.read_parquet(out / name)
+
+
+def test_raw_tree_reads_each_file_from_the_newest_folder_holding_it(tmp_path, settings):
+    """Final review P-C1: an OSM layer exported on a later day does not hide the charger file."""
+    raw = _write_raw_tree(tmp_path, osm_charger_day="2026-11-20", extra_osm_day="2026-11-22")
+    m = run(settings, raw_root=raw, out_root=tmp_path / "out")
+    sites = pd.read_parquet(tmp_path / "out" / "sites.parquet")
+    assert list(sites["tier"]) == ["A"] and sites["sources"].iloc[0] == "ocm|osm"   # OSM supply still read
+    files = m["input_files"]
+    assert files["osm_chargers"] == "raw/osm/2026-11-20/charging_station.geojson"
+    assert files["osm/fuel.geojson"] == "raw/osm/2026-11-22/fuel.geojson"
+    assert files["osm/substation.geojson"] is None
+
+
+def test_candidate_next_to_a_fail_cell_scores_full_coverage_gap(tmp_path, settings, fixture_bundle, processed):
+    """Final review C1: a target cell whose rule result is fail_no_listed_station scores coverage_gap 1.0."""
+    import geopandas as gpd
+    import h3
+    from shapely.geometry import Point
+
+    out0, _ = processed
+    j = _rows(out0).merge(_rows(out0, "verdict_inputs.parquet"), on=["cell", "charger_class", "year"])
+    target = j[(j["verdict"] == "build") & (j["rule_result"] == "fail_no_listed_station")
+               & (j["charger_class"] == "car") & (j["year"] == 2026)]["cell"].iloc[0]
+    lat, lon = h3.cell_to_latlng(target)
+    bundle = dict(fixture_bundle)
+    bundle["candidates"] = {**fixture_bundle["candidates"], "fuel": gpd.GeoDataFrame(
+        {"name": ["Synthetic fuel stop"]}, geometry=[Point(lon, lat)], crs="EPSG:4326")}
+    run(settings, out_root=tmp_path, fixtures=bundle)
+    c = pd.read_parquet(tmp_path / "candidates.parquet")
+    hit = c[(c["target_cell"] == target) & (c["charger_class"] == "car") & (c["year"] == 2026)]
+    assert len(hit) == 1 and hit["coverage_gap"].iloc[0] == 1.0
+    assert "coverage_gap" not in hit["missing"].iloc[0]
+
+
+def test_unreached_is_limited_by_capacity_of_supply_in_reach(processed):
+    """Final review I2: a Build cell whose only site in reach is far over capacity has unmet demand."""
+    out, _ = processed
+    vi = _rows(out, "verdict_inputs.parquet")
+    loaded = vi[(vi["n_qualified_reach"] > 0) & (vi["expected_use"] > 1.0)]
+    assert len(loaded) and (loaded["unreached_kwh"] > 0).all()
+    assert (vi["unreached_kwh"] <= vi["kwh_p50"] + 1e-9).all()
+
+
+def test_class_without_registrations_is_not_enough_evidence_not_zero(tmp_path, settings, fixture_bundle):
+    """Final review I3 / P-I1: a must-have class with no registrations never reads as 0% use."""
+    reg = fixture_bundle["registrations"]
+    bundle = {**fixture_bundle, "registrations": reg[reg["segment"] != "ecar"].reset_index(drop=True)}
+    m = run(settings, out_root=tmp_path, fixtures=bundle)
+    v = _rows(tmp_path)
+    car = v[v["charger_class"] == "car"]
+    n_cells = len(json.loads((tmp_path / "cells.geojson").read_text())["features"])
+    assert len(car) == n_cells * 2 and (car["verdict"] == "not_enough_evidence").all()
+    assert m["citywide_use_2026"]["car"] is None and m["citywide_use_2026"]["low_power"] is not None
+    assert m["classes_without_registrations"] == ["car"]
+    only_heavy = reg[reg["segment"] == "e2w"].assign(segment="ebus")
+    with pytest.raises(ValueError, match="must-have"):
+        run(settings, out_root=tmp_path / "x", fixtures={**fixture_bundle, "registrations": only_heavy})
+
+
+def test_stability_mean_leaves_out_rows_without_demand(tmp_path, settings, fixture_bundle):
+    """Final review P-I3: Not-enough-evidence rows (stability 1.0 by construction) are not averaged in."""
+    pop = fixture_bundle["population"].copy()
+    pop.iloc[:5] = np.nan
+    pop.iloc[5:] = np.linspace(500.0, 3000.0, len(pop) - 5)
+    m = run(settings, out_root=tmp_path, fixtures={**fixture_bundle, "population": pop})
+    v, vi = _rows(tmp_path), _rows(tmp_path, "verdict_inputs.parquet")
+    has = (vi["in_coverage"].astype(bool) & vi["kwh_p50"].notna()).to_numpy()
+    assert (~has).any() and (v.loc[~has, "stability"] == 1.0).all()
+    assert abs(m["stability_mean"] - v.loc[has, "stability"].mean()) < 1e-12
+
+
+def test_unattributable_bad_coordinates_stay_out_of_the_pilot(tmp_path, settings, fixture_bundle, processed):
+    """Final review I4: all-India (0,0) records from elsewhere are not Pune Tier D sites."""
+    _, m0 = processed
+    recs = fixture_bundle["records"]
+    junk = pd.concat([recs.iloc[[3]]] * 20, ignore_index=True)       # Gamma's shape: (0, 0)
+    junk["record_id"] = [f"ocm:z{i}" for i in range(20)]
+    junk["locality"] = "Kochi, Kerala"
+    m = run(settings, out_root=tmp_path, fixtures={**fixture_bundle,
+                                                    "records": pd.concat([recs, junk], ignore_index=True)})
+    assert m["n_invalid_unattributed"] == 20 and m0["n_invalid_unattributed"] == 0
+    assert m["tier_shares"] == m0["tier_shares"] and m["coord_valid_rate"] == m0["coord_valid_rate"]
+    assert not pd.read_parquet(tmp_path / "sites.parquet")["record_ids"].str.contains("ocm:z").any()
+
+
+def test_metrics_disclose_imputation_placeholders_and_assumed_capacity(tmp_path, settings, fixture_bundle, processed):
+    """Final review I1, I2, I3: imputed months, placeholder parameters, unverified rules, assumed capacity."""
+    import re
+    from pathlib import Path
+
+    out0, m0 = processed
+    n_ph = len(re.findall(r"is_placeholder: true}", (Path(__file__).parent.parent / "config" / "parameters.yaml")
+                          .read_text()))
+    assert m0["n_placeholder_params"] == n_ph > 0 and m0["n_unverified_rules"] == 1
+    assert m0["imputed_months"] == {"e2w": 0, "e3w": 0, "ecar": 0} and m0["n_capacity_assumed"] == 0
+    assert set(m0["need_thresholds"]) == {"low_power", "car"} and m0["input_files"] is None
+    vi0 = _rows(out0, "verdict_inputs.parquet")
+    assert vi0["unverified_site_in_cell"].any()                      # Epsilon (planned) lies in a cell
+    reg = fixture_bundle["registrations"]
+    recs = fixture_bundle["records"].copy()
+    recs.loc[recs["record_id"] == "osm:2", "n_ports"] = np.nan        # Beta Point: port count not listed
+    m = run(settings, out_root=tmp_path, fixtures={**fixture_bundle, "records": recs,
+                                                    "registrations": reg[reg["month"] != "2026-09"]})
+    assert m["imputed_months"] == {"e2w": 1, "e3w": 1, "ecar": 1}
+    assert m["n_capacity_assumed"] == 1
+    assert (_rows(tmp_path, "verdict_inputs.parquet")["n_assumed_capacity_reach"] > 0).any()
+
+
+def test_gate_refuses_labels_other_than_0_or_1(tmp_path, processed):
+    """Final review M8: the gate cannot pass on a label sheet the pipeline would refuse."""
+    out, _ = processed
+    labels = tmp_path / "pairs.csv"
+    pd.DataFrame({"record_id_a": [f"a{i}" for i in range(150)], "record_id_b": [f"b{i}" for i in range(150)],
+                  "label_a": [1] * 149 + ["yes"], "label_b": 0}).to_csv(labels, index=False)
+    assert not gate_report(out_root=out, labels=labels)["pairs_labelled_150"]

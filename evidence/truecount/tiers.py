@@ -53,12 +53,27 @@ def _site_state(states: list[str]) -> str:
     return known.pop() if len(known) == 1 else "unknown"
 
 
-def _capacity(group: pd.DataFrame) -> float:
+def _capacity(group: pd.DataFrame) -> tuple[float, bool]:
+    """(capacity kW, assumed): the largest capacity reported by any one record, never a sum across sources.
+
+    A record's capacity is its own `record_capacity_kw` when the source lists power per connector
+    (Open Charge Map: sum of PowerKW x Quantity), else `power_kw x n_ports`. A missing port count is
+    taken as 1 (a record that lists power has at least one port), and the result is then assumed.
+    """
     power = group["power_kw"].to_numpy(float)
-    ports = group["n_ports"].to_numpy(float)
-    ports = np.where(np.isnan(ports), 1.0, ports)  # a record that lists power has at least one port
+    raw_ports = group["n_ports"].to_numpy(float)
+    ports = np.where(np.isnan(raw_ports), 1.0, raw_ports)
     cap = power * ports
-    return float(np.nanmax(cap)) if not np.all(np.isnan(cap)) else float("nan")
+    assumed = np.isnan(raw_ports) & ~np.isnan(power)
+    if "record_capacity_kw" in group.columns:
+        own = group["record_capacity_kw"].to_numpy(float)
+        has_own = ~np.isnan(own)
+        cap = np.where(has_own, own, cap)
+        assumed = np.where(has_own, False, assumed)
+    if np.all(np.isnan(cap)):
+        return float("nan"), False
+    i = int(np.nanargmax(cap))
+    return float(cap[i]), bool(assumed[i])
 
 
 def build_sites(records: pd.DataFrame, site_ids: pd.Series, settings: dict, today: date) -> pd.DataFrame:
@@ -89,8 +104,7 @@ def build_sites(records: pd.DataFrame, site_ids: pd.Series, settings: dict, toda
         max_power = float(np.nanmax(power)) if not np.all(np.isnan(power)) else float("nan")
         conns = "|".join(sorted({c for v in g["connectors"] for c in _clean(v).split("|") if c}))
         cls = classify_charger(max_power, conns, settings)
-        cap = _capacity(g)
-        assumed = False
+        cap, assumed = _capacity(g)
         if np.isnan(cap) and cls != "unknown":
             cap, assumed = float(cfg["default_capacity_kw"][cls]), True
         if tier == "D":

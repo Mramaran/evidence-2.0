@@ -7,6 +7,7 @@ from evidence.gap.expected_use import (
     citywide_use,
     implied_public_share,
     new_charger_use,
+    unmet_demand,
     use_band,
 )
 
@@ -50,3 +51,25 @@ def test_new_charger_use_shares_demand_with_existing_site(settings):
     u = new_charger_use(_d(), _s(1), row, 3.3, settings, 3.0)
     assert abs(u - 50.0 / supply) < 1e-9
     assert abs(new_charger_use(_d(), _s(0), row, 3.3, settings, 3.0) - 100.0 / supply) < 1e-9
+
+def test_unmet_demand_is_limited_by_site_capacity():
+    """Final review I2: a site in reach takes only what its daily supply allows."""
+    d = _d()                                               # c1: 100 kWh/day in reach; far: 40, none in reach
+    ample = unmet_demand(d, _s(1), 3.0, 1.3)               # 500 kWh/day of supply
+    assert ample["c1"] == 0.0 and ample["far"] == 40.0
+    tight = unmet_demand(d, _s(1).assign(supply_kwh=10.0), 3.0, 1.3)   # 10% of c1's demand
+    assert abs(tight["c1"] - 90.0) < 1e-9 and tight["far"] == 40.0
+    # Conservation: served (min of load and supply per site) + unmet = total demand.
+    load, _ = allocate_demand_to_sites(d, _s(1), 3.0, 1.3)
+    served = np.minimum(load.to_numpy(), 10.0).sum()
+    assert abs(served + tight.sum() - 140.0) < 1e-9
+    assert unmet_demand(d, _s(0), 3.0, 1.3).to_dict() == {"c1": 100.0, "far": 40.0}
+
+
+def test_unmet_demand_missing_stays_missing():
+    d = _d()
+    d.loc[0, "kwh_p50"] = np.nan
+    out = unmet_demand(d, _s(1), 3.0, 1.3)
+    assert np.isnan(out["c1"]) and out["far"] == 40.0
+    unknown_supply = unmet_demand(_d(), _s(1).assign(supply_kwh=np.nan), 3.0, 1.3)
+    assert np.isnan(unknown_supply["c1"]) and unknown_supply["far"] == 40.0   # never scored as all served

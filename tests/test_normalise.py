@@ -100,3 +100,49 @@ def test_combine_rejects_duplicates(tiny_records):
     assert len(combine(tiny_records.iloc[:3], tiny_records.iloc[3:])) == len(tiny_records)
     with pytest.raises(ValueError):
         combine(tiny_records, tiny_records)
+
+def test_ocm_mixed_connectors_capacity_is_per_connection():
+    """Final review I1: 1x60 kW CCS2 + 4x3.3 kW Type 2 + 2x 15A (no power) -> 73.2 kW nameplate, not 420."""
+    raw = [{"ID": 8, "AddressInfo": {"Title": "Mixed", "Latitude": 18.51, "Longitude": 73.85, "Town": "Pune",
+                                     "StateOrProvince": "Maharashtra"},
+            "Connections": [{"PowerKW": 60, "ConnectionType": {"Title": "CCS (Type 2)"}, "Quantity": 1},
+                            {"PowerKW": 3.3, "ConnectionType": {"Title": "Type 2 (Socket Only)"}, "Quantity": 4},
+                            {"ConnectionType": {"Title": "15A socket"}, "Quantity": 2}]}]
+    r = normalise_ocm(raw, "ocm-x").iloc[0]
+    assert r["power_kw"] == 60 and r["n_ports"] == 7          # fastest power classifies; all ports listed
+    assert abs(r["record_capacity_kw"] - 73.2) < 1e-9
+    assert r["locality"] == "Pune, Maharashtra"
+
+
+def test_osm_reads_osmium_metadata_columns():
+    """Final review I6: osmium export writes @id / @type / @timestamp."""
+    import geopandas as gpd
+    from shapely.geometry import Point
+    g = gpd.GeoDataFrame({"@type": ["node"], "@id": [123], "@timestamp": ["2015-03-01T10:00:00Z"],
+                          "name": ["Old"], "addr:city": ["Pune"]}, geometry=[Point(73.85, 18.51)], crs=4326)
+    r = normalise_osm(g, "osm-x").iloc[0]
+    assert r["record_id"] == "osm:node/123"
+    assert r["last_updated"] == pd.Timestamp("2015-03-01 10:00:00") and r["locality"] == "Pune"
+    g2 = gpd.GeoDataFrame({"id": ["n123"], "@id": ["123"], "@timestamp": ["2025-01-01"]},
+                          geometry=[Point(73.85, 18.51)], crs=4326)
+    assert normalise_osm(g2, "osm-x").iloc[0]["record_id"] == "osm:n123"
+
+
+def test_osm_without_any_id_column_is_refused():
+    import geopandas as gpd
+    from shapely.geometry import Point
+    g = gpd.GeoDataFrame({"name": ["X"]}, geometry=[Point(73.85, 18.51)], crs=4326)
+    with pytest.raises(ValueError, match="add-unique-id"):
+        normalise_osm(g, "osm-x")
+
+
+def test_bad_coordinates_are_attributed_only_when_they_belong_to_the_area(tiny_records, tiny_boundary):
+    """Final review I4: swapped coordinates inside the area, or a Pune locality; others are national."""
+    from evidence.truecount.normalise import attributable_to_area
+    r = validate_coords(tiny_records, tiny_boundary).drop(columns=["locality"])
+    att = attributable_to_area(r, tiny_boundary, ["pune"]).set_axis(r["record_id"])
+    assert att["ocm:3"] and not att["ocm:2"]              # Delta swapped into the area; Gamma (0,0) unknown
+    assert not att[["ocm:1", "osm:1", "osm:2", "osm:3"]].any()   # valid records are not "attributed"
+    r["locality"] = ["", "", "", "Pune", "", ""]
+    att = attributable_to_area(r, tiny_boundary, ["pune"]).set_axis(r["record_id"])
+    assert att["ocm:2"]                                   # Gamma: the source names Pune

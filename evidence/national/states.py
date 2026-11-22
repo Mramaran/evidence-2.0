@@ -85,6 +85,8 @@ def district_indicator(points: pd.DataFrame, districts: gpd.GeoDataFrame,
 
 def official_vs_open(state_ind: pd.DataFrame, open_counts: pd.Series) -> pd.DataFrame:
     out = state_ind[["state", "stations"]].copy()
-    out["open_data_stations"] = out["state"].map(open_counts).fillna(0).astype(int)
+    # A state with no polygon in the boundary file was not counted: missing (NA), never 0.
+    # count_by_area already gives a real 0 to a polygon with no points.
+    out["open_data_stations"] = out["state"].map(open_counts).astype("Int64")
     out["ratio"] = _ratio(out["open_data_stations"], out["stations"])
     return out[["state", "stations", "open_data_stations", "ratio"]]

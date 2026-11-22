@@ -72,3 +72,10 @@ def test_audit_agreement(settings):
     audit = pd.DataFrame({"square_id": ["q1", "q2"], "manual_result": ["pass", "pass"]})
     assert audit_agreement(res, audit) == 0.5
     assert pd.isna(audit_agreement(res, audit.iloc[:0]))
+
+def test_unknown_qualification_never_passes_a_square(settings):
+    """Final review M3: a NaN `qualified` is not qualified supply (missing never becomes confirmed)."""
+    s = _sites()
+    s["qualified"] = pd.Series([float("nan"), False], dtype=object, index=s.index)
+    r = evaluate_urban_grid(_sq(), s, 0.9, settings).set_index("square_id")
+    assert r.loc["q1", "result"] == "unknown"           # a listed record, but not qualified

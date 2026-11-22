@@ -58,7 +58,16 @@ def _wape(actual: np.ndarray, pred: np.ndarray):
 
 
 def backtest(series: pd.Series, holdout_months: int, min_history: int = 24) -> dict:
-    """Hold back the last ``holdout_months``; compare model and naive (last training value) by WAPE."""
+    """Hold back the last ``holdout_months``; compare model and naive (last training value) by WAPE.
+
+    A series no longer than the holdout leaves nothing to train on: both WAPEs are ``None`` and
+    ``method`` is ``insufficient_history`` (never a WAPE computed from zero training points).
+    """
+    if int(holdout_months) < 1:
+        raise ValueError(f"holdout_months must be at least 1, got {holdout_months!r}")
+    holdout_months = int(holdout_months)
+    if len(series) <= holdout_months:
+        return {"wape_model": None, "wape_naive": None, "method": "insufficient_history", "n_train": 0}
     train = series.iloc[:-holdout_months]
     actual = np.asarray(series.iloc[-holdout_months:], dtype=float)
     f = forecast_registrations(train, holdout_months, min_history)
