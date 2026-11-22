@@ -204,7 +204,13 @@ def normalise_osm(gdf, snapshot_id: str) -> pd.DataFrame:
         ts = pd.NaT
         for c in _OSM_TIME_COLUMNS:
             if c in cols and _present(r[c]):
-                ts = pd.to_datetime(r[c], errors="coerce", utc=True)
+                val = r[c]
+                # osmium-tool `export -a timestamp` writes integer Unix seconds; read digits as seconds,
+                # never as pandas' default nanoseconds (which would date every record to 1970).
+                if isinstance(val, (int, float, np.integer, np.floating)) or str(val).strip().isdigit():
+                    ts = pd.to_datetime(int(float(val)), unit="s", errors="coerce", utc=True)
+                else:
+                    ts = pd.to_datetime(val, errors="coerce", utc=True)
                 ts = ts.tz_localize(None) if not pd.isna(ts) else pd.NaT
                 break
         cap = _num(r["capacity"]) if "capacity" in cols else np.nan

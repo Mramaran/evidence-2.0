@@ -128,6 +128,18 @@ def test_osm_reads_osmium_metadata_columns():
     assert normalise_osm(g2, "osm-x").iloc[0]["record_id"] == "osm:n123"
 
 
+def test_osm_reads_osmium_epoch_second_timestamps():
+    """osmium-tool 1.19 `export -a timestamp` writes @timestamp as integer Unix seconds
+    (seen in the real 2026-11-20 Geofabrik India export), not as an ISO string."""
+    import geopandas as gpd
+    from shapely.geometry import Point
+    g = gpd.GeoDataFrame({"id": ["n1", "n2"], "@timestamp": [1773550624, "1683027066"]},
+                         geometry=[Point(73.85, 18.51), Point(73.86, 18.52)], crs=4326)
+    r = normalise_osm(g, "osm-x")
+    assert r.iloc[0]["last_updated"] == pd.Timestamp("2026-03-15 04:57:04")
+    assert r.iloc[1]["last_updated"] == pd.Timestamp("2023-05-02 11:31:06")
+
+
 def test_osm_without_any_id_column_is_refused():
     import geopandas as gpd
     from shapely.geometry import Point
