@@ -390,3 +390,31 @@ def test_gate_refuses_labels_other_than_0_or_1(tmp_path, processed):
     pd.DataFrame({"record_id_a": [f"a{i}" for i in range(150)], "record_id_b": [f"b{i}" for i in range(150)],
                   "label_a": [1] * 149 + ["yes"], "label_b": 0}).to_csv(labels, index=False)
     assert not gate_report(out_root=out, labels=labels)["pairs_labelled_150"]
+
+
+def test_india_wide_pairs_are_saved_and_scored(tmp_path, settings, fixture_bundle):
+    """Task 9: label pairs come from all of India; Pune pairs are flagged and scored separately."""
+    bundle = dict(fixture_bundle)
+    mumbai = fixture_bundle["records"].iloc[[0, 0]].copy()
+    mumbai["record_id"] = ["ocm:97", "osm:97"]
+    mumbai["source"] = ["ocm", "osm"]
+    mumbai["lat"], mumbai["lon"] = [19.0700, 19.0701], [72.8800, 72.8800]   # ~11 m apart, far outside Pune
+    bundle["records"] = pd.concat([fixture_bundle["records"], mumbai], ignore_index=True)
+    bundle["pairs_labels"] = pd.DataFrame({
+        "record_id_a": ["ocm:1", "ocm:97"], "record_id_b": ["osm:1", "osm:97"],
+        "label_a": [1, 1], "label_b": [1, 1],
+    })
+    m = run(settings, out_root=tmp_path, fixtures=bundle)
+
+    india = pd.read_parquet(tmp_path / "pairs_india.parquet")
+    pune = pd.read_parquet(tmp_path / "pairs.parquet")
+    key = india["record_id_a"] + "|" + india["record_id_b"]
+    assert "ocm:97|osm:97" in set(key)
+    assert not india.loc[key == "ocm:97|osm:97", "in_pilot"].iloc[0]
+    assert set(key[india["in_pilot"]]) == set(pune["record_id_a"] + "|" + pune["record_id_b"])
+    assert not pune["record_id_a"].str.contains("97").any()
+    assert {"name_a", "name_b", "lat_a", "lon_b"} <= set(india.columns)
+
+    assert m["matching"]["n_scored"] == 2              # the Mumbai pair counts towards the India-wide figure
+    assert m["matching"]["n_scored_pilot"] == 1        # only ocm:1/osm:1 is a Pune pair
+    assert m["matching_pilot"]["n_scored"] == 1

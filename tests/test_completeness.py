@@ -87,3 +87,23 @@ def test_label_sheet_hides_the_matcher_prediction(tmp_path):
     sheet = pd.read_csv(out)
     assert "is_match" not in sheet.columns
     assert {"record_id_a", "record_id_b", "name_a", "name_b", "label_a", "label_b"} <= set(sheet.columns)
+
+
+def test_label_sheet_takes_every_pilot_pair_then_samples_the_rest(tmp_path):
+    """Task 9: all Pune pairs go on the sheet; India-wide pairs fill it up to --n."""
+    import pandas as pd
+    from scripts.make_label_sheet import FIELDS, main
+    p = _pairs(40)
+    p["in_pilot"] = [i < 5 for i in range(40)]
+    for side in ("a", "b"):
+        for f in FIELDS:
+            p[f"{f}_{side}"] = 1.0 if f in ("lat", "lon", "power_kw") else "x"
+    pairs = tmp_path / "p.parquet"
+    p.to_parquet(pairs)
+    out = tmp_path / "o.csv"
+    main(["--pairs", str(pairs), "--out", str(out), "--n", "20", "--seed", "1"])
+    sheet = pd.read_csv(out)
+    assert len(sheet) == 20
+    assert {f"a{i}" for i in range(5)} <= set(sheet["record_id_a"])
+    assert "is_match" not in sheet.columns and "in_pilot" not in sheet.columns
+    assert not sheet.duplicated(["record_id_a", "record_id_b"]).any()

@@ -487,6 +487,14 @@ def run(settings: dict, raw_root="data/raw", out_root="data/processed", fixtures
     n_invalid_unattributed = int((invalid & ~attributed).sum())
     pilot = checked[(checked["coord_issue"] == "none") | (invalid & attributed)].reset_index(drop=True)
     pairs = match_pairs(candidate_pairs(pilot, tc["sample_distance_m"]), settings)
+    # Candidate pairs across all of India, same distance and rules, for hand labelling (Task 9): the
+    # pilot alone holds too few pairs. Pilot pairs are a subset and are flagged in_pilot.
+    india = validate_coords(records, None)
+    india = india[india["coord_issue"] == "none"].reset_index(drop=True)
+    india_pairs = match_pairs(candidate_pairs(india, tc["sample_distance_m"]), settings)
+    pilot_keys = set(zip(pairs["record_id_a"].astype(str), pairs["record_id_b"].astype(str)))
+    india_pairs["in_pilot"] = [(a, b) in pilot_keys for a, b in
+                               zip(india_pairs["record_id_a"].astype(str), india_pairs["record_id_b"].astype(str))]
     sites = build_sites(pilot, cluster_sites(pilot, pairs[pairs["is_match"].astype(bool)]), settings, today)
     completeness = register_completeness(sites, "ocm", "osm")
     comp = completeness["completeness_upper"]
@@ -558,15 +566,21 @@ def run(settings: dict, raw_root="data/raw", out_root="data/processed", fixtures
             gini[cls][str(year)] = weighted_gini(g["access"], g["kwh_p50"])
     all_ages = (pd.Timestamp(today) - pd.to_datetime(pilot["last_updated"])).dt.days
     ages = all_ages.dropna()
-    matching = None
+    matching = matching_pilot = None
     if inputs.get("pairs_labels") is not None:
-        lab = inputs["pairs_labels"].drop(columns=["is_match"], errors="ignore")
+        lab = inputs["pairs_labels"].drop(columns=["is_match", "in_pilot"], errors="ignore")
         lab = lab.astype({"record_id_a": str, "record_id_b": str})
-        cur = pairs[["record_id_a", "record_id_b", "is_match"]].astype({"record_id_a": str, "record_id_b": str})
+        cur = india_pairs[["record_id_a", "record_id_b", "is_match", "in_pilot"]].astype(
+            {"record_id_a": str, "record_id_b": str})
         lab = lab.merge(cur, on=["record_id_a", "record_id_b"], how="left")
         # A labelled pair that is no longer a candidate pair is not matched by the current rules.
         lab["is_match"] = lab["is_match"].astype("boolean").fillna(False).astype(bool)
+        lab["in_pilot"] = lab["in_pilot"].astype("boolean").fillna(False).astype(bool)
+        # Scored on India-wide pairs (the matcher's rules are the same everywhere); Pune pairs also alone.
         matching = matching_metrics(lab)
+        pilot_lab = lab[lab["in_pilot"]]
+        matching_pilot = matching_metrics(pilot_lab) if len(pilot_lab) else None
+        matching["n_scored_pilot"] = matching_pilot["n_scored"] if matching_pilot else 0
     audit = inputs.get("normcheck_audit")
     # Stability over rows that have demand in coverage only: a Not-enough-evidence row is the same
     # under every draw because its demand is missing, which is not evidence of a stable verdict.
@@ -582,6 +596,7 @@ def run(settings: dict, raw_root="data/raw", out_root="data/processed", fixtures
         "record_age_days_median": float(ages.median()) if len(ages) else None,
         "completeness": completeness,
         "matching": matching,
+        "matching_pilot": matching_pilot,
         "backtest": {seg: backtest(_monthly(reg, seg), wn["holdout_months"], wn["min_history_months"])
                      for seg in sorted(reg["segment"].unique())},
         "sensitivity_top3": sensitivity(sims[first]).head(3).to_dict("records"),
@@ -614,6 +629,7 @@ def run(settings: dict, raw_root="data/raw", out_root="data/processed", fixtures
     # Write.
     _write_table(out / "sites.parquet", sites[SITE_COLUMNS])
     _write_table(out / "pairs.parquet", _pairs_table(pairs, pilot))
+    _write_table(out / "pairs_india.parquet", _pairs_table(india_pairs, india))
     _write_geojson(out / "cells.geojson", cells, ("cell", "lat", "lon"))
     _write_geojson(out / "squares.geojson", squares, ("square_id", "result", "confidence"))
     _write_geojson(out / "boundary.geojson",

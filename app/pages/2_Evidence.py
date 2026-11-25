@@ -152,8 +152,16 @@ else:
     p = cell(matching.get("precision"), pct, "no agreed pair is predicted a match")
     r = cell(matching.get("recall"), pct, "no agreed pair is a true match")
     st.markdown(f"**Duplicate-matching precision and recall:** precision {p}; recall {r}. "
-                f"Scored on {matching.get('n_scored')} pairs the two annotators agree on; "
-                f"{matching.get('n_disagreed')} pairs where they disagree are left out.")
+                f"Scored on {matching.get('n_scored')} pairs across India the two annotators agree on "
+                f"({matching.get('n_scored_pilot', 0)} of them in Pune); "
+                f"{matching.get('n_disagreed')} pairs where they disagree are left out. The matching rules are "
+                f"the same everywhere; the Pune pilot alone holds too few candidate pairs to measure them. "
+                f"Recall counts pairs within {settings['truecount']['sample_distance_m']} m.")
+    mp = metrics.get("matching_pilot")
+    if mp:
+        pp = cell(mp.get("precision"), pct, "no agreed pair is predicted a match")
+        pr = cell(mp.get("recall"), pct, "no agreed pair is a true match")
+        st.markdown(f"Pune pairs alone: precision {pp}; recall {pr}, on {mp.get('n_scored')} agreed pairs.")
 
 # --- WattNeed -----------------------------------------------------------------------------
 st.header("WattNeed: demand")

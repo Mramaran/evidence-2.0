@@ -161,3 +161,17 @@ def test_screener_caps_oversubscribed_new_charger_use(processed_fixture_dir, mon
     text = _text(at)
     assert "fully used" in text and "3.1× one charger's daily output" in text and "demand within" in text
     assert "309" not in text
+
+
+def test_evidence_page_says_matching_is_scored_across_india(processed_fixture_dir, monkeypatch, tmp_path):
+    """Task 9: precision and recall name how many scored pairs are India-wide and how many are in Pune."""
+    out = tmp_path / "processed"
+    shutil.copytree(processed_fixture_dir, out)
+    m = json.loads((out / "metrics.json").read_text())
+    m["matching"] = {"precision": 0.9, "recall": 0.8, "n_scored": 180, "n_disagreed": 6, "n_scored_pilot": 31}
+    m["matching_pilot"] = {"precision": 1.0, "recall": 0.75, "n_scored": 31, "n_disagreed": 2}
+    (out / "metrics.json").write_text(json.dumps(m))
+    at = _app("app/pages/2_Evidence.py", out, monkeypatch)
+    text = " ".join(e.value for e in at.markdown)
+    assert "180 pairs across India" in text and "31 of them in Pune" in text
+    assert "Pune pairs alone" in text
