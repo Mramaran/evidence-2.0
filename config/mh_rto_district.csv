@@ -1,1 +1,51 @@
-rto_code,district
+rto_code,district,basis
+MH01,Mumbai,office town (Mumbai Central) in Mumbai City district
+MH02,Mumbai Suburban,office town (Mumbai West / Andheri) in Mumbai Suburban district
+MH03,Mumbai Suburban,CHECK: Mumbai East office sits in Mumbai City but serves the eastern suburbs; mapped to Mumbai Suburban
+MH04,Thane,office town (Thane) in district
+MH05,Thane,office town (Kalyan) in Thane district
+MH06,Raigarh,office town (Pen) in Raigad district
+MH07,Sindhudurg,office town in district
+MH08,Ratnagiri,office town in district
+MH09,Kolhapur,office town in district
+MH10,Sangli,office town in district
+MH11,Satara,office town in district
+MH12,Pune,office town in district
+MH13,Solapur,office town in district
+MH14,Pune,office town (Pimpri-Chinchwad) in Pune district
+MH15,Nashik,office town in district
+MH16,Ahmadnagar,office town (Ahmednagar) in district
+MH17,Ahmadnagar,office town (Shrirampur) in Ahmednagar district
+MH18,Dhule,office town in district
+MH19,Jalgaon,office town in district
+MH20,Aurangabad,office town (Aurangabad / Chhatrapati Sambhajinagar) in district
+MH21,Jalna,office town in district
+MH22,Parbhani,office town in district
+MH23,Bid,office town (Beed) in district
+MH24,Latur,office town in district
+MH25,Osmanabad,office town (Osmanabad / Dharashiv) in district
+MH26,Nanded,office town in district
+MH27,Amravati,office town in district
+MH28,Buldana,office town (Buldhana) in district
+MH29,Yavatmal,office town in district
+MH30,Akola,office town in district
+MH31,Nagpur,office town (Nagpur city) in district
+MH32,Wardha,office town in district
+MH33,Gadchiroli,office town in district
+MH34,Chandrapur,office town in district
+MH35,Gondiya,office town (Gondia) in district
+MH36,Bhandara,office town in district
+MH37,Washim,office town in district
+MH38,Hingoli,office town in district
+MH39,Nandurbar,office town in district
+MH40,Nagpur,office town (Nagpur rural) in district
+MH41,Nashik,office town (Malegaon) in Nashik district
+MH42,Pune,office town (Baramati) in Pune district
+MH43,Thane,CHECK: office at Vashi (Navi Mumbai) in Thane district; Navi Mumbai also extends into Raigad
+MH44,Bid,office town (Ambejogai) in Beed district
+MH45,Solapur,office town (Akluj) in Solapur district
+MH46,Raigarh,office town (Panvel) in Raigad district
+MH47,Mumbai Suburban,office town (Borivali) in Mumbai Suburban district
+MH48,Palghar,office town (Vasai) in Palghar district
+MH49,Nagpur,office town (Nagpur east) in district
+MH50,Satara,office town (Karad) in Satara district

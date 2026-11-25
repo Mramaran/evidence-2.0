@@ -196,7 +196,7 @@ def test_outside_records_labels_and_national_inputs(tmp_path, settings, fixture_
     assert states.geometry.notna().all()
     districts = gpd.read_parquet(tmp_path / "mh_districts.parquet").set_index("district")
     assert districts.loc["Pune", "open_data_stations"] == 3 and districts.loc["Mumbai", "open_data_stations"] == 1
-    assert districts["ev_registered"].isna().all()   # config/mh_rto_district.csv has no rows yet: missing, not 0
+    assert districts["ev_registered"].isna().all()   # SYN01 is not in config/mh_rto_district.csv: missing, not 0
     assert m["n_outside_area"] == 1
     sites = pd.read_parquet(tmp_path / "sites.parquet")
     assert not sites["record_ids"].str.contains("ocm:99").any()
