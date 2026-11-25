@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pair Labeller</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#5d6675; --line:#dde1e7;
+          --a:#d1453b; --b:#2f6fd6; --yes:#1f8a4c; --no:#b23a3a; --focus:#ffb300; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0 12px 0 0; }
+  header .spacer { flex:1; }
+  button, .filebtn { font:inherit; padding:7px 12px; border:1px solid var(--line); border-radius:7px; background:#fff; cursor:pointer; }
+  button:hover, .filebtn:hover { background:#eef1f5; }
+  button.yes { background:var(--yes); color:#fff; border-color:var(--yes); font-weight:600; }
+  button.no  { background:var(--no);  color:#fff; border-color:var(--no);  font-weight:600; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .filebtn input { display:none; }
+  #progress { min-width:200px; }
+  #bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:3px; }
+  #bar > div { height:100%; width:0; background:var(--yes); transition:width .2s; }
+  main { display:grid; grid-template-columns: minmax(320px, 430px) 1fr; gap:12px; padding:12px 16px; height:calc(100vh - 62px); }
+  #side { display:flex; flex-direction:column; gap:10px; overflow:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .pairhead { display:flex; justify-content:space-between; align-items:baseline; }
+  .dist { font-size:22px; font-weight:700; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:top; word-break:break-word; }
+  th { color:var(--muted); font-weight:500; width:78px; }
+  .colA { color:var(--a); font-weight:700; } .colB { color:var(--b); font-weight:700; }
+  .blank { color:var(--muted); font-style:italic; }
+  .answer { display:flex; gap:8px; }
+  .answer button { flex:1; padding:12px; font-size:16px; }
+  .current { font-size:14px; color:var(--muted); }
+  .current b.y { color:var(--yes); } .current b.n { color:var(--no); }
+  .nav { display:flex; gap:8px; flex-wrap:wrap; }
+  #map { border-radius:10px; border:1px solid var(--line); min-height:300px; }
+  .help { font-size:13px; color:var(--muted); }
+  .help kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; background:#fff; font:12px monospace; color:var(--ink); }
+  #empty { padding:40px 16px; max-width:720px; }
+  #empty ol { padding-left:20px; }
+  .pin { width:22px; height:22px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px rgba(0,0,0,.35); color:#fff; font:700 11px/16px system-ui; text-align:center; }
+  @media (max-width: 760px) { main { grid-template-columns:1fr; height:auto; } #map { height:360px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Duplicate-pair labeller</h1>
+  <label class="filebtn">Open my CSV<input id="file" type="file" accept=".csv,text/csv"></label>
+  <span id="who" class="help"></span>
+  <div id="progress" class="help" hidden><span id="ptext"></span><div id="bar"><div></div></div></div>
+  <span class="spacer"></span>
+  <button id="jump" hidden>Next unlabelled</button>
+  <button id="save" class="primary" hidden>Download labelled CSV</button>
+</header>
+
+<section id="empty">
+  <h2>How to label</h2>
+  <ol>
+    <li>Click <b>Open my CSV</b> and choose <b>your own</b> file: <code>pairs_to_label_annotator_A.csv</code> or <code>..._B.csv</code>. Don't open the other person's file.</li>
+    <li>For each pair, decide: are records <span class="colA">A</span> and <span class="colB">B</span> the <b>same physical charging site</b>?
+      Press <kbd>1</kbd> for <b>same site</b> or <kbd>0</kbd> for <b>different sites</b>. The page moves to the next pair.</li>
+    <li>Names often are blank: use the map. Same building, fuel station, mall or parking lot means <b>same site (1)</b>. Different premises, even next door, means <b>different (0)</b>.</li>
+    <li>Your answers save automatically in this browser. Close and reopen the same file any time to continue.</li>
+    <li>When the counter shows every pair labelled, click <b>Download labelled CSV</b> and send that file back. Don't edit it in Excel first.</li>
+  </ol>
+  <p class="help">Keys: <kbd>1</kbd> same &nbsp; <kbd>0</kbd> different &nbsp; <kbd>←</kbd> <kbd>→</kbd> previous / next &nbsp; <kbd>N</kbd> next unlabelled &nbsp; <kbd>S</kbd> satellite / street map</p>
+</section>
+
+<main id="ui" hidden>
+  <div id="side">
+    <div class="card">
+      <div class="pairhead"><span id="pos" class="help"></span><span class="help">distance</span></div>
+      <div class="pairhead"><span></span><span id="dist" class="dist"></span></div>
+      <table>
+        <thead><tr><th></th><td class="colA">Record A</td><td class="colB">Record B</td></tr></thead>
+        <tbody id="fields"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div style="margin-bottom:8px">Same physical charging site?</div>
+      <div class="answer">
+        <button class="yes" id="b1">1 · Same site</button>
+        <button class="no" id="b0">0 · Different</button>
+      </div>
+      <p id="current" class="current"></p>
+    </div>
+    <div class="nav">
+      <button id="prev">← Previous</button>
+      <button id="next">Next →</button>
+      <button id="clear">Clear this answer</button>
+      <button id="toggle">Satellite / street (S)</button>
+    </div>
+    <p class="help">Open in Google Maps: <a id="ga" target="_blank" rel="noopener">record A</a> · <a id="gb" target="_blank" rel="noopener">record B</a></p>
+    <p class="help">Keys: <kbd>1</kbd> same · <kbd>0</kbd> different · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>N</kbd> next unlabelled · <kbd>S</kbd> map type</p>
+  </div>
+  <div id="map"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+"use strict";
+// ---- CSV (RFC 4180: quoted fields, doubled quotes, commas and newlines inside quotes) ----
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => !(r.length === 1 && r[0] === ""));
+}
+const csvCell = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+const toCSV = rows => rows.map(r => r.map(csvCell).join(",")).join("\n") + "\n";
+
+// ---- state ----
+let header = [], rows = [], col = -1, colName = "", fileName = "", idx = 0, storeKey = "";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: answers stay in this tab only */ } },
+};
+const c = name => header.indexOf(name);
+const val = (r, name) => (c(name) >= 0 ? (r[c(name)] || "").trim() : "");
+
+function load(text, name) {
+  const all = parseCSV(text);
+  header = all[0] || []; rows = all.slice(1);
+  colName = header.includes("label_a") ? "label_a" : header.includes("label_b") ? "label_b" : "";
+  if (!colName || c("record_id_a") < 0 || c("lat_a") < 0) {
+    alert("This doesn't look like a labelling file (needs record_id_a, lat_a and a label_a or label_b column).");
+    return;
+  }
+  if (header.includes("label_a") && header.includes("label_b")) {
+    alert("This file has both label columns. Open your own annotator file (A or B), not the combined one.");
+    return;
+  }
+  col = c(colName); fileName = name;
+  rows.forEach(r => { while (r.length < header.length) r.push(""); });
+  storeKey = "pairlabeller:" + colName + ":" + rows.map(r => val(r, "record_id_a") + "|" + val(r, "record_id_b")).join(",").length + ":" + name;
+  const saved = store.get(storeKey);
+  if (saved && saved.length === rows.length) {
+    saved.forEach((v, i) => { if (v === "0" || v === "1") rows[i][col] = v; });
+  }
+  $("who").textContent = "Annotator " + colName.slice(-1).toUpperCase() + " · " + name;
+  $("empty").hidden = true; $("ui").hidden = false;
+  ["progress", "jump", "save"].forEach(id => $(id).hidden = false);
+  initMap();
+  idx = firstUnlabelled(0); if (idx < 0) idx = 0;
+  show();
+}
+
+function persist() { store.set(storeKey, rows.map(r => r[col])); }
+const done = () => rows.filter(r => r[col] === "0" || r[col] === "1").length;
+function firstUnlabelled(from) {
+  for (let k = 0; k < rows.length; k++) { const i = (from + k) % rows.length; if (rows[i][col] !== "0" && rows[i][col] !== "1") return i; }
+  return -1;
+}
+
+// ---- map ----
+let map, markers = [], line, sat, street, onSat = true;
+function pin(color, letter) {
+  return L.divIcon({ className: "", html: `<div class="pin" style="background:${color}">${letter}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
+}
+function initMap() {
+  if (map) return;
+  if (typeof L === "undefined") { $("map").innerHTML = '<p class="help" style="padding:16px">Map could not load (no internet?). Use the Google Maps links instead.</p>'; return; }
+  map = L.map("map", { zoomControl: true });
+  sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" });
+  street = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 19, maxNativeZoom: 17, attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors" });
+  sat.addTo(map);
+}
+function toggleMap() {
+  if (!map) return;
+  if (onSat) { map.removeLayer(sat); street.addTo(map); } else { map.removeLayer(street); sat.addTo(map); }
+  onSat = !onSat;
+}
+
+// ---- view ----
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+function cellHTML(v) { return v ? esc(v) : '<span class="blank">not listed</span>'; }
+function show() {
+  const r = rows[idx];
+  const n = done();
+  $("ptext").textContent = `${n} of ${rows.length} labelled`;
+  $("bar").firstElementChild.style.width = (100 * n / rows.length) + "%";
+  $("pos").textContent = `Pair ${idx + 1} of ${rows.length}`;
+  const d = parseFloat(val(r, "distance_m"));
+  $("dist").textContent = isNaN(d) ? "?" : Math.round(d) + " m";
+  $("dist").title = d === 0 ? "Both records have exactly the same coordinates: the pins overlap." : "";
+  if (d === 0) $("dist").textContent = "0 m (pins overlap)";
+  const lines = [["Name", "name"], ["Operator", "operator"], ["Power", "power_kw"], ["Source", "record_id"], ["Position", "pos"]];
+  $("fields").innerHTML = lines.map(([label, f]) => {
+    const get = side => {
+      if (f === "pos") return val(r, "lat_" + side) && val(r, "lon_" + side) ? (+val(r, "lat_" + side)).toFixed(5) + ", " + (+val(r, "lon_" + side)).toFixed(5) : "";
+      if (f === "power_kw") { const p = val(r, "power_kw_" + side); return p && p !== "nan" ? (+p) + " kW" : ""; }
+      if (f === "record_id") return val(r, "record_id_" + side).split(":")[0].toUpperCase();
+      const v = val(r, f + "_" + side); return v === "nan" ? "" : v;
+    };
+    return `<tr><th>${label}</th><td>${cellHTML(get("a"))}</td><td>${cellHTML(get("b"))}</td></tr>`;
+  }).join("");
+  const v = r[col];
+  $("current").innerHTML = v === "1" ? 'Your answer: <b class="y">1 · same site</b>' : v === "0" ? 'Your answer: <b class="n">0 · different sites</b>' : "Not labelled yet";
+  const la = +val(r, "lat_a"), oa = +val(r, "lon_a"), lb = +val(r, "lat_b"), ob = +val(r, "lon_b");
+  $("ga").href = "https://www.google.com/maps?q=" + la + "," + oa;
+  $("gb").href = "https://www.google.com/maps?q=" + lb + "," + ob;
+  if (map) {
+    markers.forEach(m => map.removeLayer(m)); if (line) map.removeLayer(line);
+    markers = [L.marker([la, oa], { icon: pin("var(--a)", "A") }).addTo(map),
+               L.marker([lb, ob], { icon: pin("var(--b)", "B") }).addTo(map)];
+    line = L.polyline([[la, oa], [lb, ob]], { color: "#ffb300", weight: 2, dashArray: "4 4" }).addTo(map);
+    if (la === lb && oa === ob) map.setView([la, oa], 18);
+    else map.fitBounds([[la, oa], [lb, ob]], { padding: [70, 70], maxZoom: 19 });
+    setTimeout(() => map.invalidateSize(), 0);
+  }
+}
+function answer(v) {
+  rows[idx][col] = v; persist();
+  const nxt = firstUnlabelled(idx + 1);
+  if (nxt >= 0) idx = nxt; else alert("Every pair is labelled. Click 'Download labelled CSV' and send the file back.");
+  show();
+}
+function move(step) { idx = Math.min(rows.length - 1, Math.max(0, idx + step)); show(); }
+function download() {
+  const left = rows.length - done();
+  if (left && !confirm(left + " pair(s) are not labelled yet. Download anyway?")) return;
+  const blob = new Blob([toCSV([header, ...rows])], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = fileName || ("pairs_labelled_" + colName + ".csv");
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---- wiring ----
+$("file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => load(String(rd.result), f.name); rd.readAsText(f);
+});
+$("b1").onclick = () => answer("1");
+$("b0").onclick = () => answer("0");
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("clear").onclick = () => { rows[idx][col] = ""; persist(); show(); };
+$("toggle").onclick = toggleMap;
+$("jump").onclick = () => { const n = firstUnlabelled(idx); if (n >= 0) { idx = n; show(); } };
+$("save").onclick = download;
+document.addEventListener("keydown", e => {
+  if (!rows.length || e.target.tagName === "INPUT") return;
+  if (e.key === "1") answer("1");
+  else if (e.key === "0") answer("0");
+  else if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === "n" || e.key === "N") $("jump").click();
+  else if (e.key === "s" || e.key === "S") toggleMap();
+});
+// Optional for local testing: labeller.html?src=<url of a CSV served over http>
+const src = new URLSearchParams(location.search).get("src");
+if (src) fetch(src).then(r => r.text()).then(t => load(t, src.split("/").pop())).catch(() => {});
+</script>
+</body>
+</html>

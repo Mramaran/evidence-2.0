@@ -1,0 +1,102 @@
+# EVidence 2.0: team tasks to assign
+
+Status as of **25 Nov 2026**. Code is on the `build/pipeline` branch. Grand Finale: **16–18 Dec 2026, IIT Bombay**.
+Only work that needs a person (or a team decision) is listed here. Fill in the **Owner** column and share.
+
+| # | Task | Owner | Due | Time | Needs |
+|---|---|---|---|---|---|
+| 1 | Label duplicate pairs, annotator **A** | | **30 Nov** | ~45–60 min | Laptop, browser, internet |
+| 2 | Label duplicate pairs, annotator **B** (a different person from #1) | | **30 Nov** | ~45–60 min | Laptop, browser, internet |
+| 3 | Post the data-gate summary to the team | Team lead | Now | 5 min | — |
+| 4 | Check two RTO → district rows (MH03, MH43) | | 30 Nov | 10 min | Knows Mumbai / Navi Mumbai |
+| 5 | Retry the VAHAN Maharashtra RTO export (optional) | | Any early morning | 15 min | Browser, solves a CAPTCHA |
+| 6 | Review the cited parameters and rule text (Task 25) | | **2 Dec** | 1–2 h | Reads policy PDFs carefully |
+| 7 | Expected-use decision meeting (Task 26) | Whole team | **4 Dec** | 30 min | — |
+| 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps |
+| 9 | Offline dashboard check | | 6 Dec | 20 min | Laptop with the repo and data |
+| 10 | Ask the portal about finale slot length and uploads | Team lead | This week | 10 min | Portal login |
+| 11 | Slides | | 10 Dec | 3–4 h | — |
+| 12 | Demo script (5 min, cuttable to 3) | | 10 Dec | 1 h | — |
+| 13 | Freeze the build: tag `finale` | Team lead | **12 Dec** | 5 min | — |
+| 14 | Record the Pune walkthrough video | | 13 Dec | 1 h | Screen recorder |
+| 15 | Two full rehearsals, network off, cold start | Whole team | 14–15 Dec | 2 × 30 min | Presentation laptop |
+| 16 | Backups: repo + `data/` on a second laptop and a USB drive | | 15 Dec | 20 min | USB drive |
+| 17 | Share the `data/` folder with the team (not in git) | Team lead | This week | 15 min | Drive link |
+
+---
+
+## 1–2. Label duplicate pairs (two people, independently)
+
+**Why:** this measures how accurately our system detects the same charger listed twice. The 30 Nov gate needs at least 150 pairs labelled by both people; we have 300.
+
+**Steps**
+1. On GitHub, branch `build/pipeline`, download two files:
+   - `tools/labeller.html`
+   - **your own** sheet: annotator A takes `data/labels/pairs_to_label_annotator_A.csv`, annotator B takes `data/labels/pairs_to_label_annotator_B.csv`.
+   Do not open the other person's file or discuss answers until both are done.
+2. Double-click `labeller.html` to open it in Chrome. Click **Open my CSV** and choose your sheet.
+3. For each pair: are records **A** (red pin) and **B** (blue pin) the **same physical charging site**?
+   Press **1** = same site, **0** = different sites. It moves to the next pair.
+   - Names are often blank: use the satellite map. Same building, fuel station, mall or parking lot = **1**. Different premises, even next door = **0**.
+   - Press **S** to switch satellite / street map. "0 m (pins overlap)" means both records sit at exactly the same point.
+   - Not sure? Give your best guess. Disagreements between the two of you are fine; they are reported separately.
+4. Answers save automatically in your browser; you can stop and continue later (same browser, same file).
+5. When it shows **300 of 300 labelled**, click **Download labelled CSV**. Send that file to the team lead. Don't open or edit it in Excel first.
+
+**Done when:** both labelled files are back. Claude then combines them (`scripts/merge_labels.py`), re-runs the pipeline and the gate, and reports precision and recall.
+
+## 3. Post the data-gate summary
+
+The summary text is ready (ask Claude for it again if needed). Post it in the team channel. It lists what data arrived, what is unavailable (BEE list, VAHAN RTO-wise export) and that the gate waits only on #1–2.
+
+## 4. Check two RTO → district rows
+
+File: `config/mh_rto_district.csv`. Rows marked `CHECK`:
+- **MH03 (Mumbai East):** office is in Mumbai City but serves the eastern suburbs. Currently mapped to **Mumbai Suburban**. Correct?
+- **MH43 (Vashi, Navi Mumbai):** mapped to **Thane**; Navi Mumbai also extends into Raigad. Correct?
+Reply "OK" or the correct district; Claude updates the file.
+
+## 5. Retry the VAHAN Maharashtra RTO export (optional)
+
+It failed on 25 Nov with "504 Gateway Time-out". Try once, early morning:
+1. Open https://analytics.parivahan.gov.in/analytics/vahanpublicreport?lang=en
+2. Leave the four Active/Archive switches on. Year: Calendar Year **2025** to **2026** (click the boxes, pick from the picker). State: **Maharashtra**. Fuel: **ELECTRIC(BOV)** and **PURE EV**. Click the **Apply** at the bottom of the left panel.
+3. Y-Axis **RTO Wise**, X-Axis **Total Consolidated**, type the CAPTCHA, **Apply**.
+4. If a table appears, download the Excel and send it. If it times out again, stop; it's recorded as unavailable.
+Details: `data/raw/vahan/2026-11-25/MH_RTO_UNAVAILABLE.md`.
+
+## 6. Review the cited parameters and rule text (Task 25)
+
+Claude drafts this first: a cited range for each of the 18 demand parameters (km/day, kWh/km, public-charging share per vehicle type, efficiency, scrappage, pilot share), the exact MoP 2024 urban-grid rule wording, and the PM E-DRIVE notes.
+**Your job:** open each cited source and confirm the number or wording really is there. Mark anything wrong. A value nobody can source stays marked as a team assumption (that's allowed and visible on the dashboard).
+Also confirm or delete each news figure in spec section 1 (`docs/superpowers/specs/2026-11-21-evidence-verdict-engine-design.md`).
+
+## 7. Expected-use decision meeting (4 Dec)
+
+Current numbers: city-wide expected use is far above the published 1–5% range (car 155%, low power 23,090%), mainly because open data lists only ~1 in 5 chargers. Decide as a team: keep expected use and the "Relocate" verdict, or switch to the fallback in spec section 13 (drop them). **Do not tune parameters to move the number.** Write the decision and the numbers in `docs/decisions/2026-12-04-expected-use.md`.
+
+## 8. NormCheck hand audit (30 squares)
+
+Claude generates a sheet of 30 randomly chosen 1 km × 1 km squares in Pune (seed recorded). For each, look at the map and our charger list and write what you find (`pass` / `fail_no_listed_station` / `unknown`) in `data/labels/normcheck_audit.csv`. This measures how well the rule check agrees with a person.
+
+## 9. Offline dashboard check
+
+Turn off Wi-Fi. Run `streamlit run app/Home.py`. Open every page, move each slider, select a cell, download a brief. Note anything missing (map, icon, font) or broken.
+
+## 10–16. Finale preparation
+
+- **10:** In the portal's Doubts section, ask: how long is the finale slot, and must the video or methodology document be uploaded before 16 Dec?
+- **11 Slides:** problem; the Pune question; live demo; measured numbers; "Round 1 roadmap → what we built → what changed and why"; scalability roadmap; disclosure of every AI tool, library, dataset and framework (see `docs/DISCLOSURE.md`). Credit Open Charge Map (CC BY 4.0) and OpenStreetMap (ODbL).
+- **12 Demo script:** India overview → Pune map → one Build cell → one Relocate or Don't-build cell with a conflict flag → move a threshold → Evidence page → export a brief.
+- **13:** 12 Dec freeze, tag the commit `finale`. Only fixes after this.
+- **14:** record the walkthrough from the frozen build.
+- **15:** rehearse twice on the presentation laptop with the network off, from a cold start.
+- **16:** copy the repo and `data/` (including `data/processed/`) to a second laptop and a USB drive.
+
+## 17. Share the data folder
+
+`data/raw/` and `data/processed/` are not in git (too large). Zip `data/` and share it by drive link so every teammate can run the pipeline and the dashboard.
+
+---
+
+**Claude prepares, the team reviews:** Task 25 drafts (#6), the NormCheck audit sheet (#8), the methodology document, a slide outline and the demo script draft (#11–12), combining the labels and re-running the gate (#1–2).
