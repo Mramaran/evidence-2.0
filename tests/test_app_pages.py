@@ -145,3 +145,19 @@ def test_screener_rule_check_says_rule_unverified(processed_fixture_dir, monkeyp
     at.number_input(key="lat").set_value(18.51)
     at.number_input(key="lon").set_value(73.85).run()
     assert "not yet verified against the official text" in _text(at)
+
+
+def test_screener_caps_oversubscribed_new_charger_use(processed_fixture_dir, monkeypatch, tmp_path):
+    """Demand in reach above one charger's output is shown as fully used, with the multiple and the reach."""
+    out = tmp_path / "processed"
+    shutil.copytree(processed_fixture_dir, out)
+    vi = pd.read_parquet(out / "verdict_inputs.parquet")
+    vi["new_charger_use"] = 3.0912
+    vi.to_parquet(out / "verdict_inputs.parquet")
+    at = _app("app/pages/3_Screener.py", out, monkeypatch)
+    at.number_input(key="lat").set_value(18.51)
+    at.number_input(key="lon").set_value(73.85).run()
+    assert not at.exception
+    text = _text(at)
+    assert "fully used" in text and "3.1× one charger's daily output" in text and "demand within" in text
+    assert "309" not in text

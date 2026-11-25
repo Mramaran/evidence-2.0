@@ -84,3 +84,22 @@ def test_unknowns_name_unverified_records_in_cell_and_assumed_capacity():
     assert "listed but unverified record" in text and "2 qualified site(s) in reach have an assumed capacity" in text
     row.update(unverified_site_in_cell=False, n_assumed_capacity_reach=0)
     assert cell_unknowns(pd.Series(row), 0.9, True) == ["1 unverified record(s) in reach."]
+
+
+def test_new_charger_use_text_caps_at_full_use_and_names_the_reach():
+    """Load / supply above 1 is not a utilisation: show 100% (fully used) and the demand multiple."""
+    from evidence.brief import new_use_text
+
+    assert new_use_text(0.25, 3.0) == "25% (demand within 3 km)"
+    assert new_use_text(1.0, 1.5) == "100% (demand within 1.5 km)"
+    assert new_use_text(3.0912, 1.5) == (
+        "100%, fully used: demand within 1.5 km is 3.1× one charger's daily output")
+    assert new_use_text(float("nan"), 3.0) == "not available"
+    assert new_use_text(None, 3.0) == "not available"
+
+
+def test_brief_shows_oversubscribed_new_charger_as_fully_used(brief_fixture):
+    rows = brief_fixture["input_rows"].copy()
+    rows["new_charger_use"] = 3.0912
+    html = render_brief(**{**brief_fixture, "input_rows": rows})
+    assert "fully used" in html and "309%" not in html

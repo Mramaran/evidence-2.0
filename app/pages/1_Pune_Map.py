@@ -198,7 +198,7 @@ with right:
                 rank_text = f"; {c['use_rank']} within the city" if c["use_rank"] else ""
                 lines.append(f"**Expected use:** {c['use_text']}, {ESTIMATE_LABEL}{rank_text}")
                 if c["new_use"]:
-                    lines.append(f"**One new standard charger here:** {c['new_use']} expected use, {ESTIMATE_LABEL}")
+                    lines.append(f"**Expected use of one new standard charger here:** {c['new_use']}, {ESTIMATE_LABEL}")
             lines += [
                 f"**Rule check:** {c['rule']}",
                 f"**Conflict:** {c['conflict']}",

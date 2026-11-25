@@ -116,6 +116,21 @@ def _pct(value) -> str:
     return "not available" if pd.isna(v) else f"{v:.0%}"
 
 
+def new_use_text(value, reach_km: float) -> str:
+    """Expected use of one new charger, worded for display.
+
+    The stored value is demand in reach / one charger's daily output and can exceed 1. A charger
+    cannot be used more than all day, so above 1 it is shown as 100% (fully used) with the multiple.
+    """
+    v = _num(value)
+    if pd.isna(v):
+        return "not available"
+    reach = f"demand within {reach_km:g} km"
+    if v <= 1:
+        return f"{v:.0%} ({reach})"
+    return f"100%, fully used: {reach} is {v:.1f}× one charger's daily output"
+
+
 def _ordinal(n: int) -> str:
     suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}"
@@ -214,7 +229,8 @@ def class_summary(verdict_row, input_row, settings: dict, completeness, candidat
         out["use_band"] = USE_BAND_WORDING[band]
         out["use_text"] = out["use_band"] if band == "none" else f"{out['use_band']} ({_pct(input_row['expected_use'])})"
         out["use_rank"] = None if use_rank is None or pd.isna(use_rank) else f"{_ordinal(round(use_rank))} percentile"
-        out["new_use"] = _pct(input_row["new_charger_use"]) if verdict == "build" else None
+        out["new_use"] = (new_use_text(input_row["new_charger_use"], settings["gap"]["catchment_km"][cls])
+                          if verdict == "build" else None)
     if verdict in ("build", "upgrade"):
         sites = settings["sites"]
         out["candidates"] = ranked_candidates(candidates, verdict_row["cell"], cls, int(verdict_row["year"]),
