@@ -1,5 +1,19 @@
-# Information only. Placeholders: the official guideline wording has not been entered (Task 25).
-government: "PLACEHOLDER: confirm against the official guidelines (Task 25)"
-fuel: "PLACEHOLDER: confirm against the official guidelines (Task 25)"
-parking: "PLACEHOLDER: confirm against the official guidelines (Task 25)"
-other: "PLACEHOLDER: confirm against the official guidelines (Task 25)"
+# Information only, not an eligibility decision. Source: MHI, Operational Guidelines for Deployment of
+# EV Public Charging Stations (EV PCS) under the PM E-DRIVE Scheme, 26 Sep 2025, Table 2 (pp. 3-4)
+# (data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf).
+# Subsidy is a % of the BEE benchmark cost or the actual cost, whichever is lower (Section 6).
+government: >-
+  Category A (State/Central Govt. premises: offices, residential complexes, hospitals, educational
+  institutes, CPSEs): 100% subsidy on upstream infrastructure and 100% on EVSE, provided the chargers
+  give free public access to any private individual.
+fuel: >-
+  Category B if the outlet belongs to a public sector OMC: 80% on upstream infrastructure and 70% on
+  EVSE. A privately owned fuel station falls under Category C: 80% on upstream infrastructure only.
+parking: >-
+  Category B if it is a municipal parking lot (or another Govt./PSU-controlled location such as a railway,
+  metro or STU bus station): 80% on upstream infrastructure and 70% on EVSE. A private parking lot falls
+  under Category C: 80% on upstream infrastructure only.
+other: >-
+  Category C (all locations not in A or B, e.g. streets, shopping malls, market complexes): 80% on
+  upstream infrastructure only. Battery swapping or battery charging stations at any location are
+  Category D: 80% on upstream infrastructure.

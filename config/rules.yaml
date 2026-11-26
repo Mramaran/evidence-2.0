@@ -1,12 +1,21 @@
-# NormCheck rule registry. Every rule here is a PLACEHOLDER until Task 25
-# replaces the wording with the official notification text.
+# NormCheck rule registry. Wording copied from the official notification PDF registered in the
+# snapshot manifest (data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf, page 7).
+# `verified` stays false until a team member has compared this entry with that page (Task 25 review).
 - id: MOP-2024-URBAN-GRID
-  source_document: "MoP EVCI Guidelines 2024 (PLACEHOLDER: confirm exact title, Task 25)"
-  clause: "PLACEHOLDER: from news summary, replace in Task 25"
-  # effective_date is unknown until Task 25 reads the official text.
-  effective_date: null
-  geography: "India, urban areas (PLACEHOLDER: confirm scope, Task 25)"
+  source_document: >-
+    Ministry of Power, Guidelines for Installation and Operation of Electric Vehicle Charging
+    Infrastructure-2024, No. 12/2/2018-EV (Comp No. 241852), 17 Sep 2024; amended 10 Jan 2025
+    (the amendment does not change Clause 11)
+  clause: "Clause 11(1)(a), Charging Station Network: Density, Urban Areas"
+  # The guidelines are "effective from date of its issuance" (covering letter). The rule's target year is FY 2030.
+  effective_date: "2024-09-17"
+  geography: "Urban areas as notified by the respective state governments (PMC and PCMC are municipal corporations)"
   unit: "public charging stations per 1 km x 1 km grid square"
-  requirement: "at least one public charging station per 1 km x 1 km grid by 2030"
-  version: 1
+  requirement: >-
+    By FY 2030, there will be at least one charging station within a 1 km x 1 km grid in urban
+    areas as notified by respective state governments.
+  # Clause 11 opens: "the following guidelines for Public Charging Station placement may be adopted."
+  # The density target is guidance for planning, not a binding obligation on any operator.
+  binding: "advisory (Clause 11: 'may be adopted')"
+  version: 2
   verified: false

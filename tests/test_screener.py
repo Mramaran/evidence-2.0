@@ -60,7 +60,8 @@ def test_unknown_category_has_no_note(settings):
     assert r["category_note"] is None
 
 
-def test_load_categories_are_flagged_placeholders():
+def test_load_categories_carry_official_category_notes():
     cats = load_categories()
     assert set(cats) == {"government", "fuel", "parking", "other"}
-    assert all(n.startswith("PLACEHOLDER: confirm against the official guidelines (Task 25)") for n in cats.values())
+    assert all("PLACEHOLDER" not in n and "Category" in n for n in cats.values())
+    assert cats["government"].startswith("Category A")

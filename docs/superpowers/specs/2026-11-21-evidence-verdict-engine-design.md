@@ -14,12 +14,12 @@ Win a top-3 place in Track 1 at the finale. The jury scores a live demo on techn
 
 The Round 1 proposal answers "where should chargers be built?". Research on 21 Nov 2026 showed that this question alone is weak in the pilot city:
 
-- Pune Municipal Corporation reportedly paused its expansion from about 50 to 82 public stations because existing stations are barely used.
-- Pimpri-Chinchwad's charger tender reportedly got no bidders four times.
-- National public-charger utilisation is reported at 1–5%.
-- MHI's PM E-DRIVE scheme plans about 72,300 public chargers (₹2,000 crore). As of 22 July 2026, 6,562 were sanctioned and none deployed.
+- Pune Municipal Corporation planned 82 public stations and had installed about 40, with very limited use (Free Press Journal, 4 May 2025); in 2026 news reports said PMC paused or was weighing a pause on further expansion. *News only.*
+- Pimpri-Chinchwad cancelled its EV charging-station tender for the fourth time; the latest round drew no bids, and in an earlier round the selected agency withdrew (Free Press Journal, 4 Aug 2026). *News only.*
+- National public-charger utilisation is reported at 1–5% (Rubix Data Sciences, via Autocar Professional, 1 Sep 2026; SBI estimate 1–3%, S&P Global about 5%). *News only.*
+- PM E-DRIVE sets ₹2,000 crore for public charging (Gazette S.O. 4259(E), para 30) and targets 22,100 e-4W, 1,800 e-bus and 48,400 e-2W/3W fast chargers, 72,300 in total (PIB, 11 Sep 2024; the total is our sum). As on 22.07.2026, 6,562 chargers were allocated, none had been installed, and Maharashtra had sent no proposal (Lok Sabha Starred Question 227, answered 04.08.2026). *Primary sources.*
 
-These figures come from news reports. **Confirm each against a primary source before it appears on a slide.**
+Checked in Task 25 (26 Nov 2026); sources and quotes are in `docs/TASK25_REVIEW.md`. Items marked *news only* go on a slide only with the outlet and date.
 
 So the design changes what EVidence outputs. Each area gets a **verdict**: build, upgrade, verify first, relocate, don't build, or not enough evidence. A planner learns where a charger is needed and also where one would sit unused. The same verdict screens a proposed PM E-DRIVE site before subsidy is released.
 

@@ -14,6 +14,8 @@ truecount:
   sample_distance_m: 500
   name_similarity_min: 80
   stale_after_days: 730
+  # Light-EV chargers (2W/3W) are "up to 12 kW": PM E-DRIVE Operational Guidelines 2025, Table 1;
+  # MoP EVCI Guidelines 2024, Annexure I, Power Level 1 (LEV DC up to 12 kW).
   low_power_max_kw: 12
   car_connectors: [type2, ccs2, chademo, gbt]
   default_capacity_kw: {low_power: 3.3, car: 30, heavy: 120}
@@ -25,7 +27,12 @@ gap:
 expected_use:
   bands: {very_low: 0.02, low: 0.05, moderate: 0.15}
   published_range: [0.01, 0.05]
-  standard_kw: {low_power: 3.3, car: 60, heavy: 120}
+  # Rating of one new public charger (Task 25, was 3.3 / 60 / 120):
+  # low_power 7.4: MoP EVCI Guidelines 2024, Clause 12(1), preferred minimum for small EVs "7.4 kW AC or DC".
+  # car 50: PM E-DRIVE Operational Guidelines 2025, Table 1 (e-4W CCS-II "DC 50 kW to 250 kW") and the
+  #   BEE benchmark EVSE rating in Table 4 (CCS-II 50 kW).
+  # heavy 120: same Table 1 footnote, each e-bus/e-truck gun "minimum 120 kW".
+  standard_kw: {low_power: 7.4, car: 50, heavy: 120}
 verdict:
   need_high_quantile: 0.67
   need_low_quantile: 0.33

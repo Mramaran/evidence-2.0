@@ -67,13 +67,12 @@ Details: `data/raw/vahan/2026-11-25/MH_RTO_UNAVAILABLE.md`.
 
 ## 6. Review the cited parameters and rule text (Task 25)
 
-Claude drafts this first: a cited range for each of the 18 demand parameters (km/day, kWh/km, public-charging share per vehicle type, efficiency, scrappage, pilot share), the exact MoP 2024 urban-grid rule wording, and the PM E-DRIVE notes.
-**Your job:** open each cited source and confirm the number or wording really is there. Mark anything wrong. A value nobody can source stays marked as a team assumption (that's allowed and visible on the dashboard).
-Also confirm or delete each news figure in spec section 1 (`docs/superpowers/specs/2026-11-21-evidence-verdict-engine-design.md`).
+**Draft ready (26 Nov):** work through the checklist in `docs/TASK25_REVIEW.md`. It covers the MoP rule wording, the PM E-DRIVE category notes, the charger kW values, all 18 demand parameters with their sources, and the news figures in spec section 1. 12 parameters are fully cited; 6 stay marked as team assumptions (that's allowed and visible on the dashboard).
+**Your job:** open each cited source and confirm the number or wording really is there. Mark anything wrong. When section 1 of the checklist is all ticked, set `verified: true` in `config/rules.yaml`.
 
 ## 7. Expected-use decision meeting (4 Dec)
 
-Current numbers: city-wide expected use is far above the published 1–5% range (car 155%, low power 23,090%), mainly because open data lists only ~1 in 5 chargers. Decide as a team: keep expected use and the "Relocate" verdict, or switch to the fallback in spec section 13 (drop them). **Do not tune parameters to move the number.** Write the decision and the numbers in `docs/decisions/2026-12-04-expected-use.md`.
+Current numbers: city-wide expected use is far above the published 1–5% range (car 123%, low power 23,987% after the Task 25 cited parameters), mainly because open data lists only ~1 in 5 chargers. Decide as a team: keep expected use and the "Relocate" verdict, or switch to the fallback in spec section 13 (drop them). **Do not tune parameters to move the number.** Write the decision and the numbers in `docs/decisions/2026-12-04-expected-use.md`.
 
 ## 8. NormCheck hand audit (30 squares)
 

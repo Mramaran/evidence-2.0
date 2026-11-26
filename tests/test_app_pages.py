@@ -63,7 +63,7 @@ def test_screener_inside_pilot_labels_use_and_category_note(processed_fixture_di
     text = _text(at)
     assert "Outside pilot coverage" not in text
     assert "modelled estimate" in text
-    assert "not an eligibility decision" in text and "PLACEHOLDER" in text
+    assert "not an eligibility decision" in text and "Category" in text
 
 
 def test_home_without_national_inputs_says_not_available(processed_fixture_dir, monkeypatch):
@@ -109,7 +109,7 @@ def test_evidence_page_lists_concrete_flagged_items_and_share_kept_values(proces
     at = _app("app/pages/2_Evidence.py", processed_fixture_dir, monkeypatch)
     assert not at.exception
     text = " ".join(m.value for m in at.markdown).lower()
-    assert "parameter e2w.km_day (placeholder)" in text
+    assert "parameter e2w.public_share (placeholder)" in text
     assert "rule mop-2024-urban-grid (unverified" in text
     assert "no parameter or rule is marked placeholder or unverified" not in text
     metrics = json.loads((processed_fixture_dir / "metrics.json").read_text())

@@ -105,7 +105,7 @@ def test_assumptions_embed_settings_parameters_rules_and_flag_placeholders(proce
     a = json.loads((out / "assumptions.json").read_text())
     assert set(a) == {"settings", "parameters", "rules", "pm_edrive", "fixture_run"}
     assert a["fixture_run"] is True
-    assert a["parameters"]["segments"]["e2w"]["km_day"]["is_placeholder"] is True
+    assert a["parameters"]["segments"]["e2w"]["public_share"]["is_placeholder"] is True
     assert a["settings"]["verdict"]["flip_step_relative"] == 0.1
     assert a["rules"][0]["id"] and "government" in a["pm_edrive"]
 

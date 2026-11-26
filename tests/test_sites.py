@@ -1,3 +1,5 @@
+import copy
+
 import h3
 import geopandas as gpd
 import numpy as np
@@ -29,7 +31,9 @@ def test_rank_stability_is_a_share(settings):
 
 
 def test_indicative_config(settings):
-    c = indicative_config(81.0, 400.0, "car", settings)   # 60 kW * 18 h * 0.15 = 162 kWh per port
+    s = copy.deepcopy(settings)
+    s["expected_use"]["standard_kw"]["car"] = 60
+    c = indicative_config(81.0, 400.0, "car", s)   # 60 kW * 18 h * 0.15 = 162 kWh per port
     assert c == {"kw_per_port": 60, "ports_min": 1, "ports_max": 3}
 
 

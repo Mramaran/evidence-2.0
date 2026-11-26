@@ -1,0 +1,100 @@
+# Task 25 review: cited parameters, rule text and policy notes
+
+Drafted by Claude on 26 Nov 2026. **Reviewer:** open each source, find the number or wording, tick the box. Write a correction next to anything that does not match. Due **2 Dec**.
+
+Files changed: `config/parameters.yaml`, `config/rules.yaml`, `config/pm_edrive.yaml`, `config/defaults.yaml` (charger kW), spec section 1.
+
+## 1. MoP urban-grid rule (`config/rules.yaml`)
+
+Source: `data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf`, page 7, Clause 11(1)(a).
+
+- [ ] Wording matches: "By FY 2030, there will be at least one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments."
+- [ ] Clause 11 opens with "may be adopted", so the rule is advisory. The dashboard should not call a square "non-compliant" in a legal sense.
+- [ ] Date: the covering letter says the guidelines take effect from issue, 17 Sep 2024.
+- [ ] The 10 Jan 2025 amendment (`..._Amendment_EXTRACT_pp45-46...pdf`) changes Clauses 4(g), 4(h), 6(4), 7(c) and 20(2), and does not touch Clause 11.
+- [ ] **When all four boxes are ticked, set `verified: true` in `config/rules.yaml`.** This is the only change still needed; the dashboard's "unverified rule" note then goes away.
+
+## 2. PM E-DRIVE notes (`config/pm_edrive.yaml`)
+
+Source: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, Table 2 (pp. 3–4).
+
+- [ ] Category A: Govt. premises, 100% upstream + 100% EVSE, free public access required.
+- [ ] Category B: public sector OMC outlets, municipal parking, railway/metro/STU bus stations etc.: 80% upstream + 70% EVSE.
+- [ ] Category C: everything else (streets, malls, markets): 80% upstream.
+- [ ] Category D: battery swapping/charging stations: 80% upstream.
+
+## 3. Charger power (`config/defaults.yaml`)
+
+- [ ] `low_power_max_kw: 12`: PM E-DRIVE Table 1 ("Up to 12 kW" for e-2W/e-3W) and MoP Annexure I. **Unchanged.**
+- [ ] `standard_kw.low_power` **3.3 → 7.4**: MoP Clause 12(1), operators "will preferably provide a minimum 7.4 kW AC or DC EV chargers".
+- [ ] `standard_kw.car` **60 → 50**: PM E-DRIVE Table 1 (e-4W CCS-II "DC 50 kW to 250 kW") and Table 4 (BEE benchmark rating 50 kW).
+- [ ] `standard_kw.heavy` 120: PM E-DRIVE Table 1 footnote, "minimum 120 kW" per gun. **Unchanged.**
+
+## 4. Demand parameters (`config/parameters.yaml`)
+
+Each value in the table below is cited unless it is in *italics*, which marks a team assumption. 12 of the 18 parameters are now fully cited. The 6 that still contain an assumption stay flagged on the Evidence page.
+
+| Parameter | low / mode / high | Where to check |
+|---|---|---|
+| e2w km/day | 25 / 40 / 75 | WRI20 ("less than 25 km" private; commercial modelled at 75); HB21 p.41 table |
+| e2w kWh/km | 0.0175 / 0.031 / 0.032 | WRI20 (57 and 31 km/kWh); HB21 p.41 (2.5 kWh, 80 km) |
+| e2w public share | *0.05* / 0.10 / *0.20* | HB21 p.40 Step 4, "10% of their charging needs" |
+| e3w km/day | 51 / 120 / 160 | TERI20 Table 4 (PDF p.50, 50.78 km); HB21 p.41; CEEW25 ("between 100 and 160 km") |
+| e3w kWh/km | 0.053 / 0.070 / 0.070 | Mahindra Treo page (7.4 kWh, 139 km ARAI); HB21 p.41 (7 kWh, 100 km) |
+| e3w public share | *0.10* / 0.20 / *0.40* | HB21 p.41, Step 4–7 table, 20% |
+| ecar km/day | 40 / 43.9 / 100 | HB21 p.41 personal 40, commercial 100; mode weighted by Pune cab share 6.44% |
+| ecar kWh/km | 0.097 / 0.098 / 0.1285 | HB21 p.41 (30.2/312, 21.2/181); ICCT25 p.30 (12.85 kWh/100 km) |
+| ecar public share | 0.10 / 0.11 / 0.25 | HB21 p.41 personal 10%, commercial 25%; mode weighted by cab share |
+| ebus km/day | 148 / 200 / 225 | ICCT26 (median 148 km); ICCT24 (6,000 km/month); ICCT22 p.10 (PMPML "225 assured kilometers") |
+| ebus kWh/km | 0.8 / 1.0 / 1.3 | ICCT24 table of tender upper limits |
+| ebus public share | *0 / 0.05 / 0.15* | No source found; buses charge at depots (HB21 p.25, ICCT26 p.11) |
+| egoods km/day | 46 / 71 / 78 | TERI20 PDF pp.80, 36, 50 |
+| egoods kWh/km | 0.138 / 0.20 / 0.268 | ICCT24L Table 4 (Ace EV, Switch IeV4); ICCT26 p.12 ("0.20 kWh/km") |
+| egoods public share | *0.10 / 0.25 / 0.40* | No source found |
+| efficiency | 0.85 / 0.90 / 0.90 | ICCT25 p.10 ("15% charging losses"); ICCT26 Table A3; ICCT25T p.8 |
+| scrappage rate | *0.02 / 0.04 / 0.06* | No annual rate published; only lifetimes |
+| pilot share | 0.515 / *0.70* / *0.90* | Census 2011 PCA, District Pune (codes 27-521, 802814, 802811) |
+
+How the derived values were made:
+- **Cab share 6.44%.** Our VAHAN class exports for MH12 and MH14, 2019–2026, list 29,665 MOTOR CAR, 2,040 MOTOR CAB and 1 MAXI CAB. The ecar modes are the Handbook's personal and commercial values, weighted 93.56% / 6.44%.
+- **kWh/km from rated range.** Battery kWh ÷ rated range is a test-cycle figure, so real-world use is higher; ICCT25 gives factors of 1.34–1.46. These values lean low.
+- **Pilot share low edge.** PMC + PCMC is 51.5% of Pune district's population. The fleet comes from MH12 + MH14, which cover less than the whole district, so the true share is at least this. As a cross-check, GHSL 2025 gives 56.4%.
+
+Sources (all opened and read on 25–26 Nov 2026):
+- **HB21**: NITI Aayog, MoP, DST, BEE, WRI India, *Handbook of EV Charging Infrastructure Implementation* v1 (2021). https://niti.gov.in/sites/default/files/2023-02/EV_Handbook_Final_14Oct.pdf
+- **WRI20**: WRI India, *Powering India's Shift to Electric Mobility: Two-Wheelers* (21 Oct 2020). https://wri-india.org/node/41653
+- **CEEW25**: CEEW, *India's EV Revolution is on 3 Wheels* (29 Aug 2025). https://www.ceew.in/node/4654
+- **TERI20**: TERI, *Road Map for Electrification of Urban Freight in India, Part II* (2020). https://www.teriin.org/sites/default/files/2020-12/Report_PART-II_0.pdf
+- **ICCT22**: ICCT, *Electric Buses in Maharashtra* (Sep 2022). https://theicct.org/wp-content/uploads/2022/08/Maharashtra-e-buses_FINAL.pdf
+- **ICCT24**: ICCT blog, *First 3,825 electric buses under PM-eBus Sewa* (5 Nov 2024). https://theicct.org/emissions-reduction-and-benefits-of-the-first-3825-electric-buses-under-pm-ebus-sewa-nov24
+- **ICCT24L**: ICCT, *Fuel Consumption from LCVs in India FY2021–22 to 2023–24* (Nov 2024). https://theicct.org/wp-content/uploads/2024/10/ID-238-–-LCV-FC-India_final.pdf
+- **ICCT25**: ICCT and IIT Roorkee, *Review of GHG LCAs of Passenger Cars in India* (Jun 2025). https://theicct.org/wp-content/uploads/2025/05/ID-364-–-high-Systematic-LCA-working-paper-A4-70148-DIGITAL.pdf
+- **ICCT25T**: ICCT, *Charging Infrastructure for India's Battery Electric Trucks by 2050* (Aug 2025). https://theicct.org/wp-content/uploads/2025/08/ID-434-–-high-India-charging-requirements-working-paper-A4-50199-v4.pdf
+- **ICCT26**: ICCT, *Electrifying Urban Public Fleets: Indore* (Oct 2026). https://theicct.org/wp-content/uploads/2026/10/ID-710-–-Urban-fleets-Indore_report_final-v3.pdf
+- **Mahindra Treo**: https://mahindralastmilemobility.com/treo (accessed Nov 2026)
+- **Census 2011 PCA, District Pune**: https://censusindia.gov.in/nada/index.php/catalog/6712
+
+## 5. News figures (spec section 1)
+
+| Claim | Result | Source |
+|---|---|---|
+| PMC paused expansion "50 to 82" | **Reworded**: 82 planned, about 40 installed, low use; pause only "reported" | FPJ 4 May 2025; Convergence-Now 17 Apr 2026. "About 50" removed (its only source returned an error and could not be read) |
+| PCMC tender no bidders ×4 | **Reworded**: cancelled four times, latest round no bids | FPJ 4 Aug 2026 |
+| Utilisation 1–5% | News only | Autocar Professional 1 Sep 2026 (Rubix report) |
+| 72,300 chargers, ₹2,000 crore | **Primary** | PIB 11 Sep 2024 (22,100 + 1,800 + 48,400; total is our sum); Gazette S.O. 4259(E) para 30 |
+| 6,562 sanctioned, none deployed | **Primary**, wording corrected to "allocated … none installed" | Lok Sabha SQ 227, 04.08.2026, Table-3. Maharashtra: "No proposal received" |
+
+- [ ] Reviewer agrees with the new wording in spec section 1.
+
+## 6. Effect on the Pune results (pipeline re-run 26 Nov 2026)
+
+| Metric | Before | After |
+|---|---|---|
+| Placeholder parameters | 18 | 6 |
+| City-wide expected use 2026, car | 155% | 123% |
+| City-wide expected use 2026, low power | 23,090% | 23,987% |
+| Verdicts: don't build / build / verify first / upgrade | 2,354 / 916 / 500 / 202 | 2,366 / 915 / 500 / 191 |
+| Mean verdict stability | 0.945 | 0.941 |
+| Most influential inputs | public share e2w, e3w, ecar | public share e3w, e2w; ecar km/day |
+
+Expected use is still far above the 1–5% range. This is for the 4 Dec decision (Task 26); no parameter was chosen to move it.

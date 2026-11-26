@@ -37,10 +37,12 @@ def test_rules_need_every_field(tmp_path):
         load_rules(f)
 
 
-def test_shipped_rules_load_and_are_placeholders():
+def test_shipped_rule_carries_official_wording():
     (rule,) = load_rules()
-    assert rule["id"] == "MOP-2024-URBAN-GRID" and rule["verified"] is False
-    assert rule["clause"].startswith("PLACEHOLDER")
+    assert rule["id"] == "MOP-2024-URBAN-GRID"
+    assert rule["clause"].startswith("Clause 11(1)(a)")
+    assert "1 km x 1 km grid" in rule["requirement"]
+    assert not any(isinstance(v, str) and "PLACEHOLDER" in v for v in rule.values())
 
 
 def test_confidence_by_result_and_ignored_nan_sites(settings):
