@@ -52,13 +52,15 @@ Each value in the table below is cited unless it is in *italics*, which marks a 
 | egoods kWh/km | 0.138 / 0.20 / 0.268 | ICCT24L Table 4 (Ace EV, Switch IeV4); ICCT26 p.12 ("0.20 kWh/km") |
 | egoods public share | *0.10 / 0.25 / 0.40* | No source found |
 | efficiency | 0.85 / 0.90 / 0.90 | ICCT25 p.10 ("15% charging losses"); ICCT26 Table A3; ICCT25T p.8 |
-| scrappage rate | *0.02 / 0.04 / 0.06* | No annual rate published; only lifetimes |
+| scrappage rate | *0.02 / 0.04 / 0.06* | No annual rate published; only lifetimes (bus 12 y and trucks 15 y: ICCT HDV LCA 2024, p.4; bus 10 y: NITI/RMI 2019, p.28) |
 | pilot share | 0.515 / *0.70* / *0.90* | Census 2011 PCA, District Pune (codes 27-521, 802814, 802811) |
 
 How the derived values were made:
 - **Cab share 6.44%.** Our VAHAN class exports for MH12 and MH14, 2019–2026, list 29,665 MOTOR CAR, 2,040 MOTOR CAB and 1 MAXI CAB. The ecar modes are the Handbook's personal and commercial values, weighted 93.56% / 6.44%.
 - **kWh/km from rated range.** Battery kWh ÷ rated range is a test-cycle figure, so real-world use is higher; ICCT25 gives factors of 1.34–1.46. These values lean low.
 - **Pilot share low edge.** PMC + PCMC is 51.5% of Pune district's population. The fleet comes from MH12 + MH14, which cover less than the whole district, so the true share is at least this. As a cross-check, GHSL 2025 gives 56.4%.
+
+**Offline copies:** every source in this checklist (the PDFs, web pages, Census file, Lok Sabha answer, PIB releases and news articles) is saved unchanged in `data/raw/citations/2026-11-26/` and registered in `data/manifest.csv` (21 files). The policy PDFs for sections 1–3 are in `data/raw/policy/2026-11-22/`. You get both folders with the shared `data.zip`.
 
 Sources (all opened and read on 25–26 Nov 2026):
 - **HB21**: NITI Aayog, MoP, DST, BEE, WRI India, *Handbook of EV Charging Infrastructure Implementation* v1 (2021). https://niti.gov.in/sites/default/files/2023-02/EV_Handbook_Final_14Oct.pdf

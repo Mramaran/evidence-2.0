@@ -4,6 +4,7 @@
 # kWh/km values from rated range are battery-side test-cycle figures and understate real-world use
 # (ICCT 2025 car LCA review: real-world factors 1.34-1.46).
 #
+# Copies of every source below are saved unchanged in data/raw/citations/2026-11-26/ and registered in data/manifest.csv.
 # Short source keys (full titles in docs/TASK25_REVIEW.md):
 #   HB21   NITI Aayog, MoP, DST, BEE, WRI India, Handbook of EV Charging Infrastructure Implementation (2021), pp. 40-41
 #   WRI20  WRI India blog "Powering India's shift to electric mobility: two-wheelers" (21 Oct 2020)
@@ -39,5 +40,5 @@ segments:
     public_share: {low: 0.1, mode: 0.25, high: 0.4, source: "team assumption; no figure found in HB21, TERI20, ICCT24L or ICCT25T", is_placeholder: true}
 shared:
   efficiency: {low: 0.85, mode: 0.9, high: 0.9, source: "low ICCT25 p.10 (15% charging losses, after Bieker 2021); mode/high ICCT26 Table A3 and ICCT25T p.8 (90% grid-to-battery)", is_placeholder: false}
-  scrappage_rate: {low: 0.02, mode: 0.04, high: 0.06, source: "team assumption; only vehicle lifetimes are published (bus 10-12 y, trucks 15 y: ICCT24, RMI/NITI 2019), no annual EV retirement rate", is_placeholder: true}
+  scrappage_rate: {low: 0.02, mode: 0.04, high: 0.06, source: "team assumption; only vehicle lifetimes are published (bus 12 y: ICCT24; bus 12 y and trucks 15 y: ICCT HDV LCA May 2024; bus 10 y: NITI/RMI 2019), no annual EV retirement rate", is_placeholder: true}
   pilot_share: {low: 0.515, mode: 0.7, high: 0.9, source: "low Census 2011 PCA: (PMC 3,124,458 + PCMC 1,727,692) / Pune district 9,429,408 (a lower bound: MH12+MH14 cover less than the district); mode/high team assumption", is_placeholder: true}
