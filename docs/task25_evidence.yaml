@@ -1,0 +1,506 @@
+# Task 25 verification pass, 2 Dec 2026: one entry per checklist item in docs/TASK25_REVIEW.md.
+# page = 1-based PDF page (printed page numbers can differ by 0-2; noted where the draft cites a printed page).
+# Prove every quote with:  .venv/bin/python scripts/check_task25_evidence.py
+# Blind second read of the demand parameters: docs/task25_blind_read.yaml (ids a*, b*, c*).
+
+# ---- Section 1: MoP urban-grid rule (config/rules.yaml) -------------------------------------------
+- id: rule.wording
+  claim: "Requirement text in rules.yaml is the official wording of Clause 11(1)(a)"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf
+  page: 7
+  quote: "Urban Areas: By FY 2030, there will be at least one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments."
+  value: "at least one charging station per 1 km x 1 km grid, urban areas, by FY 2030"
+  status: match
+- id: rule.advisory
+  claim: "Clause 11 says the placement guidelines 'may be adopted' (advisory)"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf
+  page: 7
+  quote: "the following guidelines for Public Charging Station placement may be adopted."
+  value: advisory
+  status: match
+- id: rule.date
+  claim: "Effective from issue"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf
+  page: 1
+  quote: "shall be effective from date of its issuance."
+  value: "2024-09-17"
+  status: match
+- id: rule.date_issue
+  claim: "Issue date on the covering letter: 17 Sep 2024"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf
+  page: 1
+  quote: "New Delhi, the 17th September, 2024"
+  value: "2024-09-17"
+  status: match
+- id: rule.amendment_scope
+  claim: "10 Jan 2025 amendment changes 4(g), 4(h), 6(4), 7(c), 20(2) and not Clause 11"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024_Amendment_EXTRACT_pp45-46_of_RS_SQ5.pdf
+  page: 2
+  quote: "Sub-Clause 2 of Clause 20 shall be replaced as below:"
+  value: "4(g), 4(h), 6(4) inserted, 7(c) inserted, 20(2) replaced; Clause 11 not mentioned"
+  status: match
+  note: "Read the whole 2-page extract: the only clauses named are 4(g), 4(h), 6 (new sub-clause 4), 7 (new 7(c)) and 20(2)."
+- id: rule.amendment_date
+  claim: "Amendment dated 10 Jan 2025"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024_Amendment_EXTRACT_pp45-46_of_RS_SQ5.pdf
+  page: 1
+  quote: "New Delhi, the 10th January, 2025"
+  value: "2025-01-10"
+  status: match
+
+# ---- Section 2: PM E-DRIVE categories (config/pm_edrive.yaml) ------------------------------------
+# Table 2 starts on printed page 3 = PDF page 5 and continues on printed 4 = PDF 6 (draft cites printed pages).
+- id: pmedrive.cat_a
+  claim: "Category A: Govt. premises, 100% upstream + 100% EVSE, free public access required"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 5
+  quote: "chargers to be available to any private individual for charging their EVs without any restrictions, i.e. free public access"
+  value: "100% upstream, 100% EVSE"
+  status: match
+  note: "Same cell: 'State / Central Govt. Premises', '100% on Upstream Infrastructure and 100% on EVSE'."
+- id: pmedrive.cat_b
+  claim: "Category B: public sector OMC outlets, municipal parking, railway/metro/STU bus stations"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 6
+  quote: "retail outlets of public sector OMCs, bus stations operated by STUs, metro stations, municipal parking lots"
+  value: "80% upstream, 70% EVSE"
+  status: match
+- id: pmedrive.cat_b_share
+  claim: "Category B subsidy: 80% upstream + 70% EVSE"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 6
+  quote: "80% on Upstream Infrastructure and 70% on EVSE"
+  value: "80% / 70%"
+  status: match
+- id: pmedrive.cat_c
+  claim: "Category C: everything else (streets, malls, markets): 80% upstream"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 6
+  quote: "All other locations not included in categories A & B, e.g."
+  value: "80% upstream only"
+  status: match
+  note: "Example locations in the same cell: 'Cities - Streets, shopping malls, market complexes etc.'"
+- id: pmedrive.cat_d
+  claim: "Category D: battery swapping/charging stations at any location: 80% upstream"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 6
+  quote: "Charging Stations (BCS) deployed at any"
+  value: "80% upstream only"
+  status: match
+- id: pmedrive.benchmark_rule
+  claim: "Subsidy is a % of BEE benchmark cost or actual cost, whichever is lower (Section 6)"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 5
+  quote: "or the actual costs, whichever is lower."
+  value: "min(benchmark, actual)"
+  status: match
+
+# ---- Section 3: charger power (config/defaults.yaml) ---------------------------------------------
+- id: kw.low_power_max
+  claim: "low_power_max_kw 12: PM E-DRIVE Table 1 light EV 'Up to 12 kW'"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 4
+  quote: "Light EV DC (IS-17017-2-6) Up to 12 kW"
+  value: 12
+  status: match
+- id: kw.low_power_max_mop
+  claim: "MoP Annexure I: light EV up to 12 kW DC"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf
+  page: 14
+  quote: "Up to 7 kW (AC) or up to 12 kW (DC)"
+  value: 12
+  status: match
+- id: kw.standard_low_power
+  claim: "standard_kw.low_power 7.4: MoP Clause 12(1)"
+  file: data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf
+  page: 8
+  quote: "Charge Point Operators will preferably provide a minimum 7.4 kW AC or DC EV chargers."
+  value: 7.4
+  status: match
+- id: kw.standard_car
+  claim: "standard_kw.car 50: PM E-DRIVE Table 1 e-4W CCS-II 'DC 50 kW to 250 kW'"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 5
+  quote: "DC 50 kW to 250 kW*"
+  value: 50
+  status: corrected
+  note: "Value correct; WORDING corrected in config/defaults.yaml. Table 4 (PDF p6) lists BEE benchmark EVSE ratings for CCS-II of 50, 100, 240 and 360 kW: 50 kW is the smallest CCS-II rating there, not a single benchmark rating as the draft said. The value stands on Table 1."
+- id: kw.standard_heavy
+  claim: "standard_kw.heavy 120: Table 1 footnote, minimum 120 kW per gun"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
+  page: 5
+  quote: "each charging gun to be minimum 120 kW to ensure fast charging."
+  value: 120
+  status: match
+
+# ---- Section 4: demand parameters (config/parameters.yaml) ---------------------------------------
+- id: e2w.km_day.low
+  claim: "25 (WRI20 private 'less than 25 km')"
+  file: data/raw/citations/2026-11-26/WRI_India_2W_electric_mobility_2020-10-21.html
+  quote: "For private usage, where the typical average daily travel distance is less than 25 km"
+  value: 25
+  status: match
+  note: "Blind a1 agrees (25 modelled for private use)."
+- id: e2w.km_day.mode
+  claim: "40 (HB21 E-2W daily km)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-2W 40 2.5 80 1.25"
+  value: 40
+  status: match
+  note: "Blind a3 agrees."
+- id: e2w.km_day.high
+  claim: "75 (WRI20 commercial modelled at 75 km)"
+  file: data/raw/citations/2026-11-26/WRI_India_2W_electric_mobility_2020-10-21.html
+  quote: "commercial (i.e. DTD of 75 km)"
+  value: 75
+  status: match
+  note: "Blind a2 agrees."
+- id: e2w.kwh_km.low
+  claim: "0.0175 = 1/57 km/kWh (WRI20 low-cost e-2W)"
+  file: data/raw/citations/2026-11-26/WRI_India_2W_electric_mobility_2020-10-21.html
+  quote: "57 km/kWh and 31 km/kWh, respectively"
+  value: 0.0175
+  status: match
+  note: "1/57 = 0.01754. Blind a4 agrees (57 low-cost, 31 high-cost)."
+- id: e2w.kwh_km.mode
+  claim: "0.031 = 2.5 kWh / 80 km (HB21)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-2W 40 2.5 80 1.25"
+  value: 0.031
+  status: match
+  note: "2.5/80 = 0.03125. Blind a5 agrees."
+- id: e2w.kwh_km.high
+  claim: "0.032 = 1/31 km/kWh (WRI20 high-cost e-2W)"
+  file: data/raw/citations/2026-11-26/WRI_India_2W_electric_mobility_2020-10-21.html
+  quote: "57 km/kWh and 31 km/kWh, respectively"
+  value: 0.032
+  status: match
+  note: "1/31 = 0.03226."
+- id: e2w.public_share.mode
+  claim: "0.10 (HB21 Step 4: 10% of charging needs)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 40
+  quote: "may only depend on public charging for 10% of their charging needs"
+  value: 0.10
+  status: match
+  note: "Blind a6 agrees (the p41 table also says 10%)."
+- id: e2w.public_share.low_high
+  claim: "0.05 / 0.20 team assumption (mode x0.5, x2)"
+  value: "0.05 / 0.20"
+  status: assumption
+- id: e3w.km_day.low
+  claim: "51 (TERI20 Table 4 Surat goods 3W 50.78 km)"
+  file: data/raw/citations/2026-11-26/TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 50
+  quote: "Three-wheeler: 50.78 km"
+  value: 51
+  status: match
+  note: "Blind a10 agrees (51 km on p46, 50.78 km on p50). These are diesel goods 3Ws in Surat's textile trade."
+- id: e3w.km_day.mode
+  claim: "120 (HB21 E-3W)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-3W (passenger / cargo) 120 7 100 8.4"
+  value: 120
+  status: match
+  note: "Blind a7 agrees."
+- id: e3w.km_day.high
+  claim: "160 (CEEW25 autos 100-160 km)"
+  file: data/raw/citations/2026-11-26/CEEW_EV_revolution_3_wheels_2025-08-29.html
+  quote: "auto rickshaws are driven between 100 and 160 km daily"
+  value: 160
+  status: match
+  note: "Blind a9 agrees."
+- id: e3w.kwh_km.low
+  claim: "0.053 = 7.4 kWh / 139 km ARAI (Mahindra Treo)"
+  file: data/raw/citations/2026-11-26/Mahindra_Treo_product_page.html
+  quote: "ARAI certified range is 139 km"
+  value: 0.053
+  status: match
+  note: "7.4/139 = 0.0532; battery 7.4 kWh from the same page's spec list. Blind a11 agrees."
+- id: e3w.kwh_km.mode_high
+  claim: "0.070 = 7 kWh / 100 km (HB21)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-3W (passenger / cargo) 120 7 100 8.4"
+  value: 0.07
+  status: match
+  note: "Blind a12 agrees."
+- id: e3w.public_share.mode
+  claim: "0.20 (HB21 E-3W share of public charging)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-3W (passenger / cargo) 20%"
+  value: 0.20
+  status: match
+  note: "Blind a8 agrees."
+- id: e3w.public_share.low_high
+  claim: "0.10 / 0.40 team assumption (mode x0.5, x2)"
+  value: "0.10 / 0.40"
+  status: assumption
+- id: ecar.km_day.low
+  claim: "40 (HB21 personal)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (personal) 40 30.2 312 4"
+  value: 40
+  status: match
+  note: "Blind b1 agrees."
+- id: ecar.km_day.high
+  claim: "100 (HB21 commercial)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (commercial) 100 21.2 181 12"
+  value: 100
+  status: match
+  note: "Blind b2 agrees. Mode 43.9 = 0.9356 x 40 + 0.0644 x 100 = 43.86 (cab share: derived.cab_share)."
+- id: ecar.kwh_km.low
+  claim: "0.097 = 30.2 kWh / 312 km (HB21 personal)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (personal) 40 30.2 312 4"
+  value: 0.097
+  status: match
+  note: "30.2/312 = 0.0968. Blind b3 agrees. Mode 0.098 = 0.9356 x 0.0968 + 0.0644 x (21.2/181 = 0.1171) = 0.0981."
+- id: ecar.kwh_km.high
+  claim: "0.1285 = 12.85 kWh/100 km (ICCT25)"
+  file: data/raw/citations/2026-11-26/ICCT_IITR_Car_LCA_Review_India_2025-06.pdf
+  page: 31
+  quote: "Agarwal (2023) modelled the same vehicle as a representative BEV but reported a much lower energy consumption value of 12.85 kWh/100 km."
+  value: 0.1285
+  status: corrected
+  note: "Value correct; WORDING corrected in config/parameters.yaml. The draft called it the 'lowest published Indian car LCA value', but Table 7 (PDF p9) lists lower test-cycle values (Bieker 2021 SUV 0.3 MJ/km = 8.3 kWh/100 km; several at 0.4 MJ/km). 12.85 is Agarwal (2023)'s value for the Hyundai Kona EV. Draft cited printed p.30 = PDF p31. Found by blind b7."
+- id: ecar.public_share.low
+  claim: "0.10 (HB21 personal)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (personal) 10%"
+  value: 0.10
+  status: match
+  note: "Blind b5 agrees."
+- id: ecar.public_share.high
+  claim: "0.25 (HB21 commercial)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (commercial) 25%"
+  value: 0.25
+  status: match
+  note: "Blind b6 agrees. Mode 0.11 = 0.9356 x 0.10 + 0.0644 x 0.25 = 0.1097."
+- id: ebus.km_day.low
+  claim: "148 (ICCT26 Indore median)"
+  file: data/raw/citations/2026-11-26/ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 3
+  quote: "travel a median daily distance of 148 km"
+  value: 148
+  status: match
+  note: "Blind b8 agrees."
+- id: ebus.km_day.mode
+  claim: "200 = 6,000 assured km/month / 30 (ICCT24, 12 m bus)"
+  file: data/raw/citations/2026-11-26/ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
+  quote: "6,000"
+  value: 200
+  status: match
+  note: "Blind b10: assured monthly VKT 4,800 (7 m), 5,400 (9 m), 6,000 (12 m). The quote is only a table cell, so check the row by eye."
+- id: ebus.km_day.high
+  claim: "225 (ICCT22 PMPML RFP minimum assured km/day)"
+  file: data/raw/citations/2026-11-26/ICCT_Electric_Buses_Maharashtra_2022-09.pdf
+  page: 15
+  quote: "Minimum of 225 assured kilometers per day."
+  value: 225
+  status: match
+  note: "Blind b12 agrees. Draft cites printed p.10 = PDF p15."
+- id: ebus.kwh_km
+  claim: "0.8 / 1.0 / 1.3 (ICCT24 tender upper limits 7 / 9 / 12 m)"
+  file: data/raw/citations/2026-11-26/ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
+  quote: "upper limit from tender"
+  value: "0.8 / 1.0 / 1.3"
+  status: match
+  note: "Blind b11 agrees. ICCT26 measured 0.85 kWh/km (blind b9) lies inside."
+- id: ebus.public_share
+  claim: "0 / 0.05 / 0.15 team assumption (buses charge at depots)"
+  value: "0 / 0.05 / 0.15"
+  status: assumption
+- id: egoods.km_day.low
+  claim: "46 (TERI20 Delhi unorganised four-wheelers)"
+  file: data/raw/citations/2026-11-26/TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 85
+  quote: "46 km 61 km 71 km 39 km 38.49 km 50.78 km"
+  value: 46
+  status: match
+  note: "Table 3 row 'Average daily utilization': Delhi 4W 46, Delhi 3W 61, Bengaluru 71, Surat SWM 39, Surat Textiles 4W 38.49, 3W 50.78. Blind c1 agrees (also Table 8, PDF p80)."
+- id: egoods.km_day.mode
+  claim: "71 (TERI20 Bengaluru organised logistics)"
+  file: data/raw/citations/2026-11-26/TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 28
+  quote: "cover a distance of 71 km on a daily basis"
+  value: 71
+  status: match
+  note: "Blind c2 agrees."
+- id: egoods.km_day.high
+  claim: "78 (TERI20 Surat 4W 77.8 km)"
+  file: data/raw/citations/2026-11-26/TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 50
+  quote: "Four-wheeler: 77.8 km"
+  value: 78
+  status: match
+  note: "SOURCE CONTRADICTS ITSELF (found by blind c3): Table 4 (PDF p50), the survey text (p46: mini trucks 78 km) and the roadmap (p100: 4W-78KM) give ~78 km, but comparative Table 3 (PDF p85, see egoods.km_day.low) gives Surat Textiles four-wheelers 38.49 km. Kept 78 (three survey-backed places); reviewer please judge."
+- id: egoods.kwh_km.low
+  claim: "0.138 = 21.3 kWh / 154 km (ICCT24L Tata Ace EV)"
+  file: data/raw/citations/2026-11-26/ICCT_LCV_Fuel_Consumption_India_2024-11.pdf
+  page: 14
+  quote: "21.3 kWh"
+  value: 0.138
+  status: match
+  note: "Blind c4 agrees (Ace EV 21.3 kWh, 154 km). 21.3/154 = 0.1383. The quote is a table cell; check Table 4 by eye."
+- id: egoods.kwh_km.mode
+  claim: "0.20 (ICCT26 Indore measured)"
+  file: data/raw/citations/2026-11-26/ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 18
+  quote: "Electric trucks achieved 0.20 kWh/km"
+  value: 0.20
+  status: match
+  note: "Blind c6 agrees; these are municipal door-to-door waste-collection LCVs, not general goods carriers."
+- id: egoods.kwh_km.high
+  claim: "0.268 = 32.2 kWh / 120 km (ICCT24L Switch IeV4)"
+  file: data/raw/citations/2026-11-26/ICCT_LCV_Fuel_Consumption_India_2024-11.pdf
+  page: 14
+  quote: "32.2 kWh"
+  value: 0.268
+  status: match
+  note: "Blind c5 agrees. 32.2/120 = 0.2683."
+- id: egoods.public_share
+  claim: "0.10 / 0.25 / 0.40 team assumption"
+  value: "0.10 / 0.25 / 0.40"
+  status: assumption
+- id: shared.efficiency.low
+  claim: "0.85 (ICCT25: 15% charging losses, after Bieker 2021)"
+  file: data/raw/citations/2026-11-26/ICCT_IITR_Car_LCA_Review_India_2025-06.pdf
+  page: 11
+  quote: "accounting for 15% charging losses"
+  value: 0.85
+  status: match
+  note: "Blind c7 agrees; the 15% is Bieker (2021)'s assumption as reported by ICCT25. Draft cites printed p.10 = PDF p11."
+- id: shared.efficiency.mode
+  claim: "0.90 (ICCT26 Table A3)"
+  file: data/raw/citations/2026-11-26/ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 33
+  quote: "Electrical charging efficiency from power grid to battery"
+  value: 0.90
+  status: match
+  note: "Blind c8 agrees (0.9 for the electric bus)."
+- id: shared.efficiency.high
+  claim: "0.90 (ICCT25T p.8)"
+  file: data/raw/citations/2026-11-26/ICCT_Truck_Charging_Infrastructure_India_2025-08.pdf
+  page: 8
+  quote: "We assumed that chargers operate with 90% efficiency."
+  value: 0.90
+  status: match
+  note: "Blind c9 agrees."
+- id: shared.scrappage_rate
+  claim: "0.02 / 0.04 / 0.06 team assumption; only lifetimes are published"
+  value: "0.02 / 0.04 / 0.06"
+  status: assumption
+- id: shared.lifetime.bus_icct24
+  claim: "Bus lifetime 12 y (ICCT24)"
+  file: data/raw/citations/2026-11-26/ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
+  quote: "for a lifetime of 12 years from 2023 to 2035"
+  value: 12
+  status: match
+  note: "Blind c10 agrees."
+- id: shared.lifetime.hdv
+  claim: "Bus 12 y, trucks 15 y (ICCT HDV LCA 2024)"
+  file: data/raw/citations/2026-11-26/ICCT_LCA_Heavy_Duty_Vehicles_India_2024-05.pdf
+  page: 12
+  quote: "We assume a lifetime age of 15 years for rigid trucks and tractor trailers"
+  value: "15 (trucks), 12 (buses)"
+  status: match
+  note: "Blind c11 agrees; buses 12 y in the same paragraph and Table 1 (PDF p9)."
+- id: shared.lifetime.nitirmi
+  claim: "Bus lifetime 10 y (NITI/RMI 2019, p.28)"
+  file: data/raw/citations/2026-11-26/NITI_RMI_India_Electric_Mobility_Transformation_2019.pdf
+  page: 27
+  quote: "Vehicle lifetime: 10 years"
+  value: 10
+  status: match
+  note: "Blind c12 agrees. Draft cites p.28; the text is on PDF page 27."
+- id: shared.pilot_share.low
+  derived: pilot_share
+  claim: "0.515 = (PMC 3,124,458 + PCMC 1,727,692) / district 9,429,408 (Census 2011 PCA)"
+  value: 0.515
+  status: match
+  note: "Not a quote: recomputed by the checker from the Census xlsx (pilot share 0.5146)."
+- id: shared.pilot_share.mode_high
+  claim: "0.70 / 0.90 team assumption"
+  value: "0.70 / 0.90"
+  status: assumption
+- id: derived.cab_share
+  derived: cab_share
+  claim: "Cab share 6.44% = (MOTOR CAB 2,040 + MAXI CAB 1) / 31,706 (VAHAN MH12+MH14 2019-2026)"
+  value: 0.0644
+  status: match
+  note: "Not a quote: recomputed by the checker from the 16 VAHAN class exports in data/raw/vahan/2026-11-22/exports (2,041 / 31,706 = 0.0644)."
+
+# ---- Section 5: news and official figures (spec section 1) ---------------------------------------
+- id: news.pmc_82_40
+  claim: "PMC planned 82 stations, about 40 installed, limited use (FPJ 4 May 2025)"
+  file: data/raw/citations/2026-11-26/FPJ_PMC_EV_charging_low_usage_2025-05-04.html
+  quote: "Out of the 82 planned stations, only 40 have been set up so far"
+  value: "82 planned, 40 installed"
+  status: match
+- id: news.pmc_pause
+  claim: "2026 reports: PMC paused or was weighing a pause (Convergence-Now 17 Apr 2026)"
+  file: data/raw/citations/2026-11-26/ConvergenceNow_Pune_slows_EV_charging_2026-04-17.html
+  quote: "is now evaluating whether to pause further expansion until demand stabilises"
+  value: "pause reported / under evaluation"
+  status: match
+- id: news.pcmc_tender
+  claim: "PCMC tender cancelled a fourth time, no bids (FPJ 4 Aug 2026)"
+  file: data/raw/citations/2026-11-26/FPJ_PCMC_tender_cancelled_fourth_time_2026-08-04.html
+  quote: "for the fourth time after it failed to receive any response from bidders"
+  value: "4th cancellation, no bids"
+  status: match
+- id: news.pcmc_withdrew
+  claim: "Earlier round: selected agency withdrew"
+  file: data/raw/citations/2026-11-26/FPJ_PCMC_tender_cancelled_fourth_time_2026-08-04.html
+  quote: "the selected private agency backed out before the work order could be issued"
+  value: withdrew
+  status: match
+- id: news.utilisation
+  claim: "Utilisation 1-5% (Rubix via Autocar Pro 1 Sep 2026); SBI 1-3%, S&P about 5%"
+  file: data/raw/citations/2026-11-26/AutocarPro_charging_utilisation_low_2026-09-01.html
+  quote: "but utilisation is still stuck at 1%–5%"
+  value: "1-5%"
+  status: match
+  note: "Same article: 'an SBI report estimates utilisation at 1–3%, while S&P Global places the figure at around 5%'."
+- id: news.pmedrive_chargers
+  claim: "22,100 e-4W + 1,800 e-bus + 48,400 e-2W/3W fast chargers (PIB 11 Sep 2024); 72,300 is our sum"
+  file: data/raw/citations/2026-11-26/PIB_PM_EDRIVE_Cabinet_Approval_2024-09-11.pdf
+  page: 2
+  quote: "22,100 fast chargers for e-4 Ws, 1800 fast chargers for e-buses and 48,400 fast chargers for e-2W/3Ws"
+  value: 72300
+  status: match
+  note: "22,100 + 1,800 + 48,400 = 72,300 (PIB prints '1800' without a comma). Same page: 'The outlay for EV PCS will be Rs.2,000 crore.'"
+- id: news.pmedrive_outlay
+  claim: "Rs 2,000 crore for public charging (Gazette S.O. 4259(E), para 30)"
+  file: data/raw/policy/2026-11-22/PM_EDRIVE_Gazette_SO4259E_2024-09-29.pdf
+  page: 22
+  quote: "The Scheme envisages support of ₹2,000 crore for setting up of adequate public charging infrastructure"
+  value: "2,000 crore"
+  status: match
+- id: news.ls227_allocated
+  claim: "6,562 chargers allocated, none installed, as on 22.07.2026 (Lok Sabha SQ 227, 04.08.2026)"
+  file: data/raw/citations/2026-11-26/Lok_Sabha_SQ227_2026-08-04_FAME_PM_EDRIVE.pdf
+  page: 2
+  quote: "As on date no chargers have been installed under the PM E-DRIVE Scheme."
+  value: "6,562 allocated, 0 installed"
+  status: match
+  note: "Table-3 on the same page: Scheme Total row, 'EV chargers allocated' 6,562; 'as on 22.07.2026' is stated on the same page."
+- id: news.ls227_maharashtra
+  claim: "Maharashtra: no proposal received"
+  file: data/raw/citations/2026-11-26/Lok_Sabha_SQ227_2026-08-04_FAME_PM_EDRIVE.pdf
+  page: 2
+  quote: "No proposal received"
+  value: "no proposal"
+  status: match

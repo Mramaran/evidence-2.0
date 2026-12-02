@@ -80,6 +80,19 @@ def test_pilot_share_uses_town_rows_over_district_total(tmp_path):
     assert pilot_share(xlsx) == {"pmc": 30, "pcmc": 20, "district": 100, "share": 0.5}
 
 
+def test_check_recomputes_derived_entries(tmp_path, monkeypatch):
+    import scripts.check_task25_evidence as m
+    monkeypatch.setattr(m, "derived_values", lambda root: {"cab_share": 0.0644, "pilot_share": 0.5146})
+    ev = tmp_path / "ev.yaml"
+    ev.write_text(yaml.safe_dump([
+        {"id": "cab", "claim": "c", "derived": "cab_share", "value": 0.0644, "status": "match"},
+        {"id": "pilot", "claim": "c", "derived": "pilot_share", "value": 0.515, "status": "match"},
+        {"id": "pilot_wrong", "claim": "c", "derived": "pilot_share", "value": 0.70, "status": "match"},
+        {"id": "unknown", "claim": "c", "derived": "nope", "value": 1, "status": "match"},
+    ]), encoding="utf-8")
+    assert [r["ok"] for r in check(ev)] == [True, True, False, False]
+
+
 def test_check_flags_missing_quote_and_bad_status(tmp_path):
     pdf = _pdf(tmp_path / "src.pdf", ["minimum 7.4 kW AC", "other page"])
     ev = tmp_path / "ev.yaml"

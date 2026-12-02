@@ -28,7 +28,7 @@ segments:
     public_share: {low: 0.1, mode: 0.2, high: 0.4, source: "mode HB21 p.41 E-3W 20%; low/high team assumption (mode x0.5, x2)", is_placeholder: true}
   ecar:
     km_day: {low: 40, mode: 43.9, high: 100, source: "low HB21 p.41 personal 40 km; high HB21 commercial 100 km; mode = VAHAN cab share 6.44% weighting of the two", is_placeholder: false}
-    kwh_km: {low: 0.097, mode: 0.098, high: 0.1285, source: "low HB21 p.41 personal (30.2 kWh / 312 km); mode = VAHAN weighting of HB21 personal and commercial (21.2 / 181); high ICCT25 p.30 lowest published Indian car LCA value 12.85 kWh/100 km", is_placeholder: false}
+    kwh_km: {low: 0.097, mode: 0.098, high: 0.1285, source: "low HB21 p.41 personal (30.2 kWh / 312 km); mode = VAHAN weighting of HB21 personal and commercial (21.2 / 181); high ICCT25 p.30 (PDF p.31): Agarwal (2023) Hyundai Kona EV value 12.85 kWh/100 km, as reported in the review (Table 7 lists lower test-cycle values, down to 0.3 MJ/km)", is_placeholder: false}
     public_share: {low: 0.1, mode: 0.11, high: 0.25, source: "low HB21 p.41 personal 10%; high HB21 commercial 25%; mode = VAHAN cab share 6.44% weighting of the two", is_placeholder: false}
   ebus:
     km_day: {low: 148, mode: 200, high: 225, source: "low ICCT26 Indore median 148 km; mode ICCT24 PM-eBus Sewa 12 m assured 6,000 km/month / 30; high ICCT22 p.10 PMPML RFP minimum 225 assured km/day", is_placeholder: false}

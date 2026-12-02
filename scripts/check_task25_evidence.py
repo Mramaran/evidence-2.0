@@ -124,14 +124,34 @@ def pilot_share(census_xlsx: Path) -> dict:
             "share": (got["pmc"] + got["pcmc"]) / got["district"]}
 
 
+VAHAN_EXPORTS = "data/raw/vahan/2026-11-22/exports"
+CENSUS_PCA = "data/raw/citations/2026-11-26/Census2011_PCA_District_Pune_DDW_PCA2725_2011_MDDS_with_UI.xlsx"
+DERIVED_TOLERANCE = 0.0005
+
+
+def derived_values(root: Path = ROOT) -> dict:
+    return {"cab_share": cab_share(root / VAHAN_EXPORTS)["share"],
+            "pilot_share": pilot_share(root / CENSUS_PCA)["share"]}
+
+
 def check(evidence_path: Path, root: Path = ROOT) -> list[dict]:
     entries = yaml.safe_load(Path(evidence_path).read_text(encoding="utf-8")) or []
+    derived = None
     results = []
     for e in entries:
         eid = e.get("id", "?")
         status = e.get("status")
         if status not in STATUSES:
             results.append({"id": eid, "ok": False, "reason": f"status {status!r} not one of {sorted(STATUSES)}"})
+            continue
+        if e.get("derived"):
+            derived = derived if derived is not None else derived_values(root)
+            if e["derived"] not in derived:
+                results.append({"id": eid, "ok": False, "reason": f"unknown derived value {e['derived']!r}"})
+                continue
+            got = derived[e["derived"]]
+            ok = abs(float(e["value"]) - got) <= DERIVED_TOLERANCE
+            results.append({"id": eid, "ok": ok, "reason": f"recomputed {got:.4f}" + ("" if ok else f" != {e['value']}")})
             continue
         if not e.get("file"):
             ok = status == "assumption"
@@ -157,8 +177,8 @@ def main(argv=None) -> int:
     results = check(ROOT / args.evidence)
     for r in results:
         print(f"{'OK  ' if r['ok'] else 'FAIL'}  {r['id']:<28} {r['reason']}")
-    cab = cab_share(ROOT / "data/raw/vahan/2026-11-22/exports")
-    pil = pilot_share(ROOT / "data/raw/citations/2026-11-26/Census2011_PCA_District_Pune_DDW_PCA2725_2011_MDDS_with_UI.xlsx")
+    cab = cab_share(ROOT / VAHAN_EXPORTS)
+    pil = pilot_share(ROOT / CENSUS_PCA)
     print(f"\ncab share: ({cab['motor_cab']:,} + {cab['maxi_cab']:,}) / {sum(cab[k] for k in CAB_CLASSES.values()):,}"
           f" = {cab['share']:.4f}")
     print(f"pilot share: ({pil['pmc']:,} + {pil['pcmc']:,}) / {pil['district']:,} = {pil['share']:.4f}")
