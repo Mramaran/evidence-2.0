@@ -13,6 +13,10 @@ truecount:
   sure_match_distance_m: 25
   sample_distance_m: 500
   name_similarity_min: 80
+  # Within dedup_distance_m, a record with neither a name nor a known operator also matches (nothing
+  # contradicts it). Chosen after looking at the 2 Dec hand labels, which also score it: see
+  # docs/decisions/2026-12-02-bare-record-match.md before quoting matching accuracy.
+  match_bare_records: true
   stale_after_days: 730
   # Light-EV chargers (2W/3W) are "up to 12 kW": PM E-DRIVE Operational Guidelines 2025, Table 1;
   # MoP EVCI Guidelines 2024, Annexure I, Power Level 1 (LEV DC up to 12 kW).

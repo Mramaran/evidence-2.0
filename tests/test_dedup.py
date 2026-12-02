@@ -100,6 +100,37 @@ def test_distance_cap_overrides_name():
     assert not m["is_match"].any()
 
 
+def _bare_rule_records():
+    # a: named site; b: no name, no operator, ~67 m; c: no name, "(Unknown Operator)", ~67 m the other way;
+    # d: no name but a known operator that differs from a's, ~67 m; e: bare but ~133 m away.
+    return pd.DataFrame({
+        "record_id": ["a", "b", "c", "d", "e"],
+        "name": ["Hotel Alpha", "", " ", "", ""],
+        "operator": ["OpX", "", "(Unknown Operator)", "OpY", ""],
+        "lat": [18.5, 18.5 + 0.0006, 18.5 - 0.0006, 18.5, 18.5 + 0.0012],
+        "lon": [73.8, 73.8, 73.8, 73.8 + 0.000635, 73.8],
+        "coord_issue": "none",
+    })
+
+
+def test_bare_flag_marks_pairs_with_a_record_lacking_name_and_operator():
+    p = candidate_pairs(_bare_rule_records(), 500).set_index(["record_id_a", "record_id_b"])["bare"]
+    assert p[("a", "b")] and p[("a", "c")] and p[("a", "e")]
+    assert not p[("a", "d")]                 # d has an operator, so a known name/operator exists on both sides
+
+
+def test_bare_record_rule_matches_only_when_switched_on_and_within_distance():
+    p = candidate_pairs(_bare_rule_records(), 500)
+    base = {"dedup_distance_m": 100, "sure_match_distance_m": 25, "name_similarity_min": 80}
+    off = match_pairs(p, {"truecount": base}).set_index(["record_id_a", "record_id_b"])["is_match"]
+    on = match_pairs(p, {"truecount": {**base, "match_bare_records": True}}).set_index(
+        ["record_id_a", "record_id_b"])["is_match"]
+    assert not off[("a", "b")] and not off[("a", "c")]     # rule absent from settings: old behaviour
+    assert on[("a", "b")] and on[("a", "c")]               # nothing on the bare side contradicts the match
+    assert not on[("a", "d")]                              # a different known operator is not bare
+    assert not on[("a", "e")]                              # still capped by dedup_distance_m
+
+
 def test_cluster_ids_deterministic_and_singletons():
     recs = pd.DataFrame({"record_id": ["a", "b", "c"]})
     m = pd.DataFrame({"record_id_a": ["a"], "record_id_b": ["b"]})

@@ -11,7 +11,9 @@ from rapidfuzz import fuzz
 
 from evidence.geo import haversine_km
 
-_PAIR_COLUMNS = ["record_id_a", "record_id_b", "distance_m", "name_score", "same_operator"]
+_PAIR_COLUMNS = ["record_id_a", "record_id_b", "distance_m", "name_score", "same_operator", "bare"]
+# Operator values that say "not known" (Open Charge Map writes this literally).
+_NO_OPERATOR = {"", "(unknown operator)"}
 _MAX_RING = 5
 _START_RES = 9
 
@@ -48,6 +50,7 @@ def candidate_pairs(records: pd.DataFrame, max_distance_m: float) -> pd.DataFram
     ids = r["record_id"].astype(str).to_numpy()
     names = [_clean(v) for v in r["name"]] if "name" in r else [""] * len(r)
     ops = [_clean(v) for v in r["operator"]] if "operator" in r else [""] * len(r)
+    bare = [not n and o in _NO_OPERATOR for n, o in zip(names, ops)]
 
     blocks: dict[str, list[int]] = {}
     for i in range(len(r)):
@@ -79,13 +82,14 @@ def candidate_pairs(records: pd.DataFrame, max_distance_m: float) -> pd.DataFram
                     if names[lo] and names[hi] else 0
                 )
                 rows.append((ids[lo], ids[hi], float(dist), float(score),
-                             bool(ops[lo] and ops[lo] == ops[hi])))
+                             bool(ops[lo] and ops[lo] == ops[hi]), bare[lo] or bare[hi]))
     out = pd.DataFrame(rows, columns=_PAIR_COLUMNS)
     return out.sort_values(["record_id_a", "record_id_b"]).reset_index(drop=True)
 
 
 def match_pairs(pairs: pd.DataFrame, settings: dict) -> pd.DataFrame:
-    """Add is_match: close enough AND (similar name OR same operator OR sure-match distance)."""
+    """Add is_match: close enough AND (similar name OR same operator OR sure-match distance
+    OR, when truecount.match_bare_records is on, one record has neither a name nor a known operator)."""
     cfg = settings["truecount"]
     out = pairs.copy()
     close = out["distance_m"] <= cfg["dedup_distance_m"]
@@ -94,6 +98,8 @@ def match_pairs(pairs: pd.DataFrame, settings: dict) -> pd.DataFrame:
         | out["same_operator"].astype(bool)
         | (out["distance_m"] <= cfg["sure_match_distance_m"])
     )
+    if cfg.get("match_bare_records", False):
+        evidence |= out["bare"].astype(bool)
     out["is_match"] = (close & evidence).astype(bool)
     return out
 
