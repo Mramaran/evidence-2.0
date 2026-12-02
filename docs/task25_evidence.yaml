@@ -124,7 +124,7 @@
   quote: "DC 50 kW to 250 kW*"
   value: 50
   status: corrected
-  note: "Value correct; WORDING corrected in config/defaults.yaml. Table 4 (PDF p6) lists BEE benchmark EVSE ratings for CCS-II of 50, 100, 240 and 360 kW: 50 kW is the smallest CCS-II rating there, not a single benchmark rating as the draft said. The value stands on Table 1."
+  note: "Value correct; WORDING corrected in config/defaults.yaml. Table 4 (PDF p6) lists CCS-II ratings 50, 100, 240 and 360 kW but gives benchmark costs only for 50 kW (7.25 lakh) and 100 kW (11.68 lakh); 240 and 360 kW show '-'. So 50 kW is not 'the' benchmark rating as the draft said. The value stands on Table 1."
 - id: kw.standard_heavy
   claim: "standard_kw.heavy 120: Table 1 footnote, minimum 120 kW per gun"
   file: data/raw/policy/2026-11-22/PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf
@@ -299,10 +299,10 @@
 - id: ebus.km_day.mode
   claim: "200 = 6,000 assured km/month / 30 (ICCT24, 12 m bus)"
   file: data/raw/citations/2026-11-26/ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
-  quote: "6,000"
+  quotes: ["Vehicle kilometers traveled (assured monthly)", "12 m 1,074 12 6,000 1.3 2.14"]
   value: 200
   status: match
-  note: "Blind b10: assured monthly VKT 4,800 (7 m), 5,400 (9 m), 6,000 (12 m). The quote is only a table cell, so check the row by eye."
+  note: "12 m row: stock 1,074, lifetime 12 y, assured 6,000 km/month, 1.3 kWh/km, 2.14 km/L (diesel comparison). 6,000 / 30 = 200. Blind b10 agrees (4,800 for 7 m, 5,400 for 9 m)."
 - id: ebus.km_day.high
   claim: "225 (ICCT22 PMPML RFP minimum assured km/day)"
   file: data/raw/citations/2026-11-26/ICCT_Electric_Buses_Maharashtra_2022-09.pdf
@@ -314,7 +314,7 @@
 - id: ebus.kwh_km
   claim: "0.8 / 1.0 / 1.3 (ICCT24 tender upper limits 7 / 9 / 12 m)"
   file: data/raw/citations/2026-11-26/ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
-  quote: "upper limit from tender"
+  quotes: ["upper limit from tender", "7 m* 520 12 4,800 0.8 3.4", "9 m 2,231 12 5,400 1.0 2.7", "12 m 1,074 12 6,000 1.3 2.14"]
   value: "0.8 / 1.0 / 1.3"
   status: match
   note: "Blind b11 agrees. ICCT26 measured 0.85 kWh/km (blind b9) lies inside."
@@ -350,10 +350,10 @@
   claim: "0.138 = 21.3 kWh / 154 km (ICCT24L Tata Ace EV)"
   file: data/raw/citations/2026-11-26/ICCT_LCV_Fuel_Consumption_India_2024-11.pdf
   page: 14
-  quote: "21.3 kWh"
+  quotes: ["Model IeV3 IeV4 Ace EV", "Battery 25.6 kWh 32.2 kWh 21.3 kWh", "Range 120 km 120 km 154 km"]
   value: 0.138
   status: match
-  note: "Blind c4 agrees (Ace EV 21.3 kWh, 154 km). 21.3/154 = 0.1383. The quote is a table cell; check Table 4 by eye."
+  note: "Table 4 columns in order IeV3, IeV4, Ace EV: Ace EV is the third column, 21.3 kWh and 154 km. 21.3/154 = 0.1383. Blind c4 agrees."
 - id: egoods.kwh_km.mode
   claim: "0.20 (ICCT26 Indore measured)"
   file: data/raw/citations/2026-11-26/ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
@@ -366,10 +366,10 @@
   claim: "0.268 = 32.2 kWh / 120 km (ICCT24L Switch IeV4)"
   file: data/raw/citations/2026-11-26/ICCT_LCV_Fuel_Consumption_India_2024-11.pdf
   page: 14
-  quote: "32.2 kWh"
+  quotes: ["Model IeV3 IeV4 Ace EV", "Battery 25.6 kWh 32.2 kWh 21.3 kWh", "Range 120 km 120 km 154 km"]
   value: 0.268
   status: match
-  note: "Blind c5 agrees. 32.2/120 = 0.2683."
+  note: "Table 4 columns in order IeV3, IeV4, Ace EV: IeV4 is the second column, 32.2 kWh and 120 km. 32.2/120 = 0.2683. Blind c5 agrees."
 - id: egoods.public_share
   claim: "0.10 / 0.25 / 0.40 team assumption"
   value: "0.10 / 0.25 / 0.40"
@@ -386,10 +386,10 @@
   claim: "0.90 (ICCT26 Table A3)"
   file: data/raw/citations/2026-11-26/ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
   page: 33
-  quote: "Electrical charging efficiency from power grid to battery"
+  quote: "1.0 0.9 Electrical charging efficiency"
   value: 0.90
   status: match
-  note: "Blind c8 agrees (0.9 for the electric bus)."
+  note: "Table A3 row 'Charging/compression efficiency': diesel 1.0, electric 0.9, 'from power grid to battery (Yasko et al., 2024)'. Blind c8 agrees. Table A4 (PDF p34) repeats 0.9 for trucks."
 - id: shared.efficiency.high
   claim: "0.90 (ICCT25T p.8)"
   file: data/raw/citations/2026-11-26/ICCT_Truck_Charging_Infrastructure_India_2025-08.pdf
@@ -493,14 +493,15 @@
   claim: "6,562 chargers allocated, none installed, as on 22.07.2026 (Lok Sabha SQ 227, 04.08.2026)"
   file: data/raw/citations/2026-11-26/Lok_Sabha_SQ227_2026-08-04_FAME_PM_EDRIVE.pdf
   page: 2
-  quote: "As on date no chargers have been installed under the PM E-DRIVE Scheme."
+  quotes: ["Scheme Total 26,54,172 14,000 6,562", "As on date no chargers have been installed under the PM E-DRIVE Scheme."]
   value: "6,562 allocated, 0 installed"
   status: match
-  note: "Table-3 on the same page: Scheme Total row, 'EV chargers allocated' 6,562; 'as on 22.07.2026' is stated on the same page."
+  note: "Table-3 'Scheme Total' row: EVs supported 26,54,172, e-buses allocated 14,000, EV chargers allocated 6,562. 'as on 22.07.2026' is stated on the same page."
 - id: news.ls227_maharashtra
   claim: "Maharashtra: no proposal received"
   file: data/raw/citations/2026-11-26/Lok_Sabha_SQ227_2026-08-04_FAME_PM_EDRIVE.pdf
   page: 2
-  quote: "No proposal received"
+  quotes: ["Karnataka Bengaluru Maharashtra Jalgaon", "1,571 Allocation not made city wise No proposal received"]
   value: "no proposal"
   status: match
+  note: "Table-3 'EV chargers allocated' cells in header order Karnataka, Bengaluru, Maharashtra, Jalgaon: 1,571; 'Allocation not made city wise'; 'No proposal received'; '-'. The column match is by order: check by eye (spot-check item)."

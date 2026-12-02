@@ -80,10 +80,14 @@ def quote_on_page(path: Path, page: int | None, quote: str) -> bool:
     q = normalise(quote)
     for t in map(normalise, texts):
         # A hyphen split across lines is joined by normalise; a genuinely hyphenated word broken there loses its
-        # hyphen, so compare once more with hyphens dropped on both sides.
-        if q in t or q.replace("-", "") in t.replace("-", ""):
+        # hyphen, so compare once more with hyphens dropped between letters only (never in ranges or signs).
+        if q in t or _unhyphen_words(q) in _unhyphen_words(t):
             return True
     return False
+
+
+def _unhyphen_words(text: str) -> str:
+    return re.sub(r"(?<=[^\W\d_])-(?=[^\W\d_])", "", text)
 
 
 def _int(v) -> int:
@@ -160,13 +164,16 @@ def check(evidence_path: Path, root: Path = ROOT) -> list[dict]:
         path = root / e["file"]
         if not path.exists():
             results.append({"id": eid, "ok": False, "reason": f"file not found: {e['file']}"})
-        elif not e.get("quote"):
+        elif not (e.get("quote") or e.get("quotes")):
             results.append({"id": eid, "ok": False, "reason": "no quote"})
-        elif quote_on_page(path, e.get("page"), e["quote"]):
-            results.append({"id": eid, "ok": True, "reason": "quote found"})
         else:
+            quotes = [e["quote"]] if e.get("quote") else list(e["quotes"])
+            missing = [q for q in quotes if not quote_on_page(path, e.get("page"), q)]
             where = f"page {e.get('page')}" if e.get("page") else "the page"
-            results.append({"id": eid, "ok": False, "reason": f"quote not found on {where}"})
+            if missing:
+                results.append({"id": eid, "ok": False, "reason": f"quote not found on {where}: {missing[0]!r}"})
+            else:
+                results.append({"id": eid, "ok": True, "reason": f"{len(quotes)} quote(s) found"})
     return results
 
 

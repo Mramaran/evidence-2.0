@@ -6,15 +6,18 @@ Files changed: `config/parameters.yaml`, `config/rules.yaml`, `config/pm_edrive.
 
 ## Verification pass, 2 Dec 2026 (start here)
 
-Claude re-checked its own draft against the saved sources before your review. **Your job is now the spot-check
+Claude re-checked its own draft against the saved sources before your review. **Your job is now the 8-item spot-check
 below (about 20 minutes), not the whole checklist.** If the spot-check agrees, set `verified: true` in
 `config/rules.yaml` and tick the boxes below.
 
 **How it was checked.** Every claim has an entry in `docs/task25_evidence.yaml` with the verbatim quote, the file and
 the PDF page. `scripts/check_task25_evidence.py` proves each quote really is on that page and recomputes the cab share
-and the pilot share from the raw spreadsheets. Because Claude wrote the draft, three separate agents also re-read the
-sources for the 18 demand parameters **without seeing the draft's numbers** (`docs/task25_blind_read.yaml`); every
-cited value agreed with their reading.
+and the pilot share from the raw spreadsheets. Every quote contains the value it supports; for table rows the header row
+is quoted too, and which column belongs to which vehicle is read by order (stated in the entry's note). Arithmetic such as
+2.5 / 80 = 0.031 is written in the notes, not checked by the script. Because Claude wrote the draft, three separate
+agents also re-read the sources for 17 of the 18 demand parameters **without seeing the draft's numbers**
+(`docs/task25_blind_read.yaml`; the pilot share was recomputed by the script instead). Every cited number matched their
+reading; they disagreed with the draft in two places, listed under "Blind-read disagreements".
 
 | Result | Entries |
 |---|---|
@@ -28,13 +31,23 @@ cited value agreed with their reading.
 - `ecar` kWh/km high 0.1285: the draft called 12.85 kWh/100 km the "lowest published Indian car LCA value". It is
   Agarwal (2023)'s value for the Hyundai Kona EV; the review's Table 7 (PDF p.9) lists lower test-cycle values.
   Fixed in `config/parameters.yaml`.
-- `standard_kw.car` 50: the draft called 50 kW "the BEE benchmark rating"; Table 4 lists CCS-II benchmark costs at
-  50, 100, 240 and 360 kW, so 50 kW is the smallest of them. The value rests on Table 1 ("DC 50 kW to 250 kW").
+- `standard_kw.car` 50: the draft called 50 kW "the BEE benchmark rating". Table 4 lists CCS-II ratings 50, 100, 240
+  and 360 kW but gives benchmark costs only for 50 kW (7.25 lakh) and 100 kW (11.68 lakh); 240 and 360 kW show "-".
+  The value rests on Table 1 ("DC 50 kW to 250 kW").
   Fixed in `config/defaults.yaml`.
 
-**Needs your judgement:** `egoods` km/day high = 78. The TERI report contradicts itself: Table 4 (PDF p.50), the survey
-text (p.46) and the roadmap (p.100) give about 78 km for Surat four-wheelers, but comparative Table 3 (PDF p.85) gives
-38.49 km. We kept 78 (three survey-backed places). If you think 38.49 is right, the high edge would drop to 71.
+**Needs your judgement:** `egoods` km/day high = 78. The TERI report contradicts itself about Surat textile
+four-wheelers. For about 78 km: Table 4 "Input parameters for TCO analysis" (PDF p.50, "Four-wheeler: 77.8 km",
+average across seven zones), the survey text (PDF p.46, mini trucks 78 km, pick-ups 96 km) and the roadmap (PDF p.100,
+"4W-78KM"). For about 38 km: Table 3 "Inputs for the different use cases studied in the TCO" (PDF p.85, 38.49 km) and the
+prose on the same page ("lowest from Surat for four-wheelers (38 km)"). Both sides are TCO inputs. We kept 78. If you
+think 38.49 is right, the high edge would drop to 71 (Bengaluru).
+
+**Blind-read disagreements and how they were settled** (by reading the page text with `pdftotext`, both modes):
+- b7, `ecar` kWh/km high: the agent found that Table 7 (PDF p.9) has lower values than 12.85 kWh/100 km. The number
+  stands (it is Agarwal 2023's value, PDF p.31); the description was wrong and is corrected above.
+- c3, `egoods` km/day high: the agent found the 78 km / 38.49 km contradiction inside the TERI report. Not settled by
+  us: it is the judgement item above.
 
 **Page numbers.** The evidence file uses PDF page numbers (what a PDF viewer shows). This checklist sometimes cites
 printed page numbers, which can be 1–2 lower (for example ICCT25 printed p.30 = PDF p.31).
@@ -49,6 +62,9 @@ printed page numbers, which can be 1–2 lower (for example ICCT25 printed p.30 
   Table 4 on PDF p.6.
 - [ ] **Judgement**: `TERI_Urban_Freight_Electrification_Part_II_2020.pdf`, PDF p.50 ("Four-wheeler: 77.8 km") against
   PDF p.85 (38.49 km).
+- [ ] **Column by order**: `Lok_Sabha_SQ227_2026-08-04_FAME_PM_EDRIVE.pdf`, PDF p.2, Table-3: "No proposal received"
+  sits in the Maharashtra column of "EV chargers allocated" (cells in header order Karnataka 1,571; Bengaluru
+  "Allocation not made city wise"; Maharashtra "No proposal received"; Jalgaon "-").
 - [ ] **Random 1**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5: subsidy on benchmark "or the
   actual costs, whichever is lower."
 - [ ] **Random 2**: `ICCT_LCV_Fuel_Consumption_India_2024-11.pdf`, PDF p.14, Table 4: Tata Ace EV 21.3 kWh, 154 km.
@@ -80,7 +96,7 @@ Source: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, Table 2 (pp. 3
 
 - [ ] `low_power_max_kw: 12`: PM E-DRIVE Table 1 ("Up to 12 kW" for e-2W/e-3W) and MoP Annexure I. **Unchanged.**
 - [ ] `standard_kw.low_power` **3.3 → 7.4**: MoP Clause 12(1), operators "will preferably provide a minimum 7.4 kW AC or DC EV chargers".
-- [ ] `standard_kw.car` **60 → 50**: PM E-DRIVE Table 1 (e-4W CCS-II "DC 50 kW to 250 kW") and Table 4 (BEE benchmark rating 50 kW).
+- [ ] `standard_kw.car` **60 → 50**: PM E-DRIVE Table 1 (e-4W CCS-II "DC 50 kW to 250 kW"). (Draft also said "Table 4 (BEE benchmark rating 50 kW)"; corrected 2 Dec: Table 4 gives CCS-II benchmark costs for 50 and 100 kW only.)
 - [ ] `standard_kw.heavy` 120: PM E-DRIVE Table 1 footnote, "minimum 120 kW" per gun. **Unchanged.**
 
 ## 4. Demand parameters (`config/parameters.yaml`)

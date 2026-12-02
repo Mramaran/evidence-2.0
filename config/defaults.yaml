@@ -33,8 +33,8 @@ expected_use:
   published_range: [0.01, 0.05]
   # Rating of one new public charger (Task 25, was 3.3 / 60 / 120):
   # low_power 7.4: MoP EVCI Guidelines 2024, Clause 12(1), preferred minimum for small EVs "7.4 kW AC or DC".
-  # car 50: PM E-DRIVE Operational Guidelines 2025, Table 1 (e-4W CCS-II "DC 50 kW to 250 kW"); 50 kW is also
-  #   the smallest CCS-II rating among the BEE benchmark EVSE costs in Table 4 (50 / 100 / 240 / 360 kW).
+  # car 50: PM E-DRIVE Operational Guidelines 2025, Table 1 (e-4W CCS-II "DC 50 kW to 250 kW"). Table 4 lists
+  #   CCS-II ratings 50 / 100 / 240 / 360 kW but gives BEE benchmark EVSE costs only for 50 and 100 kW.
   # heavy 120: same Table 1 footnote, each e-bus/e-truck gun "minimum 120 kW".
   standard_kw: {low_power: 7.4, car: 50, heavy: 120}
 verdict:

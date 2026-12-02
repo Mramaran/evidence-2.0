@@ -80,6 +80,28 @@ def test_pilot_share_uses_town_rows_over_district_total(tmp_path):
     assert pilot_share(xlsx) == {"pmc": 30, "pcmc": 20, "district": 100, "share": 0.5}
 
 
+def test_hyphen_fallback_never_turns_ranges_or_signs_into_other_numbers(tmp_path):
+    pdf = _pdf(tmp_path / "n.pdf", ["utilisation rose to 15% this year"])
+    assert not quote_on_page(pdf, 1, "utilisation rose to 1-5%")
+    assert not quote_on_page(pdf, 1, "rose to -15%")
+    words = _pdf(tmp_path / "w.pdf", ["three e-rickshaw fleets"])
+    assert quote_on_page(words, 1, "e-rickshaw fleets")
+
+
+def test_check_requires_every_quote_of_a_multi_quote_entry(tmp_path):
+    pdf = _pdf(tmp_path / "t.pdf", ["Battery 25.6 kWh 32.2 kWh 21.3 kWh", "Range 120 km 120 km 154 km"])
+    ev = tmp_path / "ev.yaml"
+    ev.write_text(yaml.safe_dump([
+        {"id": "both", "claim": "c", "file": str(pdf), "page": 1, "value": 0.138, "status": "match",
+         "quotes": ["Battery 25.6 kWh 32.2 kWh 21.3 kWh", "kWh 21.3 kWh"]},
+        {"id": "one_missing", "claim": "c", "file": str(pdf), "page": 1, "value": 0.138, "status": "match",
+         "quotes": ["Battery 25.6 kWh 32.2 kWh 21.3 kWh", "Range 120 km 120 km 154 km"]},
+    ]), encoding="utf-8")
+    results = check(ev)
+    assert [r["ok"] for r in results] == [True, False]
+    assert "Range 120 km" in results[1]["reason"]
+
+
 def test_check_recomputes_derived_entries(tmp_path, monkeypatch):
     import scripts.check_task25_evidence as m
     monkeypatch.setattr(m, "derived_values", lambda root: {"cab_share": 0.0644, "pilot_share": 0.5146})
