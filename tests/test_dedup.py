@@ -131,6 +131,20 @@ def test_bare_record_rule_matches_only_when_switched_on_and_within_distance():
     assert not on[("a", "e")]                              # still capped by dedup_distance_m
 
 
+def test_unknown_operator_is_never_a_shared_operator():
+    # Two named sites ~67 m apart whose only common field is OCM's "(Unknown Operator)".
+    r = pd.DataFrame({
+        "record_id": ["a", "b"], "name": ["Hotel Alpha", "Mall Beta"],
+        "operator": ["(Unknown Operator)", " (unknown operator) "],
+        "lat": [18.5, 18.5 + 0.0006], "lon": [73.8, 73.8], "coord_issue": "none",
+    })
+    p = candidate_pairs(r, 500)
+    assert not p["same_operator"].iloc[0]
+    settings = {"truecount": {"dedup_distance_m": 100, "sure_match_distance_m": 25,
+                              "name_similarity_min": 80, "match_bare_records": True}}
+    assert not match_pairs(p, settings)["is_match"].iloc[0]
+
+
 def test_cluster_ids_deterministic_and_singletons():
     recs = pd.DataFrame({"record_id": ["a", "b", "c"]})
     m = pd.DataFrame({"record_id_a": ["a"], "record_id_b": ["b"]})

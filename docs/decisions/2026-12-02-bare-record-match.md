@@ -33,6 +33,12 @@ A fresh labelled sample would give an independent number.
 - Open-data stations by state: 2,373 → 2,337. Delhi 157 → 138, Kerala 693 → 685,
   Karnataka 432 → 429, Tamil Nadu 293 → 290, Uttar Pradesh 55 → 52. Maharashtra unchanged.
 
+## Related fix: "(Unknown Operator)" is not a shared operator
+
+Before, two records that both said "(Unknown Operator)" counted as the same operator. Now
+`same_operator` ignores it. On the 2 Dec data this flips 22 candidate pairs; the 11 within 100 m are all
+within 25 m and still match on distance, so no match, site, verdict or metric changed.
+
 ## Not fixed by this rule (for the 4 Dec meeting)
 
 All 7 remaining Pune misses are different operators at one premises (Westend Mall; the MG Motor and

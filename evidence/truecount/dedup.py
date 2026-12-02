@@ -82,7 +82,8 @@ def candidate_pairs(records: pd.DataFrame, max_distance_m: float) -> pd.DataFram
                     if names[lo] and names[hi] else 0
                 )
                 rows.append((ids[lo], ids[hi], float(dist), float(score),
-                             bool(ops[lo] and ops[lo] == ops[hi]), bare[lo] or bare[hi]))
+                             bool(ops[lo] not in _NO_OPERATOR and ops[lo] == ops[hi]),
+                             bare[lo] or bare[hi]))
     out = pd.DataFrame(rows, columns=_PAIR_COLUMNS)
     return out.sort_values(["record_id_a", "record_id_b"]).reset_index(drop=True)
 
