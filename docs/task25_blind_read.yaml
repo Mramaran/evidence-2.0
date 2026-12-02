@@ -1,0 +1,254 @@
+# Task 25 blind read, 2 Dec 2026: answers of three subagents that never saw the draft's values.
+# Saved unchanged (plan Task 2). Files are in data/raw/citations/2026-11-26/; page = 1-based PDF page.
+- id: a1
+  agent: A
+  value: "<25 km/day (typical average for private use); 25 km/day used as the private Daily Travel Distance in the year-wise TCO comparison"
+  file: WRI_India_2W_electric_mobility_2020-10-21.html
+  page: null
+  quote: "For private usage, where the typical average daily travel distance is less than 25 km, the TCO per km of low-cost e-2W is less than"
+  note: "Also in the same article, Figure 3 framing: 'for private (i.e. Daily Travel Distance (DTD) of 25 km) and commercial (i.e. DTD of 75 km) usage'. So the source gives an upper bound (<25) as typical and 25 as the modelled value. These are e-2W vs petrol-2W TCO context, not survey data on e-2W owners."
+- id: a2
+  agent: A
+  value: "75 km/day (DTD modelled for commercial use); typical commercial average stated as >50 km/day"
+  file: WRI_India_2W_electric_mobility_2020-10-21.html
+  page: null
+  quote: "for private (i.e. Daily Travel Distance (DTD) of 25 km) and commercial (i.e. DTD of 75 km) usage (see Figure 3 (a-d))."
+  note: "Also: 'For commercial usage, where the typical average daily travel distance is more than 50 km, the TCO per km of both the e-2W variants is less than the petrol-2W.' Commercial = last-mile connectivity / delivery."
+- id: a3
+  agent: A
+  value: 40
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-2W 40 2.5 80 1.25 1,25,596 7,65,442"
+  note: "Table 'STEP 2-3: CHARGING DEMAND BY VEHICLE SEGMENT' (Bengaluru worked example), column 'Daily kms driven'. Quote is from pdftotext -layout with runs of spaces collapsed to single spaces. Printed page number is also 41."
+- id: a4
+  agent: A
+  value: "57 km/kWh (low-cost lithium-ion e-2W, 1.75 kWh battery); 31 km/kWh (high-cost lithium-ion e-2W, 2.4 kWh battery)"
+  file: WRI_India_2W_electric_mobility_2020-10-21.html
+  page: null
+  quote: "The mileage of petrol-2W, low-cost and high-cost e-2Ws is 59 km/litre, 57 km/kWh and 31 km/kWh, respectively."
+  note: "Only km/kWh figures on the page. From the TCO figure note: 'The battery capacity of low-cost and high-cost e-2W is 1.75 kWh and 2.4 kWh, respectively.' (59 km/litre is the petrol-2W, not an e-2W efficiency.)"
+- id: a5
+  agent: A
+  value: "battery 2.5 kWh; range 80 km per full charge"
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-2W 40 2.5 80 1.25 1,25,596 7,65,442"
+  note: "Columns in order: Daily kms driven (40), Battery capacity in kWh (2.5), Driving range in km/full charge (80), Daily charging demand in kWh (1.25), Total daily charging demand kWh 2025, 2030. Quote is layout text with spaces collapsed."
+- id: a6
+  agent: A
+  value: 10
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-2W 10% Single phase 634 3,866"
+  note: "Table 'STEP 4-7: TYPE AND NUMBER OF PUBLIC CHARGERS (25% UTILIZATION)', column 'Share of public charging' (layout text; charger type '15A charger' continues on next line). Supported on page 40, Step 4: 'personal 2Ws and cars ... may only depend on public charging for 10% of their charging needs.'"
+- id: a7
+  agent: A
+  value: 120
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-3W (passenger / cargo) 120 7 100 8.4 2,55,162 9,72,757"
+  note: "Row covers E-3W passenger and cargo combined, 'Daily kms driven' column in the Step 2-3 table. Quote is layout text with spaces collapsed."
+- id: a8
+  agent: A
+  value: 20
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-3W (passenger / cargo) 20% Single phase 2,557 9,826"
+  note: "Step 4-7 table, column 'Share of public charging'. Charger type single phase 15A; charger counts 2,557 (2025) and 9,826 (2030)."
+- id: a9
+  agent: A
+  value: "auto rickshaws 100–160 km/day; e-rickshaws 70–90 km/day"
+  file: CEEW_EV_revolution_3_wheels_2025-08-29.html
+  page: null
+  quote: "auto rickshaws are driven between 100 and 160 km daily, while e-rickshaws travel 70–90 km each day (Figure 4)."
+  note: "Range compiled across Indian cities for IPT three-wheelers (passenger); source cited as secondary literature. Lucknow-specific: 'Daily operational kms in Lucknow: E-rickshaw 90 km, Auto rickshaw - 160 km, Tempos - 130 km'. TCO assumes 160 km/day for L5M e-autos."
+- id: a10
+  agent: A
+  value: "51 km (survey, Figure 13 'Daily total distance (Surat Textile)'); 50.78 km in Table 4 TCO inputs"
+  file: TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 46
+  quote: "The daily total distance travelled by three-wheeler goods, mini trucks, and pick-up trucks are 51 km, 78 km, and 96 km, respectively (Figure 13)."
+  note: "Page 46 = printed page 33 (Figure 13). Same value unrounded on PDF page 50 (printed 37), 'Table 4 Input parameters for TCO analysis: Surat textile sector use case': 'Average daily utilization ... Three-wheeler: 50.78 km', source 'Average of daily distance covered across the seven zones'. These are diesel ICE goods 3Ws in the Surat textile sector. Not to be confused with the Surat SWM case (pp. 57, 63, range 30–53 km) which uses Tata Ace/407/Dost, not 3Ws."
+- id: a11
+  agent: A
+  value: "battery 7.4 kWh; ARAI certified range 139 km (real-world range 110 km)"
+  file: Mahindra_Treo_product_page.html
+  page: null
+  quote: "Drivers can cover up to 110 km on a single charge in real-world conditions (ARAI certified: 139 km)"
+  note: "Battery from spec list: 'Battery Capacity :7.4 kWh' and '7.4 kWh Li-ion battery'. Battery type Lithium-ion, 48 V. Page lists only one variant; no other kWh figure. No date/capture info on page beyond the saved file."
+- id: a12
+  agent: A
+  value: "battery 7 kWh; range 100 km per full charge"
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-3W (passenger / cargo) 120 7 100 8.4 2,55,162 9,72,757"
+  note: "Step 2-3 table, columns 'Battery capacity in kWh' (7) and 'Driving range in km/full charge' (100). Daily charging demand 8.4 kWh (= 120/100 × 7)."
+- id: b1
+  agent: B
+  value: 40 km/day
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (personal) 40 30.2 312 4 17,498 1,64,786"
+  note: "Bengaluru worked example, table 'STEP 2-3: CHARGING DEMAND BY VEHICLE SEGMENT', column 'Daily kms driven'. Quote is the table row from pdftotext -layout with spacing collapsed. Printed page number is also 41."
+- id: b2
+  agent: B
+  value: 100 km/day
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (commercial) 100 21.2 181 12 55,931 4,91,838"
+  note: "Same STEP 2-3 table, column 'Daily kms driven'. Layout row, spacing collapsed."
+- id: b3
+  agent: B
+  value: "30.2 kWh battery; 312 km range"
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (personal) 40 30.2 312 4 17,498 1,64,786"
+  note: "Columns: 'Battery capacity in kWh' = 30.2, 'Driving range in km/full charge' = 312. (Daily charging demand = 4 kWh in same row.)"
+- id: b4
+  agent: B
+  value: "21.2 kWh battery; 181 km range"
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (commercial) 100 21.2 181 12 55,931 4,91,838"
+  note: "Battery capacity 21.2 kWh, driving range 181 km/full charge. (Daily charging demand = 12 kWh in same row.)"
+- id: b5
+  agent: B
+  value: 10%
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (personal) 10% Type-2 AC (70%) 50kW DC charger (30%)"
+  note: "Table 'STEP 4-7: TYPE AND NUMBER OF PUBLIC CHARGERS (25% UTILIZATION)', column 'Share of public charging'. Layout row reassembled (charger-type cell spans two lines). Corroborated on page 40 (Step 4): 'personal 2Ws and cars ... may only depend on public charging for 10% of their charging needs.'"
+- id: b6
+  agent: B
+  value: 25%
+  file: NITI_EV_Charging_Handbook_2021.pdf
+  page: 41
+  quote: "E-car (commercial) 25% Type-2 AC (60%) 50kW DC charger (40%)"
+  note: "Same STEP 4-7 table, column 'Share of public charging'. Layout row reassembled (charger-type cell spans two lines)."
+- id: b7
+  agent: B
+  value: "Lowest value printed in kWh/100 km: 12.85 kWh/100 km (Agarwal 2023, BEV SUV modelled on Hyundai Kona EV). But Table 7 (PDF page 9) lists a lower study value in MJ/km: 0.3 MJ/km (Bieker 2021, BEV SUV) ≈ 8.3 kWh/100 km (my conversion, not printed)."
+  file: ICCT_IITR_Car_LCA_Review_India_2025-06.pdf
+  page: 31
+  quote: "Agarwal (2023) modelled the same vehicle as a representative BEV but reported a much lower energy consumption value of 12.85 kWh/100 km."
+  note: "Ambiguity depends on reading. (1) Explicit kWh/100 km: page 31 (printed 30) gives 12.85 kWh/100 km; page 11 (printed 10) gives the same figure rounded: '0.5 MJ/km (12.9 kWh/100km)'. (2) Table 7 'Mean test-cycle energy consumption values assumed in each study, in MJ/km' (PDF page 9, printed 8) lists BEV means of 0.3 (Bieker 2021, SUV), 0.4 (Bieker hatchback; Abdul-Manan SUV; Agarwal SUV), 0.5, 0.6 — minimum is Bieker (2021) BEV SUV 0.3 MJ/km → 0.3/3.6*100 = 8.33 kWh/100 km. Table 7 rounds to one decimal, so 0.3 could be ~6.9–9.7 kWh/100 km. These are test-cycle values before real-world adjustment (Bieker applies a 1.34 factor). Distractor: page 11 also prints '0.3 MJ/km (8.6 kWh/100 km)' but that is the manufacturer-reported 2022 Kona EV figure, not a reviewed-study value."
+- id: b8
+  agent: B
+  value: 148 km/day (median)
+  file: ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 3
+  quote: "Electric intracity buses in Indore’s fleet travel a median daily distance of 148 km, under their design range of 180 km."
+  note: "Corroborated on page 12 (printed 6): 'Electric and diesel buses covered a median of approximately 148 km and 105 km per bus per day'. Based on 4 BEV buses over 7 operating days (17–23 January 2026) on Route R5 (~25 km one-way). Bus length not stated in the report. Buses are air-conditioned."
+- id: b9
+  agent: B
+  value: 0.85 kWh/km
+  file: ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 3
+  quote: "The real-world energy consumption of electric buses was measured at 0.85 kWh/km, 54% less energy per kilometer than diesel buses in the same fleet."
+  note: "Also on page 18 as a fleet average: 'Electric buses consumed an average of 0.85 kWh/km'. Measured from telematics, AC electric buses. (Same page's 0.20 kWh/km figure is for electric waste-collection trucks, not buses.)"
+- id: b10
+  agent: B
+  value: "Assured km/month by bus length: 7 m 4,800; 9 m 5,400; 12 m 6,000"
+  file: ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
+  page: null
+  quote: "Vehicle kilometers traveled (assured monthly) ... 7 m* 520 12 4,800 ... 9 m 2,231 12 5,400 ... 12 m 1,074 12 6,000"
+  note: "From the HTML table 'Assumed specifications of e-buses deployed under the CESL tender' (table cells joined with spaces; '...' marks skipped cells). Column order: stock, lifetime (years), assured monthly VKT, kWh/km, km/L. All buses AC. 7 m footnote: no bids in the first tender; re-tendered in CESL's second tender."
+- id: b11
+  agent: B
+  value: "Tender upper energy-consumption limits: 7 m 0.8 kWh/km; 9 m 1.0 kWh/km; 12 m 1.3 kWh/km"
+  file: ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
+  page: null
+  quote: "Energy efficiency (kWh/km, upper limit from tender) ... 7 m* 520 12 4,800 0.8 ... 9 m 2,231 12 5,400 1.0 ... 12 m 1,074 12 6,000 1.3"
+  note: "Same table. Do not confuse with the next column (3.4 / 2.7 / 2.14) labelled 'Daily mileage (km/L, from literature for 12 m and estimated for 9 m and 7 m)', which is diesel-bus fuel economy."
+- id: b12
+  agent: B
+  value: 225 km/day
+  file: ICCT_Electric_Buses_Maharashtra_2022-09.pdf
+  page: 15
+  quote: "Minimum of 225 assured kilometers per day."
+  note: "Listed among PMPML's request-for-proposal conditions for its first e-bus procurement (drafted with CIRT): 25 midi AC + 125 BRT-compliant standard AC buses. Printed page 10. Page also notes the required single-charge range was later reduced from 225 km to 125 km + opportunity charging, but assured km not stated as changed. Appendix B (PDF page 30) PMPML Pune table, row 'Assured km', shows 225 for all three procurements (2018/2019, 2021 FAME II, 2021)."
+- id: c1
+  agent: C
+  value: 46 km/day (four-wheelers, Delhi unorganised freight TCO input from survey)
+  file: TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 80
+  quote: "Table 8 Input parameters for TCO analysis: Delhi unorganized freight use case ... Daily utilization 46 km Survey"
+  note: "Collapsed whitespace from -layout. Alternative figures in the same chapter: survey results by vehicle type — mini trucks 47.6 km (p76), pick-up trucks 73 km (p77 'Average Daily total distance of 73 Km'), goods three-wheelers 54.1 km (p78); Delhi mini trucks from Okhla 48.6 km and Azadpur 47.3 km (p76). Comparative Table 3 (p85) gives 46 km (4W) and 61 km (3W) for Delhi. Policy roadmap table (p100) gives '3 W–56 km' and '4 W–50.6 km'. No single overall all-vehicle average stated for Delhi; 46 km is the one labelled as the unorganized use-case input."
+- id: c2
+  agent: C
+  value: 71 km/day
+  file: TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 28
+  quote: "Drivers work in single shift of 10 hours on average in a day and cover a distance of 71 km on a daily basis (Figure 27)."
+  note: "Bengaluru organised logistics (LetsTransport) driver survey. Confirmed in Table 3 p36 ('Average daily utilization 71 km Based on drivers' survey') and comparative Table 3 p85 ('highest in Bengaluru logistics (71 km)')."
+- id: c3
+  agent: C
+  value: 77.8 km/day (four-wheeler average); 78 km mini trucks / 96 km pick-up trucks
+  file: TERI_Urban_Freight_Electrification_Part_II_2020.pdf
+  page: 50
+  quote: "Average daily utilization Four-wheeler: 77.8 km Average of daily distance covered across the seven zones"
+  note: "Surat textile driver survey; collapsed whitespace. Survey breakdown on p46: 'The daily total distance travelled by three-wheeler goods, mini trucks, and pick-up trucks are 51 km, 78 km, and 96 km, respectively'. Roadmap table (p100) gives '4W-78KM'. CONFLICT: comparative Table 3 (p85) lists Surat Textiles four-wheelers at 38.49 km and says 'lowest from Surat for four-wheelers (38 km)'. Surat SWM (waste) four-wheelers separately 39 km (p59/p85) and 123.24 km total daily distance (p99). Could not determine which Surat 4W figure is authoritative — check by hand."
+- id: c4
+  agent: C
+  value: 21.3 kWh battery, 154 km range (Ace EV); other Ace EV variants also 21.3 kWh with 177 km (Flatbed) and 161 km (Ace EV 1000 CLB / Flatbed)
+  file: ICCT_LCV_Fuel_Consumption_India_2024-11.pdf
+  page: 14
+  quote: "Battery 25.6 kWh 32.2 kWh 21.3 kWh 21.3 kWh 21.3 kWh 21.3 kWh Range 120 km 120 km 154 km 177 km 161 km 161 km"
+  note: "Table 4 'Characteristics of electric light commercial vehicles in India'. Column order: IeV3, IeV4, Ace EV, Ace EV Flatbed, Ace EV 1000 CLB, Ace EV 1000 Flatbed. Source cited: Tata Motors (n.d.)."
+- id: c5
+  agent: C
+  value: 32.2 kWh battery, 120 km range
+  file: ICCT_LCV_Fuel_Consumption_India_2024-11.pdf
+  page: 14
+  quote: "Model IeV3 IeV4 Ace EV ... Battery 25.6 kWh 32.2 kWh ... Range 120 km 120 km"
+  note: "Table 4. IeV4 is the second column (60 kW peak, GVW 3490 kg). For reference IeV3 is 25.6 kWh / 120 km. Source cited: Switch Mobility (n.d.)."
+- id: c6
+  agent: C
+  value: 0.20 kWh/km (electric door-to-door waste-collection trucks, LCVs)
+  file: ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 18
+  quote: "Electric trucks achieved 0.20 kWh/km, closely aligned with the market reference of 0.18 kWh/km."
+  note: "These are door-to-door (D2D) municipal waste-collection trucks (described as LCVs on p7), not general goods carriers. Also on p3 ('measured at 0.20 kWh/km') and Table A4 p34 ('Calculated using IMC reported' data; 'BEV: 25.6 kWh, ~80 km, 2 days/charge'). Electric buses measured 0.85 kWh/km (not the goods figure)."
+- id: c7
+  agent: C
+  value: 15% charging losses
+  file: ICCT_IITR_Car_LCA_Review_India_2025-06.pdf
+  page: 11
+  quote: "For BEVs, Bieker (2021) applied an adjustment factor of 1.34, accounting for 15% charging losses, to the Modified Indian Driving Cycle (MIDC) energy consumption values."
+  note: "This is a review: the 15% is assumed by one reviewed study (Bieker 2021), not by ICCT/IITR themselves. The report states no other study considered charging losses (also restated p31). Not to be confused with T&D losses (~19% in most studies; 17.68% per CEA, p19)."
+- id: c8
+  agent: C
+  value: 90% (0.9 for electric bus; 1.0 for diesel bus)
+  file: ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 33
+  quote: "Charging/compression 1.0 0.9 efficiency Electrical charging efficiency from power grid to battery (Yasko et al., 2024)"
+  note: "Table A3, inputs for TCO of bus operations in Indore; collapsed whitespace from -layout. Table A4 (trucks, p34) also uses 0.9 for BEV (1.0 diesel, 1.0 CNG)."
+- id: c9
+  agent: C
+  value: 90%
+  file: ICCT_Truck_Charging_Infrastructure_India_2025-08.pdf
+  page: 8
+  quote: "We assumed that chargers operate with 90% efficiency."
+  note: "In the 'Charging characteristics' section. The methodology flowchart (p4) lists 'Charging efficiency' as an input without a number."
+- id: c10
+  agent: C
+  value: 12 years
+  file: ICCT_PM_eBus_Sewa_first_3825_buses_2024-11-05.html
+  page: null
+  quote: "GHG emissions are estimated for the use phase of the vehicle, for a lifetime of 12 years from 2023 to 2035."
+  note: "The table 'Assumed specifications of e-buses deployed under the CESL tender' gives Lifetime (years) = 12 for 7 m, 9 m and 12 m buses alike; Figure 1 caption 'over 12 years of life'."
+- id: c11
+  agent: C
+  value: buses 12 years; trucks 15 years (rigid trucks and tractor-trailers)
+  file: ICCT_LCA_Heavy_Duty_Vehicles_India_2024-05.pdf
+  page: 12
+  quote: "We assume a lifetime age of 15 years for rigid trucks and tractor trailers ... For buses, we assume an average lifespan of 12 years"
+  note: "Two sentences in the same paragraph joined. Confirmed in Table 1 p9: 'Lifetime (in years) 15 15 12' for rigid truck (Tata 1212), tractor-trailer (Ashok Leyland 5525), urban bus (Tata LPO 1618). Truck figure based on scrappage policy; bus figure from Krelling & Badami (2020)."
+- id: c12
+  agent: C
+  value: 10 years
+  file: NITI_RMI_India_Electric_Mobility_Transformation_2019.pdf
+  page: 27
+  quote: "Vehicle kilometers for buses is a function of utilization, e-buses stock and vehicle lifetime. Assumptions for calculating vehicle kilometres: » Utilization: 150km/day » Days of operation/year: 365 » Vehicle lifetime: 10 years"
+  note: "FAME II impact assumptions; quote reconstructed from two-column layout. No other bus lifetime value found in the document."
