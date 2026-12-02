@@ -4,6 +4,59 @@ Drafted by Claude on 26 Nov 2026. **Reviewer:** open each source, find the numbe
 
 Files changed: `config/parameters.yaml`, `config/rules.yaml`, `config/pm_edrive.yaml`, `config/defaults.yaml` (charger kW), spec section 1.
 
+## Verification pass, 2 Dec 2026 (start here)
+
+Claude re-checked its own draft against the saved sources before your review. **Your job is now the spot-check
+below (about 20 minutes), not the whole checklist.** If the spot-check agrees, set `verified: true` in
+`config/rules.yaml` and tick the boxes below.
+
+**How it was checked.** Every claim has an entry in `docs/task25_evidence.yaml` with the verbatim quote, the file and
+the PDF page. `scripts/check_task25_evidence.py` proves each quote really is on that page and recomputes the cab share
+and the pilot share from the raw spreadsheets. Because Claude wrote the draft, three separate agents also re-read the
+sources for the 18 demand parameters **without seeing the draft's numbers** (`docs/task25_blind_read.yaml`); every
+cited value agreed with their reading.
+
+| Result | Entries |
+|---|---|
+| Match | 61 |
+| Team assumption (no source, shown on the Evidence page) | 6 |
+| Corrected (wording only, no number changed) | 2 |
+| Not found | 0 |
+
+**Corrections** (no parameter value changed, so no result changed; pipeline re-run 2 Dec: only the source text in
+`assumptions.json` differs, gate PASS):
+- `ecar` kWh/km high 0.1285: the draft called 12.85 kWh/100 km the "lowest published Indian car LCA value". It is
+  Agarwal (2023)'s value for the Hyundai Kona EV; the review's Table 7 (PDF p.9) lists lower test-cycle values.
+  Fixed in `config/parameters.yaml`.
+- `standard_kw.car` 50: the draft called 50 kW "the BEE benchmark rating"; Table 4 lists CCS-II benchmark costs at
+  50, 100, 240 and 360 kW, so 50 kW is the smallest of them. The value rests on Table 1 ("DC 50 kW to 250 kW").
+  Fixed in `config/defaults.yaml`.
+
+**Needs your judgement:** `egoods` km/day high = 78. The TERI report contradicts itself: Table 4 (PDF p.50), the survey
+text (p.46) and the roadmap (p.100) give about 78 km for Surat four-wheelers, but comparative Table 3 (PDF p.85) gives
+38.49 km. We kept 78 (three survey-backed places). If you think 38.49 is right, the high edge would drop to 71.
+
+**Page numbers.** The evidence file uses PDF page numbers (what a PDF viewer shows). This checklist sometimes cites
+printed page numbers, which can be 1–2 lower (for example ICCT25 printed p.30 = PDF p.31).
+
+### Spot-check (open the PDF at the page, find the quote)
+
+- [ ] **MoP rule wording**: `MoP_EVCI_Guidelines_2024.pdf`, PDF p.7: "Urban Areas: By FY 2030, there will be at least
+  one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments."
+- [ ] **Corrected**: `ICCT_IITR_Car_LCA_Review_India_2025-06.pdf`, PDF p.31 (12.85 kWh/100 km, Agarwal 2023) and
+  Table 7 on PDF p.9 (lower values).
+- [ ] **Corrected**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5 ("DC 50 kW to 250 kW") and
+  Table 4 on PDF p.6.
+- [ ] **Judgement**: `TERI_Urban_Freight_Electrification_Part_II_2020.pdf`, PDF p.50 ("Four-wheeler: 77.8 km") against
+  PDF p.85 (38.49 km).
+- [ ] **Random 1**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5: subsidy on benchmark "or the
+  actual costs, whichever is lower."
+- [ ] **Random 2**: `ICCT_LCV_Fuel_Consumption_India_2024-11.pdf`, PDF p.14, Table 4: Tata Ace EV 21.3 kWh, 154 km.
+- [ ] **Random 3**: `NITI_EV_Charging_Handbook_2021.pdf`, PDF p.41: E-2W row 40 km/day, 2.5 kWh, 80 km.
+
+The three random entries were drawn with `random.Random(20261202)` from the 57 other quoted matches.
+Re-run the checker after any edit: `.venv/bin/python scripts/check_task25_evidence.py` (must end "69 of 69 entries OK").
+
 ## 1. MoP urban-grid rule (`config/rules.yaml`)
 
 Source: `data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf`, page 7, Clause 11(1)(a).

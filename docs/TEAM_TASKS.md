@@ -10,7 +10,7 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 | 3 | Post the data-gate summary to the team (text in section 3) | Team lead | Now | 5 min | — |
 | 4 | Check two RTO → district rows (MH03, MH43) | | 30 Nov | 10 min | Knows Mumbai / Navi Mumbai |
 | 5 | Retry the VAHAN Maharashtra RTO export (optional) | | Any early morning | 15 min | Browser, solves a CAPTCHA |
-| 6 | Review the cited parameters and rule text (Task 25) | | **2 Dec (today, open)** | 1–2 h | Reads policy PDFs carefully |
+| 6 | Spot-check the Task 25 verification (7 items), then set `verified: true` | | **2 Dec (today, open)** | ~20 min | Opens PDFs at given pages |
 | 7 | Expected-use decision meeting (Task 26) | Whole team | **4 Dec** | 30 min | — |
 | 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps; sheet in `data/labels/` |
 | 9 | Offline dashboard check | | 6 Dec | 20 min | Laptop with the repo and data |
@@ -75,7 +75,7 @@ Details: `data/raw/vahan/2026-11-25/MH_RTO_UNAVAILABLE.md`.
 ## 6. Review the cited parameters and rule text (Task 25)
 
 **Draft ready (26 Nov):** work through the checklist in `docs/TASK25_REVIEW.md`. It covers the MoP rule wording, the PM E-DRIVE category notes, the charger kW values, all 18 demand parameters with their sources, and the news figures in spec section 1. 12 parameters are fully cited; 6 stay marked as team assumptions (that's allowed and visible on the dashboard).
-**Your job:** open each cited source and confirm the number or wording really is there. Mark anything wrong. When section 1 of the checklist is all ticked, set `verified: true` in `config/rules.yaml`.
+**Your job (updated 2 Dec):** Claude has checked every claim against the sources (quotes proven by a script, demand parameters re-read blind by separate agents). Open `docs/TASK25_REVIEW.md` at the new top section "Verification pass, 2 Dec 2026" and do its 7-item spot-check (~20 min), including one judgement call on a TERI figure. If you agree, set `verified: true` in `config/rules.yaml`.
 
 ## 7. Expected-use decision meeting (4 Dec)
 
