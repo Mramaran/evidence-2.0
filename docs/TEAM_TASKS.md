@@ -1,18 +1,18 @@
 # EVidence 2.0: team tasks to assign
 
-Status as of **25 Nov 2026**. Code is on the `build/pipeline` branch. Grand Finale: **16–18 Dec 2026, IIT Bombay**.
+Status as of **2 Dec 2026**. Code is on the `build/pipeline` branch. Grand Finale: **16–18 Dec 2026, IIT Bombay**.
 Only work that needs a person (or a team decision) is listed here. Fill in the **Owner** column and share.
 
 | # | Task | Owner | Due | Time | Needs |
 |---|---|---|---|---|---|
-| 1 | Label duplicate pairs, annotator **A** | | **30 Nov** | ~45–60 min | Laptop, browser, internet |
-| 2 | Label duplicate pairs, annotator **B** (a different person from #1) | | **30 Nov** | ~45–60 min | Laptop, browser, internet |
-| 3 | Post the data-gate summary to the team | Team lead | Now | 5 min | — |
+| 1 | ~~Label duplicate pairs, annotator **A**~~ **Done** | | 30 Nov | ~45–60 min | Laptop, browser, internet |
+| 2 | ~~Label duplicate pairs, annotator **B**~~ **Done** | | 30 Nov | ~45–60 min | Laptop, browser, internet |
+| 3 | Post the data-gate summary to the team (text in section 3) | Team lead | Now | 5 min | — |
 | 4 | Check two RTO → district rows (MH03, MH43) | | 30 Nov | 10 min | Knows Mumbai / Navi Mumbai |
 | 5 | Retry the VAHAN Maharashtra RTO export (optional) | | Any early morning | 15 min | Browser, solves a CAPTCHA |
-| 6 | Review the cited parameters and rule text (Task 25) | | **2 Dec** | 1–2 h | Reads policy PDFs carefully |
+| 6 | Review the cited parameters and rule text (Task 25) | | **2 Dec (today, open)** | 1–2 h | Reads policy PDFs carefully |
 | 7 | Expected-use decision meeting (Task 26) | Whole team | **4 Dec** | 30 min | — |
-| 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps |
+| 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps; sheet in `data/labels/` |
 | 9 | Offline dashboard check | | 6 Dec | 20 min | Laptop with the repo and data |
 | 10 | Ask the portal about finale slot length and uploads | Team lead | This week | 10 min | Portal login |
 | 11 | Slides | | 10 Dec | 3–4 h | — |
@@ -45,9 +45,16 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 
 **Done when:** both labelled files are back. Claude then combines them (`scripts/merge_labels.py`), re-runs the pipeline and the gate, and reports precision and recall.
 
+**Done 2 Dec.** Both sheets came back complete (300 of 300 each); merged into `data/labels/pairs.csv`. The annotators agree on 275 pairs (κ 0.83). Matching on the 275 agreed pairs: precision **0.90**, recall **0.83** across India; Pune alone (33 pairs, 13 true) 0.86 / 0.46. These include a matcher rule added on 2 Dec after looking at the same labels, so quote them as in-sample: see `docs/decisions/2026-12-02-bare-record-match.md`.
+
 ## 3. Post the data-gate summary
 
-The summary text is ready (ask Claude for it again if needed). Post it in the team channel. It lists what data arrived, what is unavailable (BEE list, VAHAN RTO-wise export) and that the gate waits only on #1–2.
+Post this in the team channel:
+
+> **30 Nov data gate: PASS** (`python -m evidence.gate`, run 2 Dec). Register tiered: yes. Pairs labelled by both annotators: 300 (needed 150). Demand baseline runs: yes.
+> Duplicate matching, 275 agreed pairs: precision 0.90, recall 0.83 across India; Pune 0.86 / 0.46 on 33 pairs (small sample; in-sample after a 2 Dec matcher rule, see `docs/decisions/2026-12-02-bare-record-match.md`).
+> Still unavailable: BEE charger list, VAHAN RTO-wise Maharashtra export (both recorded as unavailable).
+> Open this week: Task 25 review (#6, due today), MH03/MH43 check (#4), expected-use meeting 4 Dec (#7), NormCheck audit by 8 Dec (#8).
 
 ## 4. Check two RTO → district rows
 
@@ -74,9 +81,23 @@ Details: `data/raw/vahan/2026-11-25/MH_RTO_UNAVAILABLE.md`.
 
 Current numbers: city-wide expected use is far above the published 1–5% range (car 123%, low power 23,987% after the Task 25 cited parameters), mainly because open data lists only ~1 in 5 chargers. Decide as a team: keep expected use and the "Relocate" verdict, or switch to the fallback in spec section 13 (drop them). **Do not tune parameters to move the number.** Write the decision and the numbers in `docs/decisions/2026-12-04-expected-use.md`.
 
+**Also decide (5 min):** the duplicate labels counted "same mall or building" as the same site, but the matcher keeps different operators at one premises apart on purpose (a site's capacity is its largest record, not a sum). 7 of the 8 Pune misses are that case. Report the metric as it is with this explanation, or relabel those pairs as "same premises, different installation"? Details: `docs/decisions/2026-12-02-bare-record-match.md`.
+
 ## 8. NormCheck hand audit (30 squares)
 
-Claude generates a sheet of 30 randomly chosen 1 km × 1 km squares in Pune (seed recorded). For each, look at the map and our charger list and write what you find (`pass` / `fail_no_listed_station` / `unknown`) in `data/labels/normcheck_audit.csv`. This measures how well the rule check agrees with a person.
+**Why:** the rule check says, for every 1 km × 1 km square of Pune, whether it has a public charging station. This measures how often a person looking at the map agrees.
+
+**Sheet ready (2 Dec):** `data/labels/normcheck_to_audit.csv` (made by `scripts/make_normcheck_sheet.py`, seed recorded in the script) and `data/labels/normcheck_to_audit.kml` with the square outlines. Our answer for each square is deliberately not in the sheet.
+
+**Steps**
+1. Open https://www.google.com/mymaps, create a map, **Import** `normcheck_to_audit.kml`. Each square shows as a red outline named by its `square_id`.
+2. For each row, open `map_link` (Google Maps searching "EV charging station" at the square's centre) and compare with the outline. Check the satellite view and the listing's photos and recent reviews. `listed_in_register` shows what our open data lists in that square, often nothing.
+3. Write one value in `manual_result`:
+   - `pass`: at least one public charging station inside the square that appears to be operating.
+   - `fail_no_listed_station`: no public charging station found inside the square.
+   - `unknown`: something is there but you can't tell whether it's public or working, or the map is unclear.
+   Add anything useful in `notes` (what you found, where).
+4. Save the filled sheet as **`data/labels/normcheck_audit.csv`** (that's the name the pipeline reads; don't save a half-filled sheet under that name) and send it to the team lead. Claude re-runs the pipeline so `normcheck_agreement` appears on the Evidence page.
 
 ## 9. Offline dashboard check
 
