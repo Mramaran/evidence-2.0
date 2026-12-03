@@ -1,6 +1,6 @@
 # EVidence 2.0: team tasks to assign
 
-Status as of **2 Dec 2026**. Code is on the `build/pipeline` branch. Grand Finale: **16–18 Dec 2026, IIT Bombay**.
+Status as of **3 Dec 2026**. Code is on the `build/pipeline` branch. Grand Finale: **16–18 Dec 2026, IIT Bombay**.
 Only work that needs a person (or a team decision) is listed here. Fill in the **Owner** column and share.
 
 | # | Task | Owner | Due | Time | Needs |
@@ -10,7 +10,7 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 | 3 | Post the data-gate summary to the team (text in section 3) | Team lead | Now | 5 min | — |
 | 4 | Check two RTO → district rows (MH03, MH43) | | 30 Nov | 10 min | Knows Mumbai / Navi Mumbai |
 | 5 | Retry the VAHAN Maharashtra RTO export (optional) | | Any early morning | 15 min | Browser, solves a CAPTCHA |
-| 6 | Spot-check the Task 25 verification (8 items), then set `verified: true` | | **2 Dec (today, open)** | ~20 min | Opens PDFs at given pages |
+| 6 | ~~Spot-check the Task 25 verification (8 items), then set `verified: true`~~ **Done** | | 2 Dec | ~20 min | Opens PDFs at given pages |
 | 7 | Expected-use decision meeting (Task 26) | Whole team | **4 Dec** | 30 min | — |
 | 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps; sheet in `data/labels/` |
 | 9 | Offline dashboard check | | 6 Dec | 20 min | Laptop with the repo and data |
@@ -54,7 +54,8 @@ Post this in the team channel:
 > **30 Nov data gate: PASS** (`python -m evidence.gate`, run 2 Dec). Register tiered: yes. Pairs labelled by both annotators: 300 (needed 150). Demand baseline runs: yes.
 > Duplicate matching, 275 agreed pairs: precision 0.90, recall 0.83 across India; Pune 0.86 / 0.46 on 33 pairs (small sample; in-sample after a 2 Dec matcher rule, see `docs/decisions/2026-12-02-bare-record-match.md`).
 > Still unavailable: BEE charger list, VAHAN RTO-wise Maharashtra export (both recorded as unavailable).
-> Open this week: Task 25 review (#6, due today), MH03/MH43 check (#4), expected-use meeting 4 Dec (#7), NormCheck audit by 8 Dec (#8).
+> Task 25 (cited parameters and rule text): done 3 Dec. All 69 quotes checked against their pages, 8-item human spot-check passed, MoP urban-grid rule marked verified (GitHub issue #3, closed).
+> Open this week: MH03/MH43 check (#4), expected-use meeting 4 Dec (#7), NormCheck audit by 8 Dec (#8).
 
 ## 4. Check two RTO → district rows
 
@@ -76,6 +77,8 @@ Details: `data/raw/vahan/2026-11-25/MH_RTO_UNAVAILABLE.md`.
 
 **Draft ready (26 Nov):** work through the checklist in `docs/TASK25_REVIEW.md`. It covers the MoP rule wording, the PM E-DRIVE category notes, the charger kW values, all 18 demand parameters with their sources, and the news figures in spec section 1. 12 parameters are fully cited; 6 stay marked as team assumptions (that's allowed and visible on the dashboard).
 **Your job (updated 2 Dec):** Claude has checked every claim against the sources (quotes proven by a script, demand parameters re-read blind by separate agents). Open `docs/TASK25_REVIEW.md` at the new top section "Verification pass, 2 Dec 2026" and do its 8-item spot-check (~20 min), including one judgement call on a TERI figure. If you agree, set `verified: true` in `config/rules.yaml`.
+
+**Done 3 Dec.** Spot-check passed (item 2 reworded to facts only; item 4: 78 km kept). `MOP-2024-URBAN-GRID` is `verified: true` (commit 133465a); the 1–5% range is now labelled "reported range (industry estimates, 2026)" (commit a2c51b9). GitHub issue #3 closed.
 
 ## 7. Expected-use decision meeting (4 Dec)
 
