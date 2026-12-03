@@ -42,6 +42,7 @@ average across seven zones), the survey text (PDF p.46, mini trucks 78 km, pick-
 "4W-78KM"). For about 38 km: Table 3 "Inputs for the different use cases studied in the TCO" (PDF p.85, 38.49 km) and the
 prose on the same page ("lowest from Surat for four-wheelers (38 km)"). Both sides are TCO inputs. We kept 78. If you
 think 38.49 is right, the high edge would drop to 71 (Bengaluru).
+**Decided 3 Dec:** the reviewer chose 78. No change.
 
 **Blind-read disagreements and how they were settled** (by reading the page text with `pdftotext`, both modes):
 - b7, `ecar` kWh/km high: the agent found that Table 7 (PDF p.9) has lower values than 12.85 kWh/100 km. The number
@@ -56,8 +57,11 @@ printed page numbers, which can be 1–2 lower (for example ICCT25 printed p.30 
 
 - [ ] **MoP rule wording**: `MoP_EVCI_Guidelines_2024.pdf`, PDF p.7: "Urban Areas: By FY 2030, there will be at least
   one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments."
-- [ ] **Corrected**: `ICCT_IITR_Car_LCA_Review_India_2025-06.pdf`, PDF p.31 (12.85 kWh/100 km, Agarwal 2023) and
-  Table 7 on PDF p.9 (lower values).
+- [ ] **Car energy use**: `ICCT_IITR_Car_LCA_Review_India_2025-06.pdf`
+  - PDF p.31: "Agarwal (2023) modelled the same vehicle as a representative BEV but reported a much lower energy
+    consumption value of 12.85 kWh/100 km."
+  - PDF p.9, Table 7 (MJ/km): Bieker (2021) row, SUV BEV column = 0.3; Bieker (2021) Hatchback BEV = 0.4;
+    Abdul-Manan et al. (2022) SUV BEV = 0.4; Agarwal (2023) SUV BEV = 0.4.
 - [ ] **Corrected**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5 ("DC 50 kW to 250 kW") and
   Table 4 on PDF p.6.
 - [ ] **Judgement**: `TERI_Urban_Freight_Electrification_Part_II_2020.pdf`, PDF p.50 ("Four-wheeler: 77.8 km") against

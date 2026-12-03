@@ -38,7 +38,8 @@ def test_brief_lists_ranked_candidates_with_contributions(brief_fixture):
 
 def test_brief_flags_placeholder_inputs_and_unverified_rule(brief_fixture):
     """Final review I1: the exported brief stands alone, so it carries the placeholder notice itself."""
-    html = render_brief(**brief_fixture)
+    dirty = {**brief_fixture["metrics"], "n_unverified_rules": 1}   # the shipped rule is verified (Task 25)
+    html = render_brief(**{**brief_fixture, "metrics": dirty})
     assert "Placeholder inputs" in html and "placeholder team assumptions" in html
     assert "not yet verified against the official text" in html
     clean = {**brief_fixture["metrics"], "n_placeholder_params": 0, "n_unverified_rules": 0}

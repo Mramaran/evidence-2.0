@@ -43,7 +43,7 @@ def test_evidence_page_gives_reasons_and_published_range(processed_fixture_dir, 
     assert "duplicate-matching precision and recall:** not measured. reason:" in text
     assert "normcheck audit agreement:** not measured. reason:" in text
     assert "1% – 5%" in text and "modelled estimate" in text and "public-charging share" in text
-    assert "unverified" in text  # the NormCheck rule is verified: false
+    assert "rule mop-2024-urban-grid (unverified" not in text  # verified: true since Task 25
     assert "share kept" in text
 
 
@@ -110,7 +110,7 @@ def test_evidence_page_lists_concrete_flagged_items_and_share_kept_values(proces
     assert not at.exception
     text = " ".join(m.value for m in at.markdown).lower()
     assert "parameter e2w.public_share (placeholder)" in text
-    assert "rule mop-2024-urban-grid (unverified" in text
+    assert "rule mop-2024-urban-grid (unverified" not in text   # verified: true since Task 25
     assert "no parameter or rule is marked placeholder or unverified" not in text
     metrics = json.loads((processed_fixture_dir / "metrics.json").read_text())
     flips = next(pd.DataFrame(d.value) for d in at.dataframe if "share kept (up)" in pd.DataFrame(d.value).columns)
@@ -140,11 +140,14 @@ def test_every_page_banner_flags_placeholder_inputs(page, processed_fixture_dir,
     assert any("Placeholder inputs" in w.value for w in at.warning)
 
 
-def test_screener_rule_check_says_rule_unverified(processed_fixture_dir, monkeypatch):
+def test_screener_rule_check_drops_unverified_note_once_rule_verified(processed_fixture_dir, monkeypatch):
     at = _app("app/pages/3_Screener.py", processed_fixture_dir, monkeypatch)
     at.number_input(key="lat").set_value(18.51)
     at.number_input(key="lon").set_value(73.85).run()
-    assert "not yet verified against the official text" in _text(at)
+    assert not at.exception
+    text = _text(at)
+    assert "Rule check:" in text
+    assert "not yet verified against the official text" not in text
 
 
 def test_screener_caps_oversubscribed_new_charger_use(processed_fixture_dir, monkeypatch, tmp_path):

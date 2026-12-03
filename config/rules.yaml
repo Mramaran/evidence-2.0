@@ -1,6 +1,6 @@
 # NormCheck rule registry. Wording copied from the official notification PDF registered in the
 # snapshot manifest (data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf, page 7).
-# `verified` stays false until a team member has compared this entry with that page (Task 25 review).
+# `verified: true` set 3 Dec 2026 after a team member compared this entry with that page (Task 25 spot-check, issue #3).
 - id: MOP-2024-URBAN-GRID
   source_document: >-
     Ministry of Power, Guidelines for Installation and Operation of Electric Vehicle Charging
@@ -18,4 +18,4 @@
   # The density target is guidance for planning, not a binding obligation on any operator.
   binding: "advisory (Clause 11: 'may be adopted')"
   version: 2
-  verified: false
+  verified: true

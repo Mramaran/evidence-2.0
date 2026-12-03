@@ -368,7 +368,7 @@ def test_metrics_disclose_imputation_placeholders_and_assumed_capacity(tmp_path,
     out0, m0 = processed
     n_ph = len(re.findall(r"is_placeholder: true}", (Path(__file__).parent.parent / "config" / "parameters.yaml")
                           .read_text()))
-    assert m0["n_placeholder_params"] == n_ph > 0 and m0["n_unverified_rules"] == 1
+    assert m0["n_placeholder_params"] == n_ph > 0 and m0["n_unverified_rules"] == 0
     assert m0["imputed_months"] == {"e2w": 0, "e3w": 0, "ecar": 0} and m0["n_capacity_assumed"] == 0
     assert set(m0["need_thresholds"]) == {"low_power", "car"} and m0["input_files"] is None
     vi0 = _rows(out0, "verdict_inputs.parquet")
