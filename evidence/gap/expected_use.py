@@ -104,6 +104,6 @@ def use_band(u, bands: dict) -> str:
 
 
 def implied_public_share(citywide_now: float, share_p50: float, published_range) -> tuple[float, float]:
-    """Public-charging share implied if use matched the published range: share_p50 x published / citywide_now."""
+    """Public-charging share implied if use matched the reported 1-5% range: share_p50 x range / citywide_now."""
     lo, hi = published_range
     return share_p50 * lo / citywide_now, share_p50 * hi / citywide_now

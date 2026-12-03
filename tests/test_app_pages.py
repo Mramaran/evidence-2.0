@@ -37,12 +37,13 @@ def test_evidence_page_shows_unmeasured_and_placeholders(processed_fixture_dir, 
     assert "placeholder" in text and "upper bound" in text
 
 
-def test_evidence_page_gives_reasons_and_published_range(processed_fixture_dir, monkeypatch):
+def test_evidence_page_gives_reasons_and_reported_range(processed_fixture_dir, monkeypatch):
     at = _app("app/pages/2_Evidence.py", processed_fixture_dir, monkeypatch)
     text = " ".join(m.value for m in at.markdown).lower()
     assert "duplicate-matching precision and recall:** not measured. reason:" in text
     assert "normcheck audit agreement:** not measured. reason:" in text
     assert "1% – 5%" in text and "modelled estimate" in text and "public-charging share" in text
+    assert "reported range (industry estimates, 2026)" in text and "published range" not in text  # issue #3, C
     assert "rule mop-2024-urban-grid (unverified" not in text  # verified: true since Task 25
     assert "share kept" in text
 

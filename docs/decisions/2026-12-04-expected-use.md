@@ -4,7 +4,7 @@
 and a scratch run with the fallback switched on. The team fills in the decision at the bottom.
 Meeting: 30 minutes, whole team.
 
-**The rule we set ourselves (spec 7.6):** expected use is compared with the published 1–5% utilisation range. We do
+**The rule we set ourselves (spec 7.6):** expected use is compared with the reported 1–5% utilisation range (industry estimates, 2026). We do
 **not** tune parameters to hit it. If the result can't be defended, we drop Relocate and the expected-use band and use
 the fallback in spec section 13.
 
@@ -64,7 +64,7 @@ the fallback in spec section 13.
   - **Which cells change:** 166 change, all from Upgrade to Don't build. 72 of them say "need served" and 94 say low or below-threshold need.
   - **Unchanged:** every Build and Verify-first cell.
 - **Still shown:** the Evidence page keeps the city-wide figure and the implied public-charging share as a **finding** ("open data can't support a utilisation estimate"). The Screener page stays, without the expected-use line.
-- **On stage:** "We built the utilisation check, ran it against the published range, and it failed honestly, so we switched it off instead of tuning it." That's the story spec 7.6 planned for.
+- **On stage:** "We built the utilisation check, ran it against the reported range, and it failed honestly, so we switched it off instead of tuning it." That's the story spec 7.6 planned for.
 - **Risk:** fewer verdict types to show (no Relocate, few Upgrades). The demo script's "Relocate or Don't build cell with a conflict flag" step uses a Don't-build cell.
 - **Follow-up work:** two config lines, re-run the pipeline, then update the slide, demo script and methodology text. The tests already cover `features.expected_use: false`.
 
@@ -75,6 +75,7 @@ the fallback in spec section 13.
 **4a. Wording of the 1–5% range** (open item C in GitHub issue #3). The range comes only from news reports of industry
 estimates: Rubix via Autocar Professional (1 Sep 2026), SBI 1–3%, S&P Global about 5%. Keep calling it "published"
 on the dashboard, or change it to "reported range (industry estimates, 2026)"?
+**Decided 3 Dec: "reported range (industry estimates, 2026)".** Dashboard and spec updated.
 
 **4b. What "same site" means for duplicate matching** (from `docs/decisions/2026-12-02-bare-record-match.md`).
 - **What happened:** the labelling sheet told annotators that the same mall or building is "same site". The matcher deliberately keeps different operators at one premises apart, because a site's capacity is its largest record, not a sum.
@@ -87,7 +88,7 @@ on the dashboard, or change it to "reported range (industry estimates, 2026)"?
 
 - **Expected use:** ☐ Option A (keep) ☐ Option B (fallback)
 - **Reason, in one or two sentences:**
-- **1–5% wording:** ☐ "published" ☐ "reported range (industry estimates, 2026)"
+- **1–5% wording:** decided 3 Dec, before the meeting: "reported range (industry estimates, 2026)"
 - **Duplicate-label definition:** ☐ report as is with explanation ☐ relabel cross-operator pairs (owner: ____)
 - **Present:**
 - **Follow-ups:** Claude applies the config change, re-runs the pipeline and the gate, and updates this file with the new numbers. Slide and demo-script owners adjust the "Relocate" step.

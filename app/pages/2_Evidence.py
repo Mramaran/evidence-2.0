@@ -214,10 +214,10 @@ else:
     unmeasured("Gini coefficient of accessibility", "no covered cell was scored.")
 
 lo, hi = settings["expected_use"]["published_range"]
-published = f"{pct(lo)} – {pct(hi)}"
+reported = f"{pct(lo)} – {pct(hi)}"
 year0 = settings["pilot"]["years"][0]
 st.markdown(f"**City-wide expected use, {year0}** ({ESTIMATE_LABEL}): total public-charging demand divided by "
-            f"total deliverable capacity, against the published range of {published}. "
+            f"total deliverable capacity, against the reported range (industry estimates, 2026) of {reported}. "
             "Parameters are not tuned to reach this range.")
 implied = metrics.get("implied_public_share") or {}
 for cls, use in (metrics.get("citywide_use_2026") or {}).items():
@@ -230,7 +230,7 @@ for cls, use in (metrics.get("citywide_use_2026") or {}).items():
                    "divided by capacity.")
         continue
     where = "inside" if lo <= use <= hi else ("below" if use < lo else "above")
-    line = f"**{label}:** {pct(use)} ({ESTIMATE_LABEL}), {where} the published range of {published}."
+    line = f"**{label}:** {pct(use)} ({ESTIMATE_LABEL}), {where} the reported range of {reported}."
     if where != "inside":
         line += (" Reported as it is. Likely causes: an incomplete register inflates it; the public-charging "
                  "share is the least certain input.")
@@ -239,7 +239,7 @@ for cls, use in (metrics.get("citywide_use_2026") or {}).items():
         line += (" Implied public-charging share: not measured. Reason: the modelled public-charging share for "
                  "this class is not available.")
     else:
-        line += (f" The public-charging share that {published} utilisation would imply: "
+        line += (f" The public-charging share that {reported} utilisation would imply: "
                  f"{pct(share[0])} – {pct(share[1])}.")
     st.markdown(line)
 

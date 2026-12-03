@@ -139,7 +139,7 @@ Shown as a band (very low / low / moderate / high) with configurable cut-offs. I
 
 **The external check, and what happens if it fails** *(my call)*:
 
-- The city-wide figure is total public-charging demand ÷ total deliverable capacity for the current year. It is compared with the published 1–5% range.
+- The city-wide figure is total public-charging demand ÷ total deliverable capacity for the current year. It is compared with the reported 1–5% range (industry estimates, 2026; news only, see section 1).
 - Parameters are **not** tuned to hit that range. Tuning would be a modelled number dressed as a measured one.
 - If the figure lands far outside the range, it is reported as it is, with the likely causes (an incomplete register inflates it; the public-charging share is the least certain input). The dashboard also shows the reverse calculation: the public-charging share that 1–5% utilisation would imply.
 - Bands are shown both as absolute percentages and as a rank within the city, so the map stays useful if the absolute level is off.
@@ -274,7 +274,7 @@ Added after a builder's review of this document:
 | TrueCount | Duplicate-matching precision and recall | Hand-label candidate pairs (target 300, minimum 150), two people independently |
 | TrueCount | Share of records by tier; coordinate validity rate; record age | Computed from the register |
 | TrueCount | Register completeness (upper bound) | Two-source overlap estimate, cross-checked with published totals |
-| Expected use | City-wide figure against the published 1–5% range | Total demand ÷ total capacity, current year, reported untuned |
+| Expected use | City-wide figure against the reported 1–5% range | Total demand ÷ total capacity, current year, reported untuned |
 | WattNeed | Forecast error per segment against a naive baseline | Time-based holdout |
 | WattNeed | Which inputs move the result most | Sensitivity ranking from the Monte Carlo runs |
 | Gap | Gini coefficient of accessibility | Computed |
@@ -335,7 +335,7 @@ If a number cannot be produced, the dashboard and the methodology document state
 | Risk | Handling |
 |---|---|
 | The official charger list cannot be obtained | 24 Nov gate; register built from open sources and labelled accordingly |
-| Expected use has no ground truth | Always labelled as modelled; sanity-checked against published ranges; stability shown |
+| Expected use has no ground truth | Always labelled as modelled; sanity-checked against the reported range; stability shown |
 | Policy facts are from news summaries | Read the official text before freezing the rule registry |
 | VAHAN export is manual and limited | Scope the pull to Pune RTOs, Maharashtra and state totals |
 | RTO areas do not match municipal boundaries | Stated allocation assumption, included in sensitivity |
