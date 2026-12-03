@@ -1,0 +1,365 @@
+# EVidence 2.0: methodology
+
+**Team:** Ember Syndicate (`TM-C0B2FA01FB4`), Track 1: EV Infra Map India
+**Status:** DRAFT, 3 Dec 2026. Section 6 (expected use) waits for the 4 Dec team decision. Section 9 (NormCheck
+audit) waits for the hand audit. Every number below is from the pipeline run of 3 Dec 2026
+(`data/processed/metrics.json` and the processed tables), unless a different source is named. Re-check all numbers
+against the frozen build (12 Dec) before submission.
+
+---
+
+## 1. What the system answers
+
+EVidence gives each area of the pilot city a **verdict** for public EV charging: Build, Upgrade, Verify first,
+Relocate (review), Don't build, or Not enough evidence. A planner sees where a charger is needed, and also where a new
+one would probably sit unused. The same lookup screens a proposed site (for example, a PM E-DRIVE proposal) before money
+is committed.
+
+The pilot is **Pune: Pune Municipal Corporation (PMC) and Pimpri-Chinchwad Municipal Corporation (PCMC)**. A national
+layer gives the all-India view at state level, and Maharashtra at district level.
+
+The system has four engines, in the order data flows through them:
+
+| Engine | Question | Output |
+|---|---|---|
+| TrueCount | Which chargers exist, and how sure are we? | De-duplicated supply register with evidence tiers |
+| WattNeed | How much public charging is needed, now and in 2030? | Daily energy per cell, with P10 / P50 / P90 |
+| Gap and NormCheck | Who can reach a charger, and is the national density rule met? | Accessibility score per cell, rule result per 1 km square |
+| Verdict engine and Site Intelligence | What should happen in each cell, and where exactly? | Verdict per cell, class and year; ranked candidate sites |
+
+What the system does **not** claim: that a specific charger is working, broken or unused. A verdict describes a cell,
+never a named station. Modelled numbers are always labelled as modelled.
+
+## 2. Geography and keys
+
+- **Analysis cell:** H3 hexagon, resolution 8 (about 0.7 km²). The pilot area has **993 cells**.
+- **Rule grid:** a true 1 km × 1 km square grid (UTM zone 43N, EPSG:32643), because the rule is written for 1 km
+  squares. The pilot area has **816 squares**. Each hexagon takes the result of the square containing its centre.
+- **Distance:** straight-line (haversine) distance × a detour factor of 1.3. Road-network distance was not built.
+- **Years:** 2026 (current fleet) and 2030 (forecast; the rule's target year).
+- **Charger classes:** low power (e-2W and e-3W, up to 12 kW) and car. A heavy class (bus, goods) was planned as a
+  stretch goal and is not in the verdicts.
+
+## 3. Data and provenance
+
+Every source file is kept unchanged as a dated snapshot under `data/raw/` and registered in `data/manifest.csv` with
+its source name, URL, retrieval date, licence and SHA-256 hash (**80 registered files**). The pipeline stops if a file
+is missing or its hash differs. No record in the pilot is synthetic (`n_synthetic_records = 0`).
+
+| Layer | Source (retrieved) | Licence |
+|---|---|---|
+| Charger listings | Open Charge Map, India export (25 Nov 2026) | CC BY 4.0, Open Charge Map Contributors (48 records CC0 by data-sharing agreement) |
+| Chargers, fuel stations, parking, government premises, roads, substations | OpenStreetMap via Geofabrik (22 Nov 2026) | ODbL 1.0, © OpenStreetMap contributors |
+| Official charger list | BEE EV Yatra | **Not obtained.** No record reaches Tier A through an official source. |
+| EV registrations, Pune | VAHAN4 dashboard, RTO MH12 (Pune) and MH14 (Pimpri-Chinchwad), monthly by segment, Jan 2019 – Oct 2026 (22 Nov 2026) | No licence text; analytics.parivahan.gov.in copyright policy allows accurate reproduction with source acknowledged |
+| EV registrations, states | VAHAN4 state totals (22 Nov 2026) | As above |
+| EV registrations, Maharashtra RTOs | VAHAN4 RTO-wise export | **Not obtained** (504 Gateway Time-out on 25 Nov; recorded as unavailable) |
+| Official station counts by state | PIB release annexure (2025), counts as of 1 Aug 2025, transcribed | Government of India publication, source acknowledged |
+| Population | GHSL GHS-POP R2023A, epoch 2025, 100 m grid (22 Nov 2026) | CC BY 4.0, © European Union; Pesaresi et al. |
+| PMC and PCMC boundaries | DataMeet Municipal Spatial Data, electoral wards (22 Nov 2026) | CC BY-SA 2.5 IN, DataMeet Pune chapter |
+| State and district boundaries | geoBoundaries (22 Nov 2026) | ADM1: CC BY 2.5 IN (DataMeet/ECI); districts: ODbL 1.0; credit Runfola et al. 2020 |
+| Policy text | MoP EVCI Guidelines 2024; PM E-DRIVE Gazette and Operational Guidelines 2025; Lok Sabha SQ 227 (2026) | Government publications, source acknowledged |
+| Demand-parameter citations | 21 reports and pages (NITI Aayog handbook, Census 2011, ICCT, TERI, WRI, CEEW, PIB, Lok Sabha) in `data/raw/citations/2026-11-26/` | Government publications or publisher copyright; kept unchanged for citation checking |
+
+Four news articles are kept only to check the figures quoted from them. They are not redistributed.
+
+## 4. TrueCount: the supply register
+
+**Method.**
+
+1. **Normalise** every record from Open Charge Map and OpenStreetMap to one shape (site, operator, power, connectors,
+   state, coordinates, source IDs). Coordinates are validated: inside India, inside the stated area, not a
+   placeholder value.
+2. **Find duplicates** with deterministic rules. Two records within 100 m are the same site when they have similar
+   names (fuzzy score ≥ 80), the same operator, are 25 m or closer, or one of them has neither a name nor a known
+   operator (added 2 Dec; see the caveat under the results).
+3. **Merge** each group into one site. A site's capacity is the largest capacity any one record reports, never a sum
+   across sources.
+4. **Tier** each site:
+   - **A:** the same site appears in two independent sources (Open Charge Map and OpenStreetMap agree).
+   - **B:** one source, valid coordinates, a name or operator, updated within the last 730 days.
+   - **C:** one source and stale (no update in 730 days), or with neither a name nor an operator.
+   - **D:** cannot be located.
+
+   Tier A and B are **qualified supply**. Planned, sanctioned or under-construction sites never count as supply.
+5. **Charger class:** car if it has a car connector (Type 2, CCS2, CHAdeMO, GB/T) or power above 12 kW, low power if
+   12 kW or less (PM E-DRIVE Operational Guidelines 2025, Table 1; MoP EVCI Guidelines 2024, Annexure I). Otherwise
+   **unknown**: it counts for the rule check (a station is listed there) but not for class-specific accessibility.
+6. **Completeness:** a two-source capture–recapture (Lincoln–Petersen) estimate over locatable sites. The two sources
+   are not independent, so this is an **upper bound**.
+
+**Results (pilot area).**
+
+| Measure | Value |
+|---|---|
+| Sites in the register | 54 (51 from one source, 3 from both) |
+| By tier | A 3 (5.6%), B 20 (37.0%), C 31 (57.4%), D 0 |
+| Qualified supply | 23 sites |
+| By class | car 20, low power 1, unknown 33 |
+| Operational state | reported operational 21, unknown 33 |
+| Coordinate validity | 100% |
+| Median record age | 885.5 days |
+| Completeness (upper bound) | **21%**: about 252 sites estimated, 54 listed |
+
+An empty cell therefore means "no listed charger", never "no charger". The completeness figure caps the confidence of
+every Build verdict and every rule Fail.
+
+**Duplicate-matching accuracy.** Two team members independently labelled the same 300 candidate pairs (300 of 300
+each). They agreed on 275 pairs (Cohen's κ 0.83). Scored on the 275 agreed pairs:
+
+| Scope | Pairs | Precision | Recall |
+|---|---|---|---|
+| India | 275 | 0.90 | 0.83 |
+| Pune | 33 (13 true matches) | 0.86 | 0.46 |
+
+Two limitations apply whenever these numbers are quoted:
+- **In-sample.** The bare-record rule (step 2) was added after looking at the misses in these labels, and the same
+  labels score it. The gain was 5 more true matches and 0 more false matches across India. A fresh labelled sample
+  would give an independent number (`docs/decisions/2026-12-02-bare-record-match.md`).
+- **Different definitions of "same site".** The labelling guide counted the same mall or building as the same site.
+  The matcher keeps different operators at one premises apart on purpose, because capacity is taken from the largest
+  record, not summed. 7 of the 8 Pune misses are this case, so Pune recall understates how well the matcher does what
+  it is designed to do. *(Team decision 4 Dec: report as is, or relabel those pairs. Fill in.)*
+
+## 5. WattNeed: demand
+
+**Method.**
+
+- **Segments:** e-2W, e-3W, e-car, e-bus, e-goods (from VAHAN, MH12 + MH14). The verdicts use low power (e-2W + e-3W)
+  and car.
+- **Active fleet:** every month's registrations since Jan 2019, each surviving at (1 − scrappage rate)^age in years.
+- **Daily public-charging energy:**
+  `kWh/day = active fleet × km/day × kWh/km × public-charging share × pilot-area share ÷ charging efficiency`
+- **Parameters:** each is a triangular range (low / mode / high) with a cited source, in `config/parameters.yaml`.
+  12 of the 18 are fully cited. 6 are team assumptions because no source was found, and are listed on the Evidence
+  page (section 14).
+- **Uncertainty:** 2,000 Monte Carlo draws (seed 20261121) give P10 / P50 / P90.
+- **Forecast to 2030:** a damped Holt trend per segment on monthly registrations, tested on the last 6 months held back
+  and compared with a naive forecast (the last training month repeated). Error is WAPE (weighted absolute percentage
+  error).
+- **Spreading to cells:** pilot-area demand is distributed to cells in proportion to GHSL 2025 population. RTO areas
+  are larger than PMC + PCMC, so the pilot-area share is itself a parameter (low edge 51.5% from Census 2011; mode and
+  high are team assumptions). Both are labelled assumptions.
+
+**Citation check (Task 25).** All 69 quoted evidence entries were checked against their stated page by a script
+(`scripts/check_task25_evidence.py`: 69 of 69 OK), the demand parameters were re-read blind by separate agents that
+never saw the draft values, and a team member spot-checked 8 items against the PDFs. No number was wrong; two source
+descriptions were corrected. The national urban-grid rule text was confirmed against the official PDF and marked
+verified (`docs/TASK25_REVIEW.md`).
+
+**Results.**
+
+Forecast backtest (6-month holdout, 88 training months):
+
+| Segment | Model WAPE | Naive WAPE | Better |
+|---|---|---|---|
+| e-2W | 0.196 | 0.162 | naive |
+| e-3W | 0.376 | 0.434 | model |
+| e-car | 0.241 | 0.193 | naive |
+
+The trend model beats the naive forecast for e-3W only. For e-2W and cars, recent months are better predicted by
+repeating the last month. The 2030 figures are therefore trend extrapolations with large uncertainty, and are shown as
+such.
+
+Inputs that move demand most (absolute Spearman correlation with segment energy across the Monte Carlo draws):
+
+1. e-3W public-charging share: 0.73
+2. e-2W public-charging share: 0.69
+3. e-car km per day: 0.65
+
+The two most influential inputs are both team assumptions at their edges (only the mode is cited). This is the main
+weakness of the demand estimate.
+
+## 6. Expected use *(pending the 4 Dec decision)*
+
+**Method.** For each cell and class:
+`expected use = reachable demand (kWh/day, P50) ÷ reachable deliverable capacity (kW × 18 h × 0.9 availability)`,
+shown as a band (very low < 2%, low < 5%, moderate < 15%, high above) and always labelled "modelled estimate".
+For a Build cell, the engine also estimates the use of one new standard charger (7.4 kW low power, MoP EVCI Guidelines
+2024 Clause 12(1); 50 kW car, PM E-DRIVE Operational Guidelines 2025 Table 1).
+
+**External check.** The city-wide figure (total demand ÷ total capacity, 2026) is compared with the reported range
+of 1–5% utilisation (industry estimates, 2026: Rubix Data Sciences via Autocar Professional, 1 Sep 2026; SBI 1–3%;
+S&P Global about 5%; news only). Parameters were **not** tuned to reach it.
+
+| Class | City-wide expected use 2026 | Public-charging share that 1–5% would imply |
+|---|---|---|
+| Car | 123% | 0.12–0.59% |
+| Low power | 23,987% | 0.0006–0.003% |
+
+Both are far above the range. An incomplete register (about 21% complete) inflates them, but does not explain the gap
+on its own: with a complete register, car use would still be about 26%.
+
+> **TO FILL after 4 Dec** (`docs/decisions/2026-12-04-expected-use.md`): the team's decision (keep expected use and
+> Relocate, or fall back to spec section 13), the reason, and what changed in the outputs.
+
+## 7. Gap: accessibility and equity
+
+**Method.** A Gaussian two-step floating catchment (2SFCA) score per cell and class:
+
+- Step 1: each site's supply-to-demand ratio, `R_j = S_j ÷ Σ_k D_k · G(d_kj)`, where `S_j` is the site's deliverable
+  energy (capacity × 18 h × 0.9) and `D_k` the demand of cell k.
+- Step 2: each cell's accessibility, `A_i = Σ_j R_j · G(d_ij)`.
+- `G` is a Gaussian distance decay that falls to 0 at the catchment distance: 1.5 km for low power, 3 km for car.
+
+The equity indicator is the **Gini coefficient** of accessibility across cells, weighted by demand (0 = equal access).
+
+**Results.** Gini is **0.993** for low power and **0.976** for cars (2026; 2030 is the same to three decimals).
+Access is almost entirely concentrated: most cells have no listed charger within reach. Given the 21% completeness, part
+of this concentration reflects missing listings rather than missing chargers.
+
+## 8. NormCheck: rule check
+
+**Rule.** MoP EVCI Guidelines 2024, Clause 11(1)(a): "By FY 2030, there will be at least one charging station within
+a 1 km x 1 km grid in urban areas as notified by respective state governments." The clause is introduced as
+guidance that "may be adopted", so the result is advisory, not a finding against any operator. The wording was
+confirmed against PDF page 7 and the rule is marked verified.
+
+**Method.** For each 1 km square: **Pass** if it holds at least one qualified station; **Unknown** if it holds only
+Tier C/D records; **Fail: no listed station** if it holds no records, with confidence capped by register completeness.
+It is never worded as "no charger exists".
+
+**Results.**
+
+| Result | Squares |
+|---|---|
+| Pass | 19 |
+| Unknown | 19 |
+| Fail: no listed station | 778 |
+
+All 778 Fail squares and all 19 Unknown squares have low confidence, because the register is at most 21% complete.
+
+## 9. NormCheck hand audit *(pending)*
+
+**Method.** 30 squares drawn at random (seed recorded in `scripts/make_normcheck_sheet.py`), inspected by hand
+against satellite imagery and map listings, without seeing the system's result.
+
+> **TO FILL after the audit** (`data/labels/normcheck_audit.csv`, due 8 Dec): agreement between the hand result and
+> the system's result, and the main kinds of disagreement. Until then: **not measured**.
+
+## 10. Verdict engine
+
+**Decision table**, applied per cell, class and year, in this order:
+
+| # | Verdict | Condition |
+|---|---|---|
+| 1 | Not enough evidence | No demand inputs for the cell |
+| 2 | Verify first | No qualified supply in reach, unverified records in reach, need not low |
+| 3 | Build | High need, low accessibility (below 1.0), no listed site of any class in the cell |
+| 4 | Upgrade | Need high or medium, low accessibility, a listed site in the cell that could be extended; or expected use moderate or above |
+| 5 | Relocate (review) | Would be Don't build, and a cell within 2 rings has a Build verdict (second pass) |
+| 6 | Don't build | Everything else: low need, or need already served |
+
+"Need" is high or low relative to the city: a cell's P50 demand at or above the 67th percentile of covered cells with
+demand is high, below the 33rd is low, and anything between is medium.
+
+Every verdict carries reason codes and their numbers, a confidence (from the P10–P90 spread and the tiers of nearby
+supply, capped by completeness), a stability (the share of 200 Monte Carlo draws that give the same verdict), and a
+conflict flag where the rule result and the demand verdict disagree. The headline verdict for a cell is the most
+action-demanding of its classes.
+
+**Results.**
+
+| Verdicts (cell × class × year) | Count |
+|---|---|
+| Build | 915 |
+| Upgrade | 191 |
+| Verify first | 500 |
+| Don't build | 2,366 |
+| Relocate (review) | 0 |
+| Not enough evidence | 0 |
+
+Headline verdict per cell, 2026 (993 cells): Build 267, Upgrade 54, Verify first 105, Don't build 567. In 2030: Build
+271, Upgrade 115, Verify first 90, Don't build 517.
+
+No cell currently reaches Relocate. *(Explain after the 4 Dec decision; the condition depends on expected use.)*
+
+- **Stability:** on average, a verdict holds in **94%** of Monte Carlo draws.
+- **Confidence** (all 3,972 verdicts): high 2,904, medium 153, low 915.
+- **Conflicts (2026):** 1,194 cell-class verdicts where the rule requires a station but demand does not justify one;
+  6 where the rule is met but demand is unmet.
+- **Threshold sensitivity:** share of verdicts that stay the same when each cut-off moves one step (10%) up / down:
+
+| Cut-off | Kept (up) | Kept (down) |
+|---|---|---|
+| High-need quantile | 95.4% | 95.4% |
+| Low-need quantile | 99.7% | 99.6% |
+| Low-accessibility threshold | 99.97% | 100% |
+| Expected-use band "very low" | 100% | 100% |
+| Expected-use band "moderate" | 99.8% | 99.8% |
+
+The high-need cut-off is the setting that matters: about 1 verdict in 20 changes when it moves one step.
+
+## 11. Site Intelligence: ranked sites
+
+**Method.** In Build and Upgrade cells, candidate sites are fuel stations, public parking and government premises from
+OpenStreetMap, in or next to the cell. Each is scored on six criteria scaled 0–1, with weights: unmet demand 0.30,
+coverage gap 0.20, road access 0.15, policy priority 0.15, deployment readiness 0.10, cost/risk 0.10 (subtracted). A
+missing criterion is shown as missing and never scored as zero. Each site also gets an indicative configuration (ports
+and kW) sized to a 15% target use.
+
+**Results.** 6,085 candidate rows across classes and years. **Rank stability: 0.70**: when any one weight changes by
+±20%, at least 7 of the top 10 sites stay in the top 10.
+
+**Proposal screener.** A user gives a location, a site category and a charger class, and gets that cell's verdict,
+expected-use band and rule result, plus the PM E-DRIVE category note. The note is information, not an eligibility
+decision.
+
+## 12. National layer
+
+- **State shading:** cumulative EV registrations (VAHAN, 22 Nov 2026) per public charging station (official counts as
+  of 1 Aug 2025), for 36 states and UTs. A screening indicator only; not used for sizing.
+- **Charger points:** 2,341 open-data listings, coordinate-checked and de-duplicated but not tiered, labelled
+  "open-data listings, not a census".
+- **Maharashtra districts (36):** open-data station counts per district. EV registrations per district are not shown,
+  because the RTO-wise export could not be obtained.
+
+The gap between the two counts is shown, not hidden: **29,277** stations in the official state counts against
+**2,337** open-data stations across the same states. This is the national version of the TrueCount argument.
+
+## 13. Limitations
+
+- **The register is incomplete.** At most 21% of Pune's chargers are listed in open data, and the official BEE list was
+  not obtained. Every Build verdict and rule Fail carries this caveat in its confidence.
+- **No field verification.** No charger was visited. Operational state is "reported operational" or "unknown".
+- **Demand rests on a few uncertain inputs.** The public-charging shares are the most influential inputs and are team
+  assumptions at their edges. 6 of 18 parameters are team assumptions (section 14).
+- **The forecast is weak.** The trend model beats a naive forecast for e-3W only.
+- **Duplicate-matching accuracy is in-sample**, and Pune recall rests on 13 true pairs.
+- **Distances are straight-line × 1.3**, not road-network distances.
+- **Demand is spread by population only.** Commercial activity, workplaces and through-traffic are not modelled.
+- **Heavy vehicles (bus, goods) are not in the verdicts.**
+- **Expected use has no ground truth** and is far above the reported industry range (section 6).
+- **The NormCheck audit is not yet done** (section 9).
+
+## 14. Placeholder parameters (team assumptions)
+
+These are listed on the Evidence page as well. The "cited" part is the mode where one exists.
+
+| Parameter | Range (low / mode / high) | What is cited |
+|---|---|---|
+| e-2W public-charging share | 0.05 / 0.10 / 0.20 | Mode: NITI handbook 2021 p.40 (10%). Edges: mode × 0.5 and × 2 |
+| e-3W public-charging share | 0.10 / 0.20 / 0.40 | Mode: NITI handbook 2021 p.41 (20%). Edges: mode × 0.5 and × 2 |
+| e-bus public-charging share | 0.00 / 0.05 / 0.15 | None found; captive fleets charge at depots |
+| e-goods public-charging share | 0.10 / 0.25 / 0.40 | None found |
+| Annual scrappage rate | 0.02 / 0.04 / 0.06 | None found; only vehicle lifetimes are published |
+| Pilot-area share of RTO demand | 0.515 / 0.70 / 0.90 | Low: Census 2011 (PMC + PCMC share of Pune district) |
+
+## 15. Reproducing the results
+
+```bash
+python -m pytest -q
+python scripts/check_task25_evidence.py
+python -m evidence.pipeline
+streamlit run app/Home.py
+```
+
+The pipeline reads only `data/raw/` and `config/`, checks every file against `data/manifest.csv`, and writes
+`data/processed/` in about 50 seconds. The dashboard reads only `data/processed/` and makes no network call.
+
+## 16. Disclosure
+
+AI assistance (Claude Code, Anthropic) wrote code and tests under team review, and was used for research, the design,
+the build plan, the citation checks and this draft. Libraries and frameworks are listed in `docs/DISCLOSURE.md`.
+Data sources and licences are in section 3. Open Charge Map (CC BY 4.0) and OpenStreetMap (ODbL) are credited
+wherever their data is shown.
