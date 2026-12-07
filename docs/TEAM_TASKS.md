@@ -13,7 +13,7 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 | 6 | ~~Spot-check the Task 25 verification (8 items), then set `verified: true`~~ **Done** | | 2 Dec | ~20 min | Opens PDFs at given pages |
 | 7 | Expected-use decision meeting (Task 26) | Whole team | **4 Dec** | 30 min | — |
 | 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps; sheet in `data/labels/` |
-| 9 | Offline dashboard check | | 6 Dec | 20 min | Laptop with the repo and data |
+| 9 | ~~Offline dashboard check~~ **Done on the dev laptop (7 Dec)**; repeat on the presentation laptop | | 6 Dec | 20 min | Laptop with the repo and data |
 | 10 | Ask the portal about finale slot length and uploads | Team lead | This week | 10 min | Portal login |
 | 11 | Slides | | 10 Dec | 3–4 h | — |
 | 12 | Demo script (5 min, cuttable to 3): draft in `docs/DEMO_SCRIPT.md` | | 10 Dec | 1 h | — |
@@ -103,6 +103,13 @@ Details: `data/raw/vahan/2026-11-25/MH_RTO_UNAVAILABLE.md`.
 4. Save the filled sheet as **`data/labels/normcheck_audit.csv`** (that's the name the pipeline reads; don't save a half-filled sheet under that name) and send it to the team lead. Claude re-runs the pipeline so `normcheck_agreement` appears on the Evidence page.
 
 ## 9. Offline dashboard check
+
+**Done 7 Dec on the dev laptop (web dashboard, `python -m webapp`).** The server was started inside a sandbox with no
+outside network: cold start to first answer 1.1 s; every page and API call answered; threshold re-run 76 of 993 at need
+0.80; brief downloads with no external links. In the browser, every page, layer, class/year switch, all three sliders,
+reset, the legend filter, cell search, the brief button and a screener map click were exercised: about 140 requests,
+all to localhost, no console errors. Fonts are bundled; the maps use no basemap tiles.
+Still to do: repeat once on the **presentation laptop** with Wi-Fi physically off (this is what Task 15 rehearses).
 
 Turn off Wi-Fi. Run `streamlit run app/Home.py`. Open every page, move each slider, select a cell, download a brief. Note anything missing (map, icon, font) or broken.
 
