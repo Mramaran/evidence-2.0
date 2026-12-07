@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { NavLink, Route, Routes, Link } from "react-router-dom";
+import { NavLink, Route, Routes } from "react-router-dom";
 import { Globe2, Hexagon, FileSearch, MapPinned, TriangleAlert } from "lucide-react";
 import { api, useLoad, type Meta } from "./api";
 import { ErrorBox, Loading } from "./components";
@@ -44,12 +44,6 @@ export default function App() {
       <div>
         {meta?.banners.synthetic && (
           <div className="banner" role="note"><TriangleAlert size={16} aria-hidden />{meta.banners.synthetic}</div>
-        )}
-        {meta?.banners.placeholder && (
-          <div className="banner" role="note">
-            <TriangleAlert size={16} aria-hidden />
-            <span>{meta.banners.placeholder} <Link to="/evidence#flags">See the list</Link></span>
-          </div>
         )}
       </div>
       <main className="page" id="main">

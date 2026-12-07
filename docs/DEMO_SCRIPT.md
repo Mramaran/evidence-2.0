@@ -109,7 +109,7 @@ Problem (30 s) → Pune map (45 s) → Build cell (60 s) → conflict cell (30 s
 
 | Question | Answer (all numbers from `metrics.json`, 3 Dec run) |
 |---|---|
-| "What is the yellow placeholder banner?" | 6 demand-model parameters are team assumptions, not cited values. The Evidence page lists each one. We show it instead of hiding it. |
+| "Are all the inputs measured?" (or "Any placeholders?") | No: 6 demand-model parameters are team assumptions, not cited values. Open the Evidence page: the first section lists each one. Say it before being caught out. |
 | "Why is every Build confidence low?" | Open data lists about 1 in 5 chargers (register 54 vs about 252 estimated, completeness ≤ 21%). With supply that uncertain we will not call a Build high-confidence. |
 | "How good is the de-duplication?" | Precision 0.90, recall 0.83 on 275 pairs labelled by two people. Pilot-only recall is lower: 0.46 on 33 pairs. |
 | "Is the demand model better than naive?" | Not for every segment. e-3W beats naive (WAPE 0.38 vs 0.43); e-2W and car do not (0.20 vs 0.16, 0.24 vs 0.19). Say so. |
