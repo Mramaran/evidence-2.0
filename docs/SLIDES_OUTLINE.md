@@ -1,0 +1,147 @@
+# EVidence 2.0: finale slide outline (Task 11)
+
+**Draft, 7 Dec 2026.** Prepared by Claude; the slide owner builds the deck from it. Every number is from the pipeline
+run of 3 Dec (`data/processed/metrics.json`, `docs/methodology.md`). **Re-check all numbers on the frozen build
+(12 Dec).** Two slides wait for team decisions: slide 8 (expected use, issue #5) and slide 9 (NormCheck audit, issue #4).
+
+**Slot length is not confirmed yet (Task 10).** This outline assumes about 10 minutes of talk plus a 5-minute live demo.
+Slides marked ✂ are the first to drop if the slot is shorter. Slides 15–18 are backup, shown only when asked.
+
+What the jury scores (Round 2): technical and analytical robustness 25%, data quality and integration 20%, relevance and
+practical usability 20%, innovation 15%, scalability 10%, presentation 10%. The deck must include a live demo of the
+track deliverables and a walkthrough of how the build evolved from the Round 1 roadmap.
+
+Style: one message per slide, as a full-sentence title. Numbers large, sources small at the bottom of the slide. Use the
+dashboard's verdict colours. Screenshots come from the web dashboard (`python -m webapp`).
+
+---
+
+## 1. Title
+
+- **EVidence 2.0**: where a public charger is needed, where one would sit unused, and how sure we are.
+- Ember Syndicate · TM-C0B2FA01FB4 · Track 1: EV Infra Map India.
+- Team names.
+
+*Speaker (10 s):* "We are Ember Syndicate. We built a tool that tells a planner what to do in each part of a city, and shows the evidence for it."
+
+## 2. A charger map does not tell you where to build
+
+- **29,277** public stations in the official state counts against **2,337** in open data across the same states.
+- In Pune, open data lists **at most about 1 in 5** chargers: 54 located sites listed, about 252 estimated (two-source overlap, upper bound 21%).
+- So a gap on a map may be a real gap, or only a missing listing.
+- Visual: the India overview map with the official versus open-data gap.
+
+*Speaker:* "Every planning tool starts from the charger register. The register is the problem, so we check it first."
+
+## 3. The question we answer for Pune
+
+- For every area of PMC + PCMC (H3 hexagons of about 0.7 km²), for each charger class and year (2026 and 2030), the area gets one verdict:
+  **Build · Upgrade · Verify first · Relocate (review) · Don't build · Not enough evidence**.
+- Each verdict comes with its reasons, confidence, stability, the numbers behind it, what is unknown, and the next action.
+- Visual: one cell card next to the map.
+
+## 4. How it works: four engines
+
+| Engine | Question | Output |
+|---|---|---|
+| TrueCount | Which chargers exist, and how sure are we? | De-duplicated register with evidence tiers A–D |
+| WattNeed | How much public charging is needed, now and in 2030? | kWh/day per cell, P10 / P50 / P90 |
+| Gap + NormCheck | Who can reach a charger? Is the national 1 km grid rule met? | Accessibility per cell; Pass / Fail / Unknown per 1 km square |
+| Verdict + Site Intelligence | What should happen here, and where exactly? | Verdict per cell; ranked candidate sites with an indicative configuration |
+
+- Principle from Round 1, kept: **missing data lowers confidence or gives "unknown". It never becomes zero.**
+
+## 5. Live demo (5 min, cuttable to 3)
+
+- Follow `docs/DEMO_SCRIPT.md`: India overview → Pune map → a Build cell → a Don't-build cell with a rule conflict → move a threshold → Evidence page → download the decision brief.
+- On the slide, a checklist of the track deliverables the demo covers:
+  unified view ✔ · national GIS map ✔ · estimation and recommendation module ✔ · decision-support dashboard ✔ · methodology document (handed in) ✔ · demo video (backup) ✔ · scalability roadmap (slide 11) ✔.
+
+## 6. Data quality: measured, not assumed
+
+- **Evidence tiers (Pune register):** A 5.6% · B 37.0% · C 57.4% · D 0%. No record reaches Tier A through an official list, because the BEE register could not be obtained.
+- **De-duplication:** precision **0.90**, recall **0.83** on **275** pairs that two people labelled independently.
+- **Coordinates:** 100% of pilot records valid. **Median record age: 886 days** since last update.
+- **Provenance:** 80 source files, each dated, with licence and SHA-256 hash; the pipeline stops if one changes.
+- Visual: the tier bar from the Evidence page.
+
+*Speaker:* "Most of Pune's listed chargers are Tier C: conflicting, stale or incomplete. We show that instead of counting them as working supply."
+
+## 7. Demand and verdicts: how robust they are
+
+- **Demand is a range, not a number:** Monte Carlo over the cited parameters gives P10 / P50 / P90 per cell. The biggest driver is the **public-charging share** (absolute Spearman 0.73 for e-3W, 0.69 for e-2W).
+- **Forecast back-test, stated honestly:** the trend model beats a naive forecast for **e-3W only** (WAPE 0.38 vs 0.43). For e-2W and cars it does not (0.20 vs 0.16; 0.24 vs 0.19).
+- **Verdict stability: 0.94.** On average a cell keeps its verdict in 94% of demand draws.
+- **Thresholds:** moving each cut-off one step keeps 95–100% of verdicts. **Site ranking:** at least 7 of the top 10 sites stay in the top 10 when any weight moves ±20% (rank stability 0.70).
+- **Access is very unequal:** demand-weighted Gini of accessibility 0.98 (car) and 0.99 (2W/3W).
+
+## 8. Expected use *(waiting for the decision in issue #5)*
+
+Build only the version the team chooses.
+
+- **If Option B (fallback):** "We built a utilisation check and tested it against the reported 1–5% industry range. Our model gives 123% for cars, so we did not tune it. We switched it off." Show the implied public-charging share (0.12–0.59% for cars, against 10–25% in every cited source) as a **finding**: open data cannot support a utilisation estimate. After the switch: Upgrade 191 → 25, Don't build 2,366 → 2,532, all Build and Verify-first verdicts unchanged.
+- **If Option A (keep):** "The model says Pune's public chargers would be over-subscribed: 123% for cars against 1–5% reported. Either most charging is private, or open data misses most chargers." The slide must state that the number cannot be calibrated.
+
+## 9. NormCheck: the national 1 km rule, checked by hand *(waiting for the audit in issue #4)*
+
+- The rule: one charging station in every 1 km × 1 km grid square in urban areas (MoP EVCI Guidelines 2024, Clause 11(1)(a)), checked word for word against the official PDF.
+- **816** squares checked over Pune. Result per square: Pass, No listed station, or Unknown.
+- Hand audit: **__ of 30** sampled squares agree with a person checking the map (fill in from issue #4).
+- **Conflicts are flagged, not hidden:** "Rule requires a station, demand does not justify one" (and the opposite). Visual: the conflict callout on a cell card.
+
+## 10. Round 1 roadmap → what we built → what changed, and why
+
+| Round 1 said | Built | Changed, and why |
+|---|---|---|
+| Pune pilot first; expand only after quality gates | Pune (PMC + PCMC) end to end; data gate passed | — |
+| Source inventory and quality report | 80 dated, hashed sources; Evidence page | BEE official register and the Maharashtra RTO-wise EV export **could not be obtained**; recorded, not filled in |
+| TrueCount: rules first, classifier only if it beats them | Rule-based matcher, precision 0.90 / recall 0.83 | Classifier not needed; the 300 labelled pairs were achieved |
+| WattNeed: Holt baseline; Bass only with enough history | Damped Holt trend + naive back-test; P10–P90 | No Bass model: not enough history; back-test shows the trend helps for e-3W only |
+| One NormCheck scorecard | National urban 1 km grid rule | Highway chainage audit (NH48) **deferred**; Maharashtra policy rules not added |
+| Explainable candidate ranking + decision brief | Six criteria with visible contributions; missing factors shown; HTML brief | MILP optimisation **deferred**: no cost or grid-capacity data |
+| (not in Round 1) | **Verdict engine** with six verdicts; **national layer**; **proposal screener** for PM E-DRIVE sites; live threshold re-run | Added because "where to build" needed an equally clear "where not to build", and the brief asks for a national map |
+| LLM planning assistant | Not built | Not needed for the planner workflow; time went into measurement |
+| 30 / 60 / 90-day plan | Compressed into about 27 days | Order kept: data → register → demand → rules → ranking → dashboard |
+
+## 11. Scalability roadmap ✂
+
+- **Now:** Pune at H3 resolution 8; India state layer; Maharashtra districts.
+- **Next city:** a city is configuration (boundary, RTO codes, locality keywords), not code. A full pipeline run takes about 50 seconds.
+- **Maharashtra:** needs the RTO-wise VAHAN export (the portal timed out in November).
+- **Corridors:** NH48 and the Mumbai–Pune Expressway, with direction-specific chainage gaps.
+- **National:** needs the BEE official register (Tier A through an official source), DISCOM data for grid feasibility, and operator APIs for operational status.
+- What stays the same at every scale: dated sources, evidence tiers, ranges instead of single numbers, unknowns shown.
+
+## 12. What EVidence does not claim ✂
+
+- That a listed charger is working: operational state is "reported" or "unknown"; no site was visited.
+- That substation distance means spare grid capacity.
+- That an estimated gap is a confirmed construction requirement.
+- That a ranked site is investment-ready before land, DISCOM and operator checks.
+- 6 of 18 demand parameters are team assumptions (listed on the Evidence page).
+
+## 13. Disclosure (mandatory)
+
+- **AI tools:** Claude Code (Anthropic) wrote code and tests under team review, and helped with research, design, citation checks and the documents.
+- **Libraries:** see `docs/DISCLOSURE.md` (Python: pandas, geopandas, h3, statsmodels, rapidfuzz, FastAPI, Streamlit, …; web: React, deck.gl, Vite; fonts: IBM Plex, SIL OFL).
+- **Data and licences:** Open Charge Map (CC BY 4.0), OpenStreetMap (ODbL), GHSL population (CC BY 4.0), DataMeet boundaries (CC BY-SA 2.5 IN), geoBoundaries, VAHAN4, PIB, MoP and PM E-DRIVE documents.
+
+## 14. Close
+
+- One line: "A small system that explains one recommendation end to end, with its evidence, is worth more than a national map built on unverified assumptions." (Our Round 1 position, kept.)
+- Thank you; questions.
+
+---
+
+## Backup slides (only when asked)
+
+15. **The 6 placeholder parameters:** e-bus and e-goods public share, scrappage rate, pilot share, and the edges of the e-2W / e-3W shares. Source status of each (Evidence page, first section).
+16. **Why Pune de-duplication recall is 0.46:** 7 of 8 misses are different operators at one premises, which annotators called "same site" and the matcher deliberately keeps apart (decision in issue #5).
+17. **Back-test table** per segment (method, training months, model and naive WAPE).
+18. **Verdict rules:** the decision order from methodology section 10, and the threshold flip table.
+
+## Open items for the slide owner
+
+- Screenshots: take them from the frozen build (12 Dec), at 1920 × 1080, on the light theme.
+- Slide 8 and slide 9 wait for issues #5 and #4.
+- Confirm the slot length (Task 10) before cutting.

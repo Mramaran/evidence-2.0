@@ -15,7 +15,7 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 | 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps; sheet in `data/labels/` |
 | 9 | ~~Offline dashboard check~~ **Done on the dev laptop (7 Dec)**; repeat on the presentation laptop | | 6 Dec | 20 min | Laptop with the repo and data |
 | 10 | Ask the portal about finale slot length and uploads | Team lead | This week | 10 min | Portal login |
-| 11 | Slides | | 10 Dec | 3–4 h | — |
+| 11 | Slides (outline drafted: `docs/SLIDES_OUTLINE.md`) | | 10 Dec | 3–4 h | — |
 | 12 | Demo script (5 min, cuttable to 3): draft in `docs/DEMO_SCRIPT.md` | | 10 Dec | 1 h | — |
 | 13 | Freeze the build: tag `finale` | Team lead | **12 Dec** | 5 min | — |
 | 14 | Record the Pune walkthrough video | | 13 Dec | 1 h | Screen recorder |
