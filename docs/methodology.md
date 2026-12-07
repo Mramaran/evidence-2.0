@@ -351,7 +351,7 @@ These are listed on the Evidence page as well. The "cited" part is the mode wher
 python -m pytest -q
 python scripts/check_task25_evidence.py
 python -m evidence.pipeline
-streamlit run app/Home.py
+python -m webapp            # web dashboard at http://127.0.0.1:8000 (fallback: streamlit run app/Home.py)
 ```
 
 The pipeline reads only `data/raw/` and `config/`, checks every file against `data/manifest.csv`, and writes

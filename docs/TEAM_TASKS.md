@@ -16,7 +16,7 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 | 9 | Offline dashboard check | | 6 Dec | 20 min | Laptop with the repo and data |
 | 10 | Ask the portal about finale slot length and uploads | Team lead | This week | 10 min | Portal login |
 | 11 | Slides | | 10 Dec | 3–4 h | — |
-| 12 | Demo script (5 min, cuttable to 3) | | 10 Dec | 1 h | — |
+| 12 | Demo script (5 min, cuttable to 3): draft in `docs/DEMO_SCRIPT.md` | | 10 Dec | 1 h | — |
 | 13 | Freeze the build: tag `finale` | Team lead | **12 Dec** | 5 min | — |
 | 14 | Record the Pune walkthrough video | | 13 Dec | 1 h | Screen recorder |
 | 15 | Two full rehearsals, network off, cold start | Whole team | 14–15 Dec | 2 × 30 min | Presentation laptop |

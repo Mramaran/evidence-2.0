@@ -1,0 +1,84 @@
+"""The FastAPI server behind the React dashboard: same numbers as the Streamlit pages, from data/processed only."""
+import json
+
+import pandas as pd
+import pytest
+
+pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from evidence.verdict.engine import HEADLINE_ORDER  # noqa: E402
+from webapp.server import create_app  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def client(processed_fixture_dir):
+    return TestClient(create_app(str(processed_fixture_dir)))
+
+
+def _meta(client):
+    r = client.get("/api/meta")
+    assert r.status_code == 200
+    return r.json()
+
+
+def test_meta_lists_classes_years_ranges_and_banners(client):
+    m = _meta(client)
+    assert m["classes"] and m["years"]
+    assert [v["id"] for v in m["verdicts"]] == HEADLINE_ORDER
+    r = m["ranges"]["need_high_quantile"]
+    assert r["min"] <= r["default"] <= r["max"]
+    assert m["banners"]["synthetic"]  # the fixture city is synthetic: the banner must say so
+
+
+def test_verdicts_at_defaults_match_stored_verdicts(client, processed_fixture_dir):
+    m = _meta(client)
+    cls, year = m["classes"][0]["id"], m["years"][0]
+    d = client.post("/api/verdicts", json={"charger_class": cls, "year": year}).json()
+    assert d["changed"] == 0
+    stored = pd.read_parquet(processed_fixture_dir / "verdicts.parquet")
+    stored = stored[(stored["charger_class"] == cls) & (stored["year"] == year)]
+    assert dict(zip(stored["cell"], stored["verdict"])) == {c["cell"]: c["verdict"] for c in d["cells"]}
+    assert d["total"] == len(d["cells"])
+
+
+def test_moving_a_threshold_is_clamped_and_reported(client):
+    m = _meta(client)
+    cls, year = m["classes"][0]["id"], m["years"][0]
+    d = client.post("/api/verdicts", json={"charger_class": cls, "year": year, "need_high_quantile": 5.0}).json()
+    assert d["applied"]["need_high_quantile"] == m["ranges"]["need_high_quantile"]["max"]
+    cell = d["headline"][0]["cell"]
+    card = client.post("/api/card", json={"cell": cell, "year": year, "need_high_quantile": 0.99}).json()
+    assert card["thresholds_moved"] and card["thresholds_moved"][0]["name"] == "need_high_quantile"
+
+
+def test_card_brief_and_unknown_cell(client):
+    m = _meta(client)
+    year = m["years"][0]
+    cell = client.post("/api/verdicts", json={"charger_class": m["classes"][0]["id"], "year": year}).json()["headline"][0]["cell"]
+    card = client.post("/api/card", json={"cell": cell, "year": year})
+    assert card.status_code == 200
+    body = card.json()
+    assert body["cell"] == cell and body["classes"]
+    json.dumps(body, allow_nan=False)  # no NaN reaches the browser
+    brief = client.post("/api/brief", json={"cell": cell, "year": year})
+    assert brief.status_code == 200 and "attachment" in brief.headers["content-disposition"]
+    assert client.post("/api/card", json={"cell": "nope", "year": year}).status_code == 404
+
+
+def test_screener_outside_pilot_and_unknown_category(client):
+    m = _meta(client)
+    q = {"lat": 0.0, "lon": 0.0, "category": m["categories"][0], "charger_class": m["classes"][0]["id"],
+         "year": m["years"][0]}
+    r = client.post("/api/screen", json=q).json()
+    assert r["in_pilot"] is False and r["verdict"] is None
+    assert client.post("/api/screen", json={**q, "category": "not a category"}).status_code == 422
+
+
+def test_overview_evidence_and_geo_are_json_safe(client):
+    for path in ("/api/overview", "/api/evidence", "/api/geo/pune"):
+        r = client.get(path)
+        assert r.status_code == 200, path
+        json.dumps(r.json(), allow_nan=False)
+    sections = [s["id"] for s in client.get("/api/evidence").json()["sections"]]
+    assert sections[0] == "flags" and "truecount" in sections and "defaults" in sections

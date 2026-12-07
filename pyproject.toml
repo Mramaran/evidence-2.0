@@ -26,10 +26,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "httpx"]
+web = ["fastapi", "uvicorn"]
 
 [tool.setuptools.packages.find]
-include = ["evidence*", "app*"]
+include = ["evidence*", "app*", "webapp*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
