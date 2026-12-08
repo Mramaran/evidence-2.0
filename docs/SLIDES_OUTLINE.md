@@ -2,7 +2,7 @@
 
 **Draft, 7 Dec 2026.** Prepared by Claude; the slide owner builds the deck from it. Every number is from the pipeline
 run of 3 Dec (`data/processed/metrics.json`, `docs/methodology.md`). **Re-check all numbers on the frozen build
-(12 Dec).** Slide 8 waits for the expected-use decision (issue #5). Slide 9 is filled from the NormCheck audit (issue #4, 8 Dec).
+(12 Dec).** Slide 8 follows the expected-use decision (option B, issue #5, 8 Dec). Slide 9 is filled from the NormCheck audit (issue #4, 8 Dec).
 
 **Slot length is not confirmed yet (Task 10).** This outline assumes about 10 minutes of talk plus a 5-minute live demo.
 Slides marked ✂ are the first to drop if the slot is shorter. Slides 15–18 are backup, shown only when asked.
@@ -36,7 +36,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 ## 3. The question we answer for Pune
 
 - For every area of PMC + PCMC (H3 hexagons of about 0.7 km²), for each charger class and year (2026 and 2030), the area gets one verdict:
-  **Build · Upgrade · Verify first · Relocate (review) · Don't build · Not enough evidence**.
+  **Build · Upgrade · Verify first · Don't build · Not enough evidence** (Relocate exists in the engine but is switched off with expected use; see slide 8).
 - Each verdict comes with its reasons, confidence, stability, the numbers behind it, what is unknown, and the next action.
 - Visual: one cell card next to the map.
 
@@ -71,16 +71,19 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 
 - **Demand is a range, not a number:** Monte Carlo over the cited parameters gives P10 / P50 / P90 per cell. The biggest driver is the **public-charging share** (absolute Spearman 0.73 for e-3W, 0.69 for e-2W).
 - **Forecast back-test, stated honestly:** the trend model beats a naive forecast for **e-3W only** (WAPE 0.38 vs 0.43). For e-2W and cars it does not (0.20 vs 0.16; 0.24 vs 0.19).
-- **Verdict stability: 0.94.** On average a cell keeps its verdict in 94% of demand draws.
+- **Verdict stability: 0.95.** On average a cell keeps its verdict in 95% of demand draws.
 - **Thresholds:** moving each cut-off one step keeps 95–100% of verdicts. **Site ranking:** at least 7 of the top 10 sites stay in the top 10 when any weight moves ±20% (rank stability 0.70).
 - **Access is very unequal:** demand-weighted Gini of accessibility 0.98 (car) and 0.99 (2W/3W).
 
-## 8. Expected use *(waiting for the decision in issue #5)*
+## 8. We tested a utilisation estimate, and switched it off instead of tuning it
 
-Build only the version the team chooses.
+- **The check:** modelled use of Pune's listed public chargers against the reported 1–5% industry range (Rubix, SBI, S&P; news reports, 2026).
+- **The result:** **123%** for cars, far above the range. To land in 1–5%, the public-charging share would have to be 0.12–0.59%, against 10–25% in every cited source.
+- **The diagnosis:** the figure divides all modelled demand by the few chargers open data lists, so it measures the register gap (slides 2 and 9) more than utilisation. It cannot be calibrated without operator session data.
+- **The decision (8 Dec):** report it as a finding on the Evidence page; keep it out of the verdicts. No parameter was tuned. Effect: 166 Upgrade verdicts became Don't build (111 of them were 2030 demand against today's supply); every Build and Verify-first verdict is unchanged.
+- **The way back:** one config line, once an operator shares utilisation data.
 
-- **If Option B (fallback):** "We built a utilisation check and tested it against the reported 1–5% industry range. Our model gives 123% for cars, so we did not tune it. We switched it off." Show the implied public-charging share (0.12–0.59% for cars, against 10–25% in every cited source) as a **finding**: open data cannot support a utilisation estimate. After the switch: Upgrade 191 → 25, Don't build 2,366 → 2,532, all Build and Verify-first verdicts unchanged.
-- **If Option A (keep):** "The model says Pune's public chargers would be over-subscribed: 123% for cars against 1–5% reported. Either most charging is private, or open data misses most chargers." The slide must state that the number cannot be calibrated.
+*Speaker:* "We built the utilisation check, tested it, and it failed for a reason we can explain. So we show the finding and keep it out of the decisions."
 
 ## 9. NormCheck: the national 1 km rule, checked by hand
 
@@ -144,5 +147,4 @@ Build only the version the team chooses.
 ## Open items for the slide owner
 
 - Screenshots: take them from the frozen build (12 Dec), at 1920 × 1080, on the light theme.
-- Slide 8 waits for issue #5.
 - Confirm the slot length (Task 10) before cutting.

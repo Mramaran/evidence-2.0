@@ -47,7 +47,8 @@ official counts. "That gap is the register problem. It is why we built TrueCount
 > "Pune: PMC and PCMC, in hexagons of about 0.7 km². Each one gets a verdict per charger class and year: Build, Upgrade,
 > Verify first, Relocate, Don't build, or Not enough evidence."
 
-For Car 2026 the 993 cells split into 195 Build, 152 Verify first, 55 Upgrade and 591 Don't build.
+For Car 2026 the 993 cells split into 195 Build, 152 Verify first, 2 Upgrade and 644 Don't build. Relocate shows 0: that
+rule is switched off in this build (decision of 8 Dec), so don't promise it.
 Optional: tick **Chargers by tier** for two seconds to show the evidence tiers, then untick it.
 
 ### 1:45–2:45 · One Build cell, `8860885007fffff`
@@ -70,9 +71,8 @@ Select it. Read from the card:
 - **Verdict:** Don't build, need P50 only 3 kWh/day for car. Confidence high, stability 100%.
 - **Conflict: "Rule requires a station, demand does not justify one."**
 
-> "The national density rule says this square should have a station. Our demand model says a charger here would sit
-> mostly unused: expected use 3%, 12th percentile in the city. We do not hide that disagreement. We flag it for a
-> planner to decide."
+> "The national density rule says this square should have a station. Our demand model says need here is only about
+> 3 kWh/day, below the city's low-need cut-off. We do not hide that disagreement. We flag it for a planner to decide."
 
 ### ✂ 3:30–4:00 · Move a threshold
 
@@ -113,11 +113,10 @@ Problem (30 s) → Pune map (45 s) → Build cell (60 s) → conflict cell (30 s
 | "Why is every Build confidence low?" | Open data lists about 1 in 5 chargers (register 54 vs about 252 estimated, completeness ≤ 21%). With supply that uncertain we will not call a Build high-confidence. |
 | "How good is the de-duplication?" | Precision 0.90, recall 0.83 on 275 pairs labelled by two people. Pilot-only recall is lower: 0.46 on 33 pairs. |
 | "Is the demand model better than naive?" | Not for every segment. e-3W beats naive (WAPE 0.38 vs 0.43); e-2W and car do not (0.20 vs 0.16, 0.24 vs 0.19). Say so. |
-| "Expected use looks very high." | **Wait for the 4 Dec decision** before answering. City-wide expected use is far above the reported 1–5% range, and the team decides whether to keep it or use the fallback. |
-| "How stable are the verdicts?" | Mean stability 0.94 across demand draws. |
+| "Why is there no utilisation or Relocate?" | We built it and tested it against the reported 1–5% range: the model gives 123% for cars, because it divides all demand by the few chargers open data lists. That measures the register gap, not utilisation, so we report it on the Evidence page and keep it out of the verdicts instead of tuning it. One config line turns it back on once operators share session data. |
+| "How stable are the verdicts?" | Mean stability 0.95 across demand draws. |
 
-**Do not demo an Upgrade cell with "high expected use"** (for example `8860884207fffff`) until the expected-use decision is
-made: those 166 cells become Don't build under the fallback.
+**Expected use is off in this build** (option B, issue #5): the card and the Screener no longer show an expected-use line.
 
 ---
 

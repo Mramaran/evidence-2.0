@@ -1,6 +1,6 @@
 # 4 Dec 2026: expected-use checkpoint (plan Task 26)
 
-**Status: decision pending.** Prepared by Claude on 3 Dec from the pipeline run of 2 Dec (`data/processed/metrics.json`)
+**Status: decided 8 Dec 2026, option B** (section 5; GitHub issue #5). Original pack below, unchanged except section 5 and the corrections in section 6. Prepared by Claude on 3 Dec from the pipeline run of 2 Dec (`data/processed/metrics.json`)
 and a scratch run with the fallback switched on. The team fills in the decision at the bottom.
 Meeting: 30 minutes, whole team.
 
@@ -84,13 +84,19 @@ on the dashboard, or change it to "reported range (industry estimates, 2026)"?
   - report the metric as it is, with this explanation; or
   - relabel those pairs as "same premises, different installation" (about 1 hour for one person).
 
-## 5. Decision (fill in at the meeting)
+## 5. Decision (8 Dec 2026)
 
-- **Expected use:** ☐ Option A (keep) ☐ Option B (fallback)
-- **Reason, in one or two sentences:**
-- **1–5% wording:** decided 3 Dec, before the meeting: "reported range (industry estimates, 2026)"
-- **Duplicate-label definition:** ☐ report as is with explanation ☐ relabel cross-operator pairs (owner: ____)
-- **Present:**
-- **Follow-ups:** Claude applies the config change, re-runs the pipeline and the gate, and updates this file with the new numbers. Slide and demo-script owners adjust the "Relocate" step.
+- **Expected use:** ☒ **Option B (fallback)**. Applied: `features.expected_use: false`, `verdict.relocate_rings: 0` in `config/defaults.yaml`.
+- **Reason:** the city-wide figure divides all modelled demand by the capacity of the few listed chargers, so it measures the register gap rather than charger utilisation, and it cannot be calibrated without operator session data. The Upgrade verdicts that rested on it were weak (111 of the 166 compared 2030 demand with today's supply). B keeps the finding (Evidence page, methodology section 6) without letting it drive decisions. An independent review (8 Dec) reached the same recommendation.
+- **1–5% wording:** "reported range (industry estimates, 2026)", decided 3 Dec.
+- **Duplicate-label definition:** ☐ report as is with explanation ☐ relabel cross-operator pairs. **Still open**; until decided, the metric is reported as it is, with the explanation (`docs/decisions/2026-12-02-bare-record-match.md`).
+- **Outputs after the re-run (8 Dec):** Build 915, Verify first 500, Upgrade 25, Don't build 2,532, Relocate 0 (all cell × class × year); car 2026: Build 195, Verify first 152, Upgrade 2, Don't build 644. Exactly the 166 Upgrade → Don't build changes forecast in section 3. Mean stability 0.946. Candidate rows 6,085 → 5,138. Gate PASS; 228 tests pass (the feature stays tested with it switched on).
+- **Updated:** methodology sections 6, 10, 11 and 13; demo script; slide outline (slides 3, 7, 8).
 
-Reminder: whichever option is chosen, no parameter is changed to move the expected-use number.
+No parameter was changed to move the expected-use number.
+
+## 6. Corrections to this pack and to issue #5 (8 Dec)
+
+- "With a complete register, car use would be about 26%" treated the completeness **upper bound** (21%, counted in sites, not kW) as an estimate; 26% is a ceiling on that correction, not an estimate.
+- Issue #5 said 266 Don't-build car cells show "one new charger: high (100%, fully used)". 266 were in the **high band (≥ 15%)**; only **20** were at or above 100% (median 12%). The line appeared in the Screener, not on the card of a Don't-build cell.
+- "Relocate: 0 cells, it never happens at these levels" is incomplete: cells below 2% did exist, but none had a Build cell within 2 rings, so the rule could not fire.

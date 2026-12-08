@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from evidence.config import load_settings
+from tests.conftest import feature_settings
 from evidence.gate import gate_report, main as gate_main
 from evidence.pipeline import run
 
@@ -38,7 +38,7 @@ def test_gate_fails_without_labels(tmp_path, settings, fixture_bundle):
 @pytest.fixture(scope="module")
 def processed(tmp_path_factory, fixture_bundle):
     out = tmp_path_factory.mktemp("processed")
-    metrics = run(load_settings(), out_root=out, fixtures=fixture_bundle)
+    metrics = run(feature_settings(), out_root=out, fixtures=fixture_bundle)
     return out, metrics
 
 

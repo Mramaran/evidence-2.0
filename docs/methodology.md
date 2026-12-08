@@ -1,9 +1,8 @@
 # EVidence 2.0: methodology
 
 **Team:** Ember Syndicate (`TM-C0B2FA01FB4`), Track 1: EV Infra Map India
-**Status:** DRAFT, 8 Dec 2026. Section 6 (expected use) waits for the team decision (GitHub issue #5). Every number
-below is from the pipeline run of 3 Dec 2026, re-run on 8 Dec with the NormCheck audit loaded: only the audit agreement
-(section 9) and the median record age (measured from the run date) changed
+**Status:** DRAFT, 8 Dec 2026. Every number below is from the pipeline run of 8 Dec 2026: the data of 3 Dec, with the
+NormCheck audit loaded (section 9) and option B for expected use (section 6, team decision 8 Dec, GitHub issue #5)
 (`data/processed/metrics.json` and the processed tables), unless a different source is named. Re-check all numbers
 against the frozen build (12 Dec) before submission.
 
@@ -171,7 +170,7 @@ Inputs that move demand most (absolute Spearman correlation with segment energy 
 The two most influential inputs are both team assumptions at their edges (only the mode is cited). This is the main
 weakness of the demand estimate.
 
-## 6. Expected use *(pending the 4 Dec decision)*
+## 6. Expected use (reported as a finding, not used in the verdicts)
 
 **Method.** For each cell and class:
 `expected use = reachable demand (kWh/day, P50) ÷ reachable deliverable capacity (kW × 18 h × 0.9 availability)`,
@@ -188,11 +187,18 @@ S&P Global about 5%; news only). Parameters were **not** tuned to reach it.
 | Car | 123% | 0.12–0.59% |
 | Low power | 23,987% | 0.0006–0.003% |
 
-Both are far above the range. An incomplete register (about 21% complete) inflates them, but does not explain the gap
-on its own: with a complete register, car use would still be about 26%.
+Both are far above the range. The city-wide figure divides **all** modelled public demand by the capacity of the
+**listed** chargers, so it also counts demand with no listed charger in reach; and the register lists at most 21% of
+sites (section 4), probably fewer (the hand audit in section 9 found unlisted chargers in 12 of 30 squares). The figure
+therefore measures the gap in the register at least as much as charger utilisation, and it cannot be calibrated without
+operator session data.
 
-> **TO FILL after 4 Dec** (`docs/decisions/2026-12-04-expected-use.md`): the team's decision (keep expected use and
-> Relocate, or fall back to spec section 13), the reason, and what changed in the outputs.
+**Decision (8 Dec, GitHub issue #5): option B, the fallback in spec section 13.** Expected use is reported here and on
+the Evidence page as a finding, and is **not** used in the verdicts: `features.expected_use: false` and
+`verdict.relocate_rings: 0` in `config/defaults.yaml`. Parameters were not changed. What changed in the outputs: 166
+Upgrade verdicts that rested only on expected use became Don't build (111 of them were 2030 demand against today's
+supply); every Build and Verify-first verdict is unchanged; no Relocate verdict existed before or after. The feature
+stays in the code and its tests, and switches back on with those two lines once operator utilisation data exist.
 
 ## 7. Gap: accessibility and equity
 
@@ -258,8 +264,8 @@ audit says nothing about wrong passes; Google Maps listings are themselves unver
 | 1 | Not enough evidence | No demand inputs for the cell |
 | 2 | Verify first | No qualified supply in reach, unverified records in reach, need not low |
 | 3 | Build | High need, low accessibility (below 1.0), no listed site of any class in the cell |
-| 4 | Upgrade | Need high or medium, low accessibility, a listed site in the cell that could be extended; or expected use moderate or above |
-| 5 | Relocate (review) | Would be Don't build, and a cell within 2 rings has a Build verdict (second pass) |
+| 4 | Upgrade | Need high or medium, low accessibility, a listed site in the cell that could be extended (the expected-use route is off in this build, section 6) |
+| 5 | Relocate (review) | Would be Don't build with very low expected use, and a cell within 2 rings has a Build verdict (second pass). **Off in this build** (section 6) |
 | 6 | Don't build | Everything else: low need, or need already served |
 
 "Need" is high or low relative to the city: a cell's P50 demand at or above the 67th percentile of covered cells with
@@ -275,20 +281,20 @@ action-demanding of its classes.
 | Verdicts (cell × class × year) | Count |
 |---|---|
 | Build | 915 |
-| Upgrade | 191 |
+| Upgrade | 25 |
 | Verify first | 500 |
-| Don't build | 2,366 |
+| Don't build | 2,532 |
 | Relocate (review) | 0 |
 | Not enough evidence | 0 |
 
-Headline verdict per cell, 2026 (993 cells): Build 267, Upgrade 54, Verify first 105, Don't build 567. In 2030: Build
-271, Upgrade 115, Verify first 90, Don't build 517.
+Headline verdict per cell, 2026 (993 cells): Build 267, Upgrade 10, Verify first 127, Don't build 589. In 2030: Build
+271, Upgrade 11, Verify first 122, Don't build 589.
 
-No cell currently reaches Relocate. *(Explain after the 4 Dec decision; the condition depends on expected use.)*
+Relocate is switched off (section 6). Before the switch it also never fired: the few cells with very low expected use had no Build cell within 2 rings.
 
-- **Stability:** on average, a verdict holds in **94%** of Monte Carlo draws.
-- **Confidence** (all 3,972 verdicts): high 2,904, medium 153, low 915.
-- **Conflicts (2026):** 1,194 cell-class verdicts where the rule requires a station but demand does not justify one;
+- **Stability:** on average, a verdict holds in **95%** of Monte Carlo draws (0.946).
+- **Confidence** (all 3,972 verdicts): high 2,982, medium 75, low 915.
+- **Conflicts (2026):** 1,239 cell-class verdicts where the rule requires a station but demand does not justify one;
   6 where the rule is met but demand is unmet.
 - **Threshold sensitivity:** share of verdicts that stay the same when each cut-off moves one step (10%) up / down:
 
@@ -310,7 +316,7 @@ coverage gap 0.20, road access 0.15, policy priority 0.15, deployment readiness 
 missing criterion is shown as missing and never scored as zero. Each site also gets an indicative configuration (ports
 and kW) sized to a 15% target use.
 
-**Results.** 6,085 candidate rows across classes and years. **Rank stability: 0.70**: when any one weight changes by
+**Results.** 5,138 candidate rows across classes and years. **Rank stability: 0.70**: when any one weight changes by
 ±20%, at least 7 of the top 10 sites stay in the top 10.
 
 **Proposal screener.** A user gives a location, a site category and a charger class, and gets that cell's verdict,
@@ -341,7 +347,7 @@ The gap between the two counts is shown, not hidden: **29,277** stations in the 
 - **Distances are straight-line × 1.3**, not road-network distances.
 - **Demand is spread by population only.** Commercial activity, workplaces and through-traffic are not modelled.
 - **Heavy vehicles (bus, goods) are not in the verdicts.**
-- **Expected use has no ground truth** and is far above the reported industry range (section 6).
+- **Expected use has no ground truth** and is far above the reported industry range, so it is reported but not used in the verdicts (section 6).
 - **"No listed station" is often wrong on the ground:** in the hand audit, 12 of 30 such squares had a public charger that open data does not list (section 9).
 
 ## 14. Placeholder parameters (team assumptions)

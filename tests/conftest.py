@@ -14,9 +14,18 @@ _RECORD_COLUMNS = [
 ]
 
 
+def feature_settings() -> dict:
+    """The shipped defaults with expected use and Relocate switched on. The finale build ships with them off
+    (option B, issue #5), but the feature is kept and tested so it can be switched back on with one config line."""
+    s = load_settings()
+    s["features"]["expected_use"] = True
+    s["verdict"]["relocate_rings"] = 2
+    return s
+
+
 @pytest.fixture
 def settings():
-    return load_settings()
+    return feature_settings()
 
 
 def _tiny_boundary():
@@ -136,7 +145,7 @@ def processed_fixture_dir(tmp_path_factory, fixture_bundle):
     from evidence.pipeline import run
 
     out = tmp_path_factory.mktemp("processed_fixture")
-    run(load_settings(), out_root=out, fixtures=fixture_bundle)
+    run(feature_settings(), out_root=out, fixtures=fixture_bundle)
     return out
 
 

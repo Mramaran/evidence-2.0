@@ -43,7 +43,7 @@ verdict:
   need_high_quantile: 0.67
   need_low_quantile: 0.33
   access_low: 1.0
-  relocate_rings: 2
+  relocate_rings: 0  # option B, team decision 8 Dec (issue #5); was 2
   confidence: {spread_medium: 3.0, spread_low: 6.0, completeness_medium: 0.8, completeness_low: 0.5}
   stability_draws: 200
   flip_step_relative: 0.1  # size of "one step" for the threshold-flip metric (controller ruling R11)
@@ -55,4 +55,6 @@ sites:
   target_use: 0.15
   rank_perturbation: 0.2
   top_n: 10
-features: {expected_use: true}
+# Option B (spec section 13), team decision 8 Dec, issue #5: expected use stays a reported finding (Evidence page),
+# not a verdict input. Set back to true and relocate_rings to 2 to restore it.
+features: {expected_use: false}
