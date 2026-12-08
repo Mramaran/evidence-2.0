@@ -2,7 +2,7 @@
 
 **Draft, 7 Dec 2026.** Prepared by Claude; the slide owner builds the deck from it. Every number is from the pipeline
 run of 3 Dec (`data/processed/metrics.json`, `docs/methodology.md`). **Re-check all numbers on the frozen build
-(12 Dec).** Two slides wait for team decisions: slide 8 (expected use, issue #5) and slide 9 (NormCheck audit, issue #4).
+(12 Dec).** Slide 8 waits for the expected-use decision (issue #5). Slide 9 is filled from the NormCheck audit (issue #4, 8 Dec).
 
 **Slot length is not confirmed yet (Task 10).** This outline assumes about 10 minutes of talk plus a 5-minute live demo.
 Slides marked ✂ are the first to drop if the slot is shorter. Slides 15–18 are backup, shown only when asked.
@@ -61,7 +61,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 
 - **Evidence tiers (Pune register):** A 5.6% · B 37.0% · C 57.4% · D 0%. No record reaches Tier A through an official list, because the BEE register could not be obtained.
 - **De-duplication:** precision **0.90**, recall **0.83** on **275** pairs that two people labelled independently.
-- **Coordinates:** 100% of pilot records valid. **Median record age: 886 days** since last update.
+- **Coordinates:** 100% of pilot records valid. **Median record age: 891 days** (run of 8 Dec; grows with the run date) since last update.
 - **Provenance:** 80 source files, each dated, with licence and SHA-256 hash; the pipeline stops if one changes.
 - Visual: the tier bar from the Evidence page.
 
@@ -82,11 +82,12 @@ Build only the version the team chooses.
 - **If Option B (fallback):** "We built a utilisation check and tested it against the reported 1–5% industry range. Our model gives 123% for cars, so we did not tune it. We switched it off." Show the implied public-charging share (0.12–0.59% for cars, against 10–25% in every cited source) as a **finding**: open data cannot support a utilisation estimate. After the switch: Upgrade 191 → 25, Don't build 2,366 → 2,532, all Build and Verify-first verdicts unchanged.
 - **If Option A (keep):** "The model says Pune's public chargers would be over-subscribed: 123% for cars against 1–5% reported. Either most charging is private, or open data misses most chargers." The slide must state that the number cannot be calibrated.
 
-## 9. NormCheck: the national 1 km rule, checked by hand *(waiting for the audit in issue #4)*
+## 9. NormCheck: the national 1 km rule, checked by hand
 
 - The rule: one charging station in every 1 km × 1 km grid square in urban areas (MoP EVCI Guidelines 2024, Clause 11(1)(a)), checked word for word against the official PDF.
-- **816** squares checked over Pune. Result per square: Pass, No listed station, or Unknown.
-- Hand audit: **__ of 30** sampled squares agree with a person checking the map (fill in from issue #4).
+- **816** squares: 778 No listed station, 19 Pass, 19 Unknown.
+- **Hand audit: 18 of 30** random squares agree with a person checking the map (60%). All 12 disagreements are squares where the rule says "no listed station" and the auditor found a working public charger that **open data does not list**.
+- Message: the disagreements come from the register, not the rule logic. That is why the result says "No listed station", never "no station", and why the register comes first (slide 2). Consistent with "at most about 1 in 5 listed". Limit to say if asked: 30 squares, all from the "no listed station" group, so wrong passes were not tested.
 - **Conflicts are flagged, not hidden:** "Rule requires a station, demand does not justify one" (and the opposite). Visual: the conflict callout on a cell card.
 
 ## 10. Round 1 roadmap → what we built → what changed, and why
@@ -143,5 +144,5 @@ Build only the version the team chooses.
 ## Open items for the slide owner
 
 - Screenshots: take them from the frozen build (12 Dec), at 1920 × 1080, on the light theme.
-- Slide 8 and slide 9 wait for issues #5 and #4.
+- Slide 8 waits for issue #5.
 - Confirm the slot length (Task 10) before cutting.

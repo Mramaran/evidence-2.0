@@ -12,7 +12,7 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 | 5 | Retry the VAHAN Maharashtra RTO export (optional) | | Any early morning | 15 min | Browser, solves a CAPTCHA |
 | 6 | ~~Spot-check the Task 25 verification (8 items), then set `verified: true`~~ **Done** | | 2 Dec | ~20 min | Opens PDFs at given pages |
 | 7 | Expected-use decision meeting (Task 26) | Whole team | **4 Dec** | 30 min | — |
-| 8 | NormCheck hand audit: 30 grid squares (Task 26) | | 8 Dec | 1–1.5 h | Laptop, maps; sheet in `data/labels/` |
+| 8 | ~~NormCheck hand audit: 30 grid squares (Task 26)~~ **Done 8 Dec: agreement 18 of 30 (issue #4)** | | 8 Dec | 1–1.5 h | Laptop, maps; sheet in `data/labels/` |
 | 9 | ~~Offline dashboard check~~ **Done on the dev laptop (7 Dec)**; repeat on the presentation laptop | | 6 Dec | 20 min | Laptop with the repo and data |
 | 10 | Ask the portal about finale slot length and uploads | Team lead | This week | 10 min | Portal login |
 | 11 | Slides (outline drafted: `docs/SLIDES_OUTLINE.md`) | | 10 Dec | 3–4 h | — |

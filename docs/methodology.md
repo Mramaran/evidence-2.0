@@ -1,8 +1,9 @@
 # EVidence 2.0: methodology
 
 **Team:** Ember Syndicate (`TM-C0B2FA01FB4`), Track 1: EV Infra Map India
-**Status:** DRAFT, 3 Dec 2026. Section 6 (expected use) waits for the 4 Dec team decision. Section 9 (NormCheck
-audit) waits for the hand audit. Every number below is from the pipeline run of 3 Dec 2026
+**Status:** DRAFT, 8 Dec 2026. Section 6 (expected use) waits for the team decision (GitHub issue #5). Every number
+below is from the pipeline run of 3 Dec 2026, re-run on 8 Dec with the NormCheck audit loaded: only the audit agreement
+(section 9) and the median record age (measured from the run date) changed
 (`data/processed/metrics.json` and the processed tables), unless a different source is named. Re-check all numbers
 against the frozen build (12 Dec) before submission.
 
@@ -98,7 +99,7 @@ Four news articles are kept only to check the figures quoted from them. They are
 | By class | car 20, low power 1, unknown 33 |
 | Operational state | reported operational 21, unknown 33 |
 | Coordinate validity | 100% |
-| Median record age | 885.5 days |
+| Median record age | 890.5 days (run of 8 Dec) |
 | Completeness (upper bound) | **21%**: about 252 sites estimated, 54 listed |
 
 An empty cell therefore means "no listed charger", never "no charger". The completeness figure caps the confidence of
@@ -229,13 +230,24 @@ It is never worded as "no charger exists".
 
 All 778 Fail squares and all 19 Unknown squares have low confidence, because the register is at most 21% complete.
 
-## 9. NormCheck hand audit *(pending)*
+## 9. NormCheck hand audit
 
-**Method.** 30 squares drawn at random (seed recorded in `scripts/make_normcheck_sheet.py`), inspected by hand
-against satellite imagery and map listings, without seeing the system's result.
+**Method.** 30 squares drawn at random (seed recorded in `scripts/make_normcheck_sheet.py`), inspected by team
+members against Google Maps listings, reviews and satellite imagery, without seeing the system's result (GitHub issue
+#4, `data/labels/normcheck_audit.csv`, done 8 Dec).
 
-> **TO FILL after the audit** (`data/labels/normcheck_audit.csv`, due 8 Dec): agreement between the hand result and
-> the system's result, and the main kinds of disagreement. Until then: **not measured**.
+**Result.** **Agreement 60%: 18 of 30 squares.** Every sampled square was "No listed station" in the rule check (as
+expected: 778 of the 816 squares are). The auditors found no station in 18 of them and an apparently operating public
+charger in 12 (Bolt.Earth, ChargeZone, Jio-bp pulse, Ather Grid, Kazam and others). None of those 12 chargers is in our
+register (`n_listed` = 0 in every one).
+
+**What it means.** The disagreements are all in one direction and all come from the register, not the rule logic: the
+rule check correctly reports "no **listed** station", but in about 40% of such squares a station exists that open data
+does not list (12 of 30; 95% interval about 25–58%). This is an independent check of the completeness estimate in
+section 4 (at most 21% listed) and the reason the result is worded "No listed station", never "no station".
+
+**Limits.** 30 squares; one round of auditing with no second annotator; no "Pass" or "Unknown" square was drawn, so the
+audit says nothing about wrong passes; Google Maps listings are themselves unverified (no site visit).
 
 ## 10. Verdict engine
 
@@ -330,7 +342,7 @@ The gap between the two counts is shown, not hidden: **29,277** stations in the 
 - **Demand is spread by population only.** Commercial activity, workplaces and through-traffic are not modelled.
 - **Heavy vehicles (bus, goods) are not in the verdicts.**
 - **Expected use has no ground truth** and is far above the reported industry range (section 6).
-- **The NormCheck audit is not yet done** (section 9).
+- **"No listed station" is often wrong on the ground:** in the hand audit, 12 of 30 such squares had a public charger that open data does not list (section 9).
 
 ## 14. Placeholder parameters (team assumptions)
 
