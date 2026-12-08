@@ -116,7 +116,9 @@ def create_app(root: str | None = None) -> FastAPI:
             "pilot_name": s["pilot"]["name"],
             "classes": [{"id": c, "label": CLASS_LABELS.get(c, c)} for c in s["classes"]["must_have"]],
             "years": [int(y) for y in s["pilot"]["years"]],
-            "verdicts": [{"id": v, "label": VERDICT_LABELS[v]} for v in HEADLINE_ORDER],
+            # A verdict the build cannot produce is not listed: Relocate is off when relocate_rings is 0.
+            "verdicts": [{"id": v, "label": VERDICT_LABELS[v]} for v in HEADLINE_ORDER
+                         if not (v == "relocate" and int(s["verdict"].get("relocate_rings") or 0) == 0)],
             "rule_wording": RULE_WORDING,
             "use_on": bool(s["features"]["expected_use"]),
             "ranges": ranges(),

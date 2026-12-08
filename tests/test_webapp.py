@@ -25,7 +25,7 @@ def _meta(client):
 def test_meta_lists_classes_years_ranges_and_banners(client):
     m = _meta(client)
     assert m["classes"] and m["years"]
-    assert [v["id"] for v in m["verdicts"]] == HEADLINE_ORDER
+    assert [v["id"] for v in m["verdicts"]] == HEADLINE_ORDER  # fixture run has Relocate on
     r = m["ranges"]["need_high_quantile"]
     assert r["min"] <= r["default"] <= r["max"]
     assert m["banners"]["synthetic"]  # the fixture city is synthetic: the banner must say so
@@ -82,3 +82,14 @@ def test_overview_evidence_and_geo_are_json_safe(client):
         json.dumps(r.json(), allow_nan=False)
     sections = [s["id"] for s in client.get("/api/evidence").json()["sections"]]
     assert sections[0] == "flags" and "truecount" in sections and "defaults" in sections
+
+
+def test_relocate_not_listed_when_the_rule_is_off(processed_fixture_dir, tmp_path):
+    import shutil
+    out = tmp_path / "processed"
+    shutil.copytree(processed_fixture_dir, out)
+    a = json.loads((out / "assumptions.json").read_text())
+    a["settings"]["verdict"]["relocate_rings"] = 0
+    (out / "assumptions.json").write_text(json.dumps(a))
+    ids = [v["id"] for v in TestClient(create_app(str(out))).get("/api/meta").json()["verdicts"]]
+    assert "relocate" not in ids and ids == [v for v in HEADLINE_ORDER if v != "relocate"]
