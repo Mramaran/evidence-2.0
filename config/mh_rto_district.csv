@@ -1,7 +1,7 @@
 rto_code,district,basis
 MH01,Mumbai,office town (Mumbai Central) in Mumbai City district
 MH02,Mumbai Suburban,office town (Mumbai West / Andheri) in Mumbai Suburban district
-MH03,Mumbai Suburban,CHECK: Mumbai East office sits in Mumbai City but serves the eastern suburbs; mapped to Mumbai Suburban
+MH03,Mumbai Suburban,"checked 8 Dec: registered as Mumbai (East) - Ghatkopar; serves the eastern suburbs (Kurla, Ghatkopar, Chembur, Vikhroli, Bhandup, Mulund) in Mumbai Suburban district; the office itself is at Wadala in Mumbai City"
 MH04,Thane,office town (Thane) in district
 MH05,Thane,office town (Kalyan) in Thane district
 MH06,Raigarh,office town (Pen) in Raigad district
@@ -41,7 +41,7 @@ MH39,Nandurbar,office town in district
 MH40,Nagpur,office town (Nagpur rural) in district
 MH41,Nashik,office town (Malegaon) in Nashik district
 MH42,Pune,office town (Baramati) in Pune district
-MH43,Thane,CHECK: office at Vashi (Navi Mumbai) in Thane district; Navi Mumbai also extends into Raigad
+MH43,Thane,"checked 8 Dec: office at Vashi in Thane district; serves the NMMC area (Digha to Belapur, Thane district); the Raigad part of Navi Mumbai (Panvel, Kharghar, Kamothe, Kalamboli, Taloja) registers at MH46"
 MH44,Bid,office town (Ambejogai) in Beed district
 MH45,Solapur,office town (Akluj) in Solapur district
 MH46,Raigarh,office town (Panvel) in Raigad district

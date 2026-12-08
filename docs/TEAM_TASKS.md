@@ -7,8 +7,8 @@ Only work that needs a person (or a team decision) is listed here. Fill in the *
 |---|---|---|---|---|---|
 | 1 | ~~Label duplicate pairs, annotator **A**~~ **Done** | | 30 Nov | ~45–60 min | Laptop, browser, internet |
 | 2 | ~~Label duplicate pairs, annotator **B**~~ **Done** | | 30 Nov | ~45–60 min | Laptop, browser, internet |
-| 3 | Post the data-gate summary to the team (text in section 3) | Team lead | Now | 5 min | — |
-| 4 | Check two RTO → district rows (MH03, MH43) | | 30 Nov | 10 min | Knows Mumbai / Navi Mumbai |
+| 3 | ~~Post the data-gate summary to the team~~ **Done 8 Dec: posted on issue #1; paste into the team chat too** | Team lead | Now | 5 min | — |
+| 4 | ~~Check two RTO → district rows (MH03, MH43)~~ **Done 8 Dec: both mappings confirmed** | | 30 Nov | 10 min | Knows Mumbai / Navi Mumbai |
 | 5 | Retry the VAHAN Maharashtra RTO export (optional) | | Any early morning | 15 min | Browser, solves a CAPTCHA |
 | 6 | ~~Spot-check the Task 25 verification (8 items), then set `verified: true`~~ **Done** | | 2 Dec | ~20 min | Opens PDFs at given pages |
 | 7 | Expected-use decision meeting (Task 26) | Whole team | **4 Dec** | 30 min | — |
@@ -58,6 +58,8 @@ Post this in the team channel:
 > Open this week: MH03/MH43 check (#4), expected-use meeting 4 Dec (#7), NormCheck audit by 8 Dec (#8).
 
 ## 4. Check two RTO → district rows
+
+**Done 8 Dec.** Both mappings kept, `CHECK` notes replaced in `config/mh_rto_district.csv`. MH03 is registered as "Mumbai (East) - Ghatkopar" and serves the eastern suburbs (Kurla to Mulund, Mumbai Suburban district), although its office is at Wadala in Mumbai City. MH43 (Vashi) serves the NMMC area in Thane district; the Raigad side of Navi Mumbai (Panvel, Kharghar, Kamothe, Kalamboli, Taloja) registers at MH46, already mapped to Raigad. Sources are RTO listing sites and Wikipedia, not a Transport Department notification. The mapping is used only once the RTO-wise VAHAN export exists.
 
 File: `config/mh_rto_district.csv`. Rows marked `CHECK`:
 - **MH03 (Mumbai East):** office is in Mumbai City but serves the eastern suburbs. Currently mapped to **Mumbai Suburban**. Correct?
