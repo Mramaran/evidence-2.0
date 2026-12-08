@@ -1,5 +1,5 @@
 data/raw/
-data/processed/
+# data/processed/ is committed (8 MB) so the dashboard runs from a fresh clone; data/raw/ (2 GB) is shared separately.
 .venv/
 __pycache__/
 .pytest_cache/

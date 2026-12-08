@@ -1,0 +1,289 @@
+{
+  "settings": {
+    "pilot": {
+      "name": "Pune (PMC + PCMC)",
+      "h3_resolution": 8,
+      "utm_epsg": 32643,
+      "years": [
+        2026,
+        2030
+      ],
+      "locality_keywords": [
+        "pune",
+        "pimpri",
+        "chinchwad"
+      ]
+    },
+    "classes": {
+      "must_have": [
+        "low_power",
+        "car"
+      ],
+      "stretch": [
+        "heavy"
+      ]
+    },
+    "segment_class": {
+      "e2w": "low_power",
+      "e3w": "low_power",
+      "ecar": "car",
+      "ebus": "heavy",
+      "egoods": "heavy"
+    },
+    "truecount": {
+      "dedup_distance_m": 100,
+      "sure_match_distance_m": 25,
+      "sample_distance_m": 500,
+      "name_similarity_min": 80,
+      "match_bare_records": true,
+      "stale_after_days": 730,
+      "low_power_max_kw": 12,
+      "car_connectors": [
+        "type2",
+        "ccs2",
+        "chademo",
+        "gbt"
+      ],
+      "default_capacity_kw": {
+        "low_power": 3.3,
+        "car": 30,
+        "heavy": 120
+      }
+    },
+    "gap": {
+      "catchment_km": {
+        "low_power": 1.5,
+        "car": 3.0,
+        "heavy": 10.0
+      },
+      "detour_factor": 1.3,
+      "operating_hours": 18,
+      "availability": 0.9
+    },
+    "expected_use": {
+      "bands": {
+        "very_low": 0.02,
+        "low": 0.05,
+        "moderate": 0.15
+      },
+      "published_range": [
+        0.01,
+        0.05
+      ],
+      "standard_kw": {
+        "low_power": 7.4,
+        "car": 50,
+        "heavy": 120
+      }
+    },
+    "verdict": {
+      "need_high_quantile": 0.67,
+      "need_low_quantile": 0.33,
+      "access_low": 1.0,
+      "relocate_rings": 0,
+      "confidence": {
+        "spread_medium": 3.0,
+        "spread_low": 6.0,
+        "completeness_medium": 0.8,
+        "completeness_low": 0.5
+      },
+      "stability_draws": 200,
+      "flip_step_relative": 0.1
+    },
+    "wattneed": {
+      "mc_draws": 2000,
+      "seed": 20261121,
+      "holdout_months": 6,
+      "min_history_months": 24
+    },
+    "sites": {
+      "weights": {
+        "unmet_demand": 0.3,
+        "coverage_gap": 0.2,
+        "road_access": 0.15,
+        "policy_priority": 0.15,
+        "readiness": 0.1,
+        "cost_risk": 0.1
+      },
+      "policy_priority": {
+        "government": 1.0,
+        "fuel": 0.7,
+        "parking": 0.5
+      },
+      "readiness": {
+        "fuel": 1.0,
+        "parking": 0.7,
+        "government": 0.6
+      },
+      "target_use": 0.15,
+      "rank_perturbation": 0.2,
+      "top_n": 10
+    },
+    "features": {
+      "expected_use": false
+    }
+  },
+  "parameters": {
+    "segments": {
+      "e2w": {
+        "km_day": {
+          "low": 25,
+          "mode": 40,
+          "high": 75,
+          "source": "low/high WRI20 (private <25 km, commercial modelled at 75 km); mode HB21 p.41 E-2W 40 km/day",
+          "is_placeholder": false
+        },
+        "kwh_km": {
+          "low": 0.0175,
+          "mode": 0.031,
+          "high": 0.032,
+          "source": "low/high WRI20 (57 and 31 km/kWh, inverted); mode HB21 p.41 (2.5 kWh / 80 km)",
+          "is_placeholder": false
+        },
+        "public_share": {
+          "low": 0.05,
+          "mode": 0.1,
+          "high": 0.2,
+          "source": "mode HB21 p.40 ('public charging for 10% of their charging needs'); low/high team assumption (mode x0.5, x2)",
+          "is_placeholder": true
+        }
+      },
+      "e3w": {
+        "km_day": {
+          "low": 51,
+          "mode": 120,
+          "high": 160,
+          "source": "low TERI20 Table 4 (Surat goods 3W 50.78 km); mode HB21 p.41 E-3W 120 km/day; high CEEW25 (autos 100-160 km)",
+          "is_placeholder": false
+        },
+        "kwh_km": {
+          "low": 0.053,
+          "mode": 0.07,
+          "high": 0.07,
+          "source": "low Mahindra Treo (7.4 kWh / 139 km ARAI); mode/high HB21 p.41 (7 kWh / 100 km)",
+          "is_placeholder": false
+        },
+        "public_share": {
+          "low": 0.1,
+          "mode": 0.2,
+          "high": 0.4,
+          "source": "mode HB21 p.41 E-3W 20%; low/high team assumption (mode x0.5, x2)",
+          "is_placeholder": true
+        }
+      },
+      "ecar": {
+        "km_day": {
+          "low": 40,
+          "mode": 43.9,
+          "high": 100,
+          "source": "low HB21 p.41 personal 40 km; high HB21 commercial 100 km; mode = VAHAN cab share 6.44% weighting of the two",
+          "is_placeholder": false
+        },
+        "kwh_km": {
+          "low": 0.097,
+          "mode": 0.098,
+          "high": 0.1285,
+          "source": "low HB21 p.41 personal (30.2 kWh / 312 km); mode = VAHAN weighting of HB21 personal and commercial (21.2 / 181); high ICCT25 p.30 (PDF p.31): Agarwal (2023) Hyundai Kona EV value 12.85 kWh/100 km, as reported in the review (Table 7 lists lower test-cycle values, down to 0.3 MJ/km)",
+          "is_placeholder": false
+        },
+        "public_share": {
+          "low": 0.1,
+          "mode": 0.11,
+          "high": 0.25,
+          "source": "low HB21 p.41 personal 10%; high HB21 commercial 25%; mode = VAHAN cab share 6.44% weighting of the two",
+          "is_placeholder": false
+        }
+      },
+      "ebus": {
+        "km_day": {
+          "low": 148,
+          "mode": 200,
+          "high": 225,
+          "source": "low ICCT26 Indore median 148 km; mode ICCT24 PM-eBus Sewa 12 m assured 6,000 km/month / 30; high ICCT22 p.10 PMPML RFP minimum 225 assured km/day",
+          "is_placeholder": false
+        },
+        "kwh_km": {
+          "low": 0.8,
+          "mode": 1.0,
+          "high": 1.3,
+          "source": "ICCT24 PM-eBus Sewa tender upper limits 0.8 (7 m), 1.0 (9 m), 1.3 (12 m) kWh/km; ICCT26 measured 0.85 lies inside",
+          "is_placeholder": false
+        },
+        "public_share": {
+          "low": 0.0,
+          "mode": 0.05,
+          "high": 0.15,
+          "source": "team assumption; no figure found. HB21 p.25 treats captive fleet charging as private; ICCT26 Indore buses use depot chargers only",
+          "is_placeholder": true
+        }
+      },
+      "egoods": {
+        "km_day": {
+          "low": 46,
+          "mode": 71,
+          "high": 78,
+          "source": "TERI20 driver surveys: Delhi unorganised 46 km, Bengaluru organised logistics 71 km, Surat 4W 77.8 km",
+          "is_placeholder": false
+        },
+        "kwh_km": {
+          "low": 0.138,
+          "mode": 0.2,
+          "high": 0.268,
+          "source": "low ICCT24L Tata Ace EV (21.3 kWh / 154 km); mode ICCT26 Indore measured 0.20 kWh/km; high ICCT24L Switch IeV4 (32.2 kWh / 120 km)",
+          "is_placeholder": false
+        },
+        "public_share": {
+          "low": 0.1,
+          "mode": 0.25,
+          "high": 0.4,
+          "source": "team assumption; no figure found in HB21, TERI20, ICCT24L or ICCT25T",
+          "is_placeholder": true
+        }
+      }
+    },
+    "shared": {
+      "efficiency": {
+        "low": 0.85,
+        "mode": 0.9,
+        "high": 0.9,
+        "source": "low ICCT25 p.10 (15% charging losses, after Bieker 2021); mode/high ICCT26 Table A3 and ICCT25T p.8 (90% grid-to-battery)",
+        "is_placeholder": false
+      },
+      "scrappage_rate": {
+        "low": 0.02,
+        "mode": 0.04,
+        "high": 0.06,
+        "source": "team assumption; only vehicle lifetimes are published (bus 12 y: ICCT24; bus 12 y and trucks 15 y: ICCT HDV LCA May 2024; bus 10 y: NITI/RMI 2019), no annual EV retirement rate",
+        "is_placeholder": true
+      },
+      "pilot_share": {
+        "low": 0.515,
+        "mode": 0.7,
+        "high": 0.9,
+        "source": "low Census 2011 PCA: (PMC 3,124,458 + PCMC 1,727,692) / Pune district 9,429,408 (a lower bound: MH12+MH14 cover less than the district); mode/high team assumption",
+        "is_placeholder": true
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "MOP-2024-URBAN-GRID",
+      "source_document": "Ministry of Power, Guidelines for Installation and Operation of Electric Vehicle Charging Infrastructure-2024, No. 12/2/2018-EV (Comp No. 241852), 17 Sep 2024; amended 10 Jan 2025 (the amendment does not change Clause 11)",
+      "clause": "Clause 11(1)(a), Charging Station Network: Density, Urban Areas",
+      "effective_date": "2024-09-17",
+      "geography": "Urban areas as notified by the respective state governments (PMC and PCMC are municipal corporations)",
+      "unit": "public charging stations per 1 km x 1 km grid square",
+      "requirement": "By FY 2030, there will be at least one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments.",
+      "binding": "advisory (Clause 11: 'may be adopted')",
+      "version": 2,
+      "verified": true
+    }
+  ],
+  "pm_edrive": {
+    "government": "Category A (State/Central Govt. premises: offices, residential complexes, hospitals, educational institutes, CPSEs): 100% subsidy on upstream infrastructure and 100% on EVSE, provided the chargers give free public access to any private individual.",
+    "fuel": "Category B if the outlet belongs to a public sector OMC: 80% on upstream infrastructure and 70% on EVSE. A privately owned fuel station falls under Category C: 80% on upstream infrastructure only.",
+    "parking": "Category B if it is a municipal parking lot (or another Govt./PSU-controlled location such as a railway, metro or STU bus station): 80% on upstream infrastructure and 70% on EVSE. A private parking lot falls under Category C: 80% on upstream infrastructure only.",
+    "other": "Category C (all locations not in A or B, e.g. streets, shopping malls, market complexes): 80% on upstream infrastructure only. Battery swapping or battery charging stations at any location are Category D: 80% on upstream infrastructure."
+  },
+  "fixture_run": false
+}

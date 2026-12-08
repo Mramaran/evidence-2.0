@@ -1,0 +1,194 @@
+{
+  "tier_shares": {
+    "A": 0.05555555555555555,
+    "B": 0.37037037037037035,
+    "C": 0.5740740740740741,
+    "D": 0.0
+  },
+  "coord_valid_rate": 1.0,
+  "record_age_days_median": 890.5,
+  "completeness": {
+    "register_size": 54,
+    "n_est": 252.0,
+    "completeness_upper": 0.21428571428571427,
+    "source_a": "ocm",
+    "source_b": "osm"
+  },
+  "matching": {
+    "precision": 0.8984375,
+    "recall": 0.8273381294964028,
+    "n_scored": 275,
+    "n_disagreed": 25,
+    "n_scored_pilot": 33
+  },
+  "matching_pilot": {
+    "precision": 0.8571428571428571,
+    "recall": 0.46153846153846156,
+    "n_scored": 33,
+    "n_disagreed": 0
+  },
+  "backtest": {
+    "e2w": {
+      "wape_model": 0.1964275948426645,
+      "wape_naive": 0.16235309025247885,
+      "method": "holt_damped",
+      "n_train": 88
+    },
+    "e3w": {
+      "wape_model": 0.37553145325135395,
+      "wape_naive": 0.4342857142857143,
+      "method": "holt_damped",
+      "n_train": 88
+    },
+    "ecar": {
+      "wape_model": 0.2406440035695474,
+      "wape_naive": 0.19314521324571576,
+      "method": "holt_damped",
+      "n_train": 88
+    }
+  },
+  "sensitivity_top3": [
+    {
+      "segment": "e3w",
+      "parameter": "public_share",
+      "abs_spearman": 0.7296666354166588
+    },
+    {
+      "segment": "e2w",
+      "parameter": "public_share",
+      "abs_spearman": 0.686903024225756
+    },
+    {
+      "segment": "ecar",
+      "parameter": "km_day",
+      "abs_spearman": 0.6477515129378781
+    }
+  ],
+  "gini": {
+    "low_power": {
+      "2026": 0.9931021838247511,
+      "2030": 0.993102183824751
+    },
+    "car": {
+      "2026": 0.9763412846782292,
+      "2030": 0.976341284678229
+    }
+  },
+  "citywide_use_2026": {
+    "low_power": 239.87076430371107,
+    "car": 1.2267989893914364
+  },
+  "implied_public_share": {
+    "low_power": [
+      5.875330103230707e-06,
+      2.937665051615354e-05
+    ],
+    "car": [
+      0.0011797058729152753,
+      0.005898529364576377
+    ]
+  },
+  "verdict_counts": {
+    "dont_build": 2532,
+    "build": 915,
+    "verify_first": 500,
+    "upgrade": 25
+  },
+  "stability_mean": 0.9458006042296073,
+  "flips": {
+    "need_high_quantile": {
+      "up": 183,
+      "down": 182,
+      "share_kept_up": 0.9539274924471299,
+      "share_kept_down": 0.9541792547834844
+    },
+    "need_low_quantile": {
+      "up": 12,
+      "down": 16,
+      "share_kept_up": 0.9969788519637462,
+      "share_kept_down": 0.9959718026183283
+    },
+    "access_low": {
+      "up": 1,
+      "down": 0,
+      "share_kept_up": 0.9997482376636455,
+      "share_kept_down": 1.0
+    },
+    "very_low": {
+      "up": 0,
+      "down": 0,
+      "share_kept_up": 1.0,
+      "share_kept_down": 1.0
+    },
+    "moderate": {
+      "up": 0,
+      "down": 0,
+      "share_kept_up": 1.0,
+      "share_kept_down": 1.0
+    }
+  },
+  "rank_stability": 0.7,
+  "normcheck_agreement": 0.6,
+  "n_synthetic_records": 0,
+  "n_outside_area": 2583,
+  "n_invalid_unattributed": 2,
+  "n_records_undated": 0,
+  "n_capacity_assumed": 0,
+  "imputed_months": {
+    "e2w": 0,
+    "e3w": 0,
+    "ecar": 0
+  },
+  "classes_without_registrations": [],
+  "n_placeholder_params": 6,
+  "n_unverified_rules": 0,
+  "need_thresholds": {
+    "low_power": {
+      "2026": [
+        4.865761776858499,
+        29.589954943535805
+      ],
+      "2030": [
+        11.380999219410986,
+        69.21079772471168
+      ]
+    },
+    "car": {
+      "2026": [
+        3.6265618826286965,
+        22.05406010982526
+      ],
+      "2030": [
+        20.75511577821398,
+        126.21722330223332
+      ]
+    }
+  },
+  "population_raster": {
+    "pixel_m": 100.0,
+    "upsample": 1
+  },
+  "input_files": {
+    "ocm": [
+      "raw/ocm/2026-11-25/ocm_india.json"
+    ],
+    "osm_chargers": "raw/osm/2026-11-22/charging_station.geojson",
+    "bee": [],
+    "boundaries": [
+      "raw/boundaries/2026-11-22/pmc.geojson",
+      "raw/boundaries/2026-11-22/pcmc.geojson"
+    ],
+    "registrations": "raw/vahan/2026-11-22/registrations.csv",
+    "population": "raw/population/2026-11-22/GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R7_C26.tif",
+    "osm/fuel.geojson": "raw/osm/2026-11-22/fuel.geojson",
+    "osm/parking.geojson": "raw/osm/2026-11-22/parking.geojson",
+    "osm/government.geojson": "raw/osm/2026-11-22/government.geojson",
+    "osm/major_roads.geojson": "raw/osm/2026-11-22/major_roads.geojson",
+    "osm/substation.geojson": "raw/osm/2026-11-22/substation.geojson",
+    "national/state_station_counts.csv": "raw/national/2026-11-22/state_station_counts.csv",
+    "vahan/state_ev_registrations.csv": "raw/vahan/2026-11-22/state_ev_registrations.csv",
+    "vahan/mh_rto_ev_registrations.csv": null,
+    "boundaries/india_states.geojson": "raw/boundaries/2026-11-22/india_states.geojson",
+    "boundaries/maharashtra_districts.geojson": "raw/boundaries/2026-11-22/maharashtra_districts.geojson"
+  }
+}
