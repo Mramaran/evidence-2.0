@@ -94,6 +94,7 @@ npm run build    # writes web/dist/, which python -m webapp serves
 | `data/processed/` | Pipeline output the dashboards read |
 | `data/labels/` | Hand labels: duplicate pairs, NormCheck audit |
 | `docs/methodology.md` | Methodology document (the analytical write-up) |
+| `docs/HOW_IT_WORKS.md` | Walkthrough: problem, solution, pipeline code path and one Build cell traced end to end |
 | `docs/DEMO_SCRIPT.md`, `docs/SLIDES_OUTLINE.md` | Finale demo script and slide outline |
 | `docs/TEAM_TASKS.md` | Team task list |
 | `docs/decisions/` | Recorded team decisions |
