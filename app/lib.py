@@ -15,20 +15,20 @@ from evidence.brief import placeholder_notice
 _ROOT = Path(__file__).resolve().parent.parent
 
 VERDICT_COLOURS: dict[str, list[int]] = {
-    "build": [215, 48, 39],
-    "upgrade": [244, 109, 67],
-    "verify_first": [254, 224, 144],
-    "relocate": [116, 173, 209],
-    "dont_build": [69, 117, 180],
-    "not_enough_evidence": [189, 189, 189],
+    "build": [10, 107, 71],
+    "upgrade": [43, 76, 155],
+    "verify_first": [194, 106, 0],
+    "relocate": [122, 92, 153],
+    "dont_build": [210, 216, 212],
+    "not_enough_evidence": [138, 143, 140],
 }
 
-TIER_COLOURS: dict[str, list[int]] = {"A": [0, 104, 55], "B": [102, 189, 99], "C": [253, 174, 97]}
+TIER_COLOURS: dict[str, list[int]] = {"A": [30, 58, 110], "B": [92, 127, 192], "C": [169, 185, 219]}
 
 RULE_COLOURS: dict[str, list[int]] = {
-    "pass": [26, 152, 80],
-    "unknown": [254, 224, 139],
-    "fail_no_listed_station": [215, 48, 39],
+    "pass": [10, 107, 71],
+    "unknown": [194, 106, 0],
+    "fail_no_listed_station": [179, 38, 30],
 }
 
 
