@@ -4,3 +4,6 @@ data/raw/
 __pycache__/
 .pytest_cache/
 *.egg-info/
+
+# brainstorm mockups (local only)
+.superpowers/
