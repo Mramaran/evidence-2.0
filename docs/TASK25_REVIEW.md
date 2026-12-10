@@ -1,6 +1,6 @@
 # Task 25 review: cited parameters, rule text and policy notes
 
-Drafted by Claude on 26 Nov 2026. **Reviewer:** open each source, find the number or wording, tick the box. Write a correction next to anything that does not match. Due **2 Dec**.
+Drafted by Claude on 26 Nov 2026. **Status: done 3 Dec 2026.** The 8-item spot-check passed (commit 133465a, GitHub issue #3 closed) and `MOP-2024-URBAN-GRID` is `verified: true`. Sections 2, 3 and 5 were covered by the automated quote check (`scripts/check_task25_evidence.py`, 69 of 69 entries OK) rather than ticked by hand. **10 Dec 2026:** the e-bus and e-goods public-charging shares were cited from sources already saved here (section 4); 4 team assumptions remain and the checker now reports 71 of 71.
 
 Files changed: `config/parameters.yaml`, `config/rules.yaml`, `config/pm_edrive.yaml`, `config/defaults.yaml` (charger kW), spec section 1.
 
@@ -55,37 +55,37 @@ printed page numbers, which can be 1–2 lower (for example ICCT25 printed p.30 
 
 ### Spot-check (open the PDF at the page, find the quote)
 
-- [ ] **MoP rule wording**: `MoP_EVCI_Guidelines_2024.pdf`, PDF p.7: "Urban Areas: By FY 2030, there will be at least
+- [x] **MoP rule wording**: `MoP_EVCI_Guidelines_2024.pdf`, PDF p.7: "Urban Areas: By FY 2030, there will be at least
   one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments."
-- [ ] **Car energy use**: `ICCT_IITR_Car_LCA_Review_India_2025-06.pdf`
+- [x] **Car energy use**: `ICCT_IITR_Car_LCA_Review_India_2025-06.pdf`
   - PDF p.31: "Agarwal (2023) modelled the same vehicle as a representative BEV but reported a much lower energy
     consumption value of 12.85 kWh/100 km."
   - PDF p.9, Table 7 (MJ/km): Bieker (2021) row, SUV BEV column = 0.3; Bieker (2021) Hatchback BEV = 0.4;
     Abdul-Manan et al. (2022) SUV BEV = 0.4; Agarwal (2023) SUV BEV = 0.4.
-- [ ] **Corrected**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5 ("DC 50 kW to 250 kW") and
+- [x] **Corrected**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5 ("DC 50 kW to 250 kW") and
   Table 4 on PDF p.6.
-- [ ] **Judgement**: `TERI_Urban_Freight_Electrification_Part_II_2020.pdf`, PDF p.50 ("Four-wheeler: 77.8 km") against
+- [x] **Judgement**: `TERI_Urban_Freight_Electrification_Part_II_2020.pdf`, PDF p.50 ("Four-wheeler: 77.8 km") against
   PDF p.85 (38.49 km).
-- [ ] **Column by order**: `Lok_Sabha_SQ227_2026-08-04_FAME_PM_EDRIVE.pdf`, PDF p.2, Table-3: "No proposal received"
+- [x] **Column by order**: `Lok_Sabha_SQ227_2026-08-04_FAME_PM_EDRIVE.pdf`, PDF p.2, Table-3: "No proposal received"
   sits in the Maharashtra column of "EV chargers allocated" (cells in header order Karnataka 1,571; Bengaluru
   "Allocation not made city wise"; Maharashtra "No proposal received"; Jalgaon "-").
-- [ ] **Random 1**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5: subsidy on benchmark "or the
+- [x] **Random 1**: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, PDF p.5: subsidy on benchmark "or the
   actual costs, whichever is lower."
-- [ ] **Random 2**: `ICCT_LCV_Fuel_Consumption_India_2024-11.pdf`, PDF p.14, Table 4: Tata Ace EV 21.3 kWh, 154 km.
-- [ ] **Random 3**: `NITI_EV_Charging_Handbook_2021.pdf`, PDF p.41: E-2W row 40 km/day, 2.5 kWh, 80 km.
+- [x] **Random 2**: `ICCT_LCV_Fuel_Consumption_India_2024-11.pdf`, PDF p.14, Table 4: Tata Ace EV 21.3 kWh, 154 km.
+- [x] **Random 3**: `NITI_EV_Charging_Handbook_2021.pdf`, PDF p.41: E-2W row 40 km/day, 2.5 kWh, 80 km.
 
 The three random entries were drawn with `random.Random(20261202)` from the 57 other quoted matches.
-Re-run the checker after any edit: `.venv/bin/python scripts/check_task25_evidence.py` (must end "69 of 69 entries OK").
+Re-run the checker after any edit: `.venv/bin/python scripts/check_task25_evidence.py` (must end "71 of 71 entries OK" since 10 Dec).
 
 ## 1. MoP urban-grid rule (`config/rules.yaml`)
 
 Source: `data/raw/policy/2026-11-22/MoP_EVCI_Guidelines_2024.pdf`, page 7, Clause 11(1)(a).
 
-- [ ] Wording matches: "By FY 2030, there will be at least one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments."
-- [ ] Clause 11 opens with "may be adopted", so the rule is advisory. The dashboard should not call a square "non-compliant" in a legal sense.
-- [ ] Date: the covering letter says the guidelines take effect from issue, 17 Sep 2024.
-- [ ] The 10 Jan 2025 amendment (`..._Amendment_EXTRACT_pp45-46...pdf`) changes Clauses 4(g), 4(h), 6(4), 7(c) and 20(2), and does not touch Clause 11.
-- [ ] **When all four boxes are ticked, set `verified: true` in `config/rules.yaml`.** This is the only change still needed; the dashboard's "unverified rule" note then goes away.
+- [x] Wording matches: "By FY 2030, there will be at least one charging station within a 1 km x 1 km grid in urban areas as notified by respective state governments."
+- [x] Clause 11 opens with "may be adopted", so the rule is advisory. The dashboard should not call a square "non-compliant" in a legal sense.
+- [x] Date: the covering letter says the guidelines take effect from issue, 17 Sep 2024.
+- [x] The 10 Jan 2025 amendment (`..._Amendment_EXTRACT_pp45-46...pdf`) changes Clauses 4(g), 4(h), 6(4), 7(c) and 20(2), and does not touch Clause 11.
+- [x] **When all four boxes are ticked, set `verified: true` in `config/rules.yaml`.** Done 3 Dec 2026 (commit 133465a).
 
 ## 2. PM E-DRIVE notes (`config/pm_edrive.yaml`)
 
@@ -105,7 +105,7 @@ Source: `PM_EDRIVE_EV_PCS_Operational_Guidelines_2025-09-26.pdf`, Table 2 (pp. 3
 
 ## 4. Demand parameters (`config/parameters.yaml`)
 
-Each value in the table below is cited unless it is in *italics*, which marks a team assumption. 12 of the 18 parameters are now fully cited. The 6 that still contain an assumption stay flagged on the Evidence page.
+Each value in the table below is cited unless it is in *italics*, which marks a team assumption. 14 of the 18 parameters are now fully cited (e-bus and e-goods public share were cited on 10 Dec 2026). The 4 that still contain an assumption stay flagged on the Evidence page.
 
 | Parameter | low / mode / high | Where to check |
 |---|---|---|
@@ -120,10 +120,10 @@ Each value in the table below is cited unless it is in *italics*, which marks a 
 | ecar public share | 0.10 / 0.11 / 0.25 | HB21 p.41 personal 10%, commercial 25%; mode weighted by cab share |
 | ebus km/day | 148 / 200 / 225 | ICCT26 (median 148 km); ICCT24 (6,000 km/month); ICCT22 p.10 (PMPML "225 assured kilometers") |
 | ebus kWh/km | 0.8 / 1.0 / 1.3 | ICCT24 table of tender upper limits |
-| ebus public share | *0 / 0.05 / 0.15* | No source found; buses charge at depots (HB21 p.25, ICCT26 p.11) |
+| ebus public share | 0 / 0 / 0 | HB21 PDF p.26 (fleet charging "for captive use is considered private"); ICCT26 PDF p.14 ("All buses are served by depot-based DC fast chargers"). Cited 10 Dec |
 | egoods km/day | 46 / 71 / 78 | TERI20 PDF pp.80, 36, 50 |
 | egoods kWh/km | 0.138 / 0.20 / 0.268 | ICCT24L Table 4 (Ace EV, Switch IeV4); ICCT26 p.12 ("0.20 kWh/km") |
-| egoods public share | *0.10 / 0.25 / 0.40* | No source found |
+| egoods public share | 0 / 0.30 / 0.30 | Low ICCT26 PDF p.17 (trucks charge at "the depot or a fixed charging point"); mode/high ICCT25T PDF p.9 ("the remaining 30% at public chargers"). Cited 10 Dec |
 | efficiency | 0.85 / 0.90 / 0.90 | ICCT25 p.10 ("15% charging losses"); ICCT26 Table A3; ICCT25T p.8 |
 | scrappage rate | *0.02 / 0.04 / 0.06* | No annual rate published; only lifetimes (bus 12 y and trucks 15 y: ICCT HDV LCA 2024, p.4; bus 10 y: NITI/RMI 2019, p.28) |
 | pilot share | 0.515 / *0.70* / *0.90* | Census 2011 PCA, District Pune (codes 27-521, 802814, 802811) |

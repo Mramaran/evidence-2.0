@@ -1,4 +1,4 @@
-# Demand-model ranges (triangular low / mode / high). Task 25 draft, 26 Nov 2026; team review pending.
+# Demand-model ranges (triangular low / mode / high). Task 25, drafted 26 Nov 2026; team spot-check passed 3 Dec 2026.
 # is_placeholder: false  -> every edge is a cited figure, or derived from cited figures by the rule in its source.
 # is_placeholder: true   -> at least one edge is a team assumption; the Evidence page lists it.
 # kWh/km values from rated range are battery-side test-cycle figures and understate real-world use
@@ -33,11 +33,11 @@ segments:
   ebus:
     km_day: {low: 148, mode: 200, high: 225, source: "low ICCT26 Indore median 148 km; mode ICCT24 PM-eBus Sewa 12 m assured 6,000 km/month / 30; high ICCT22 p.10 PMPML RFP minimum 225 assured km/day", is_placeholder: false}
     kwh_km: {low: 0.8, mode: 1.0, high: 1.3, source: "ICCT24 PM-eBus Sewa tender upper limits 0.8 (7 m), 1.0 (9 m), 1.3 (12 m) kWh/km; ICCT26 measured 0.85 lies inside", is_placeholder: false}
-    public_share: {low: 0.0, mode: 0.05, high: 0.15, source: "team assumption; no figure found. HB21 p.25 treats captive fleet charging as private; ICCT26 Indore buses use depot chargers only", is_placeholder: true}
+    public_share: {low: 0.0, mode: 0.0, high: 0.0, source: "HB21 PDF p.26: charging owned by fleet operators 'for captive use is considered private'; ICCT26 PDF p.14: 'All buses are served by depot-based DC fast chargers'", is_placeholder: false}
   egoods:
     km_day: {low: 46, mode: 71, high: 78, source: "TERI20 driver surveys: Delhi unorganised 46 km, Bengaluru organised logistics 71 km, Surat 4W 77.8 km", is_placeholder: false}
     kwh_km: {low: 0.138, mode: 0.2, high: 0.268, source: "low ICCT24L Tata Ace EV (21.3 kWh / 154 km); mode ICCT26 Indore measured 0.20 kWh/km; high ICCT24L Switch IeV4 (32.2 kWh / 120 km)", is_placeholder: false}
-    public_share: {low: 0.1, mode: 0.25, high: 0.4, source: "team assumption; no figure found in HB21, TERI20, ICCT24L or ICCT25T", is_placeholder: true}
+    public_share: {low: 0.0, mode: 0.3, high: 0.3, source: "low ICCT26 PDF p.17 (Indore e-trucks charge at 'the depot or a fixed charging point', captive = private per HB21 p.26); mode/high ICCT25T PDF p.9 (70% of overnight charging at depots, 'the remaining 30% at public chargers')", is_placeholder: false}
 shared:
   efficiency: {low: 0.85, mode: 0.9, high: 0.9, source: "low ICCT25 p.10 (15% charging losses, after Bieker 2021); mode/high ICCT26 Table A3 and ICCT25T p.8 (90% grid-to-battery)", is_placeholder: false}
   scrappage_rate: {low: 0.02, mode: 0.04, high: 0.06, source: "team assumption; only vehicle lifetimes are published (bus 12 y: ICCT24; bus 12 y and trucks 15 y: ICCT HDV LCA May 2024; bus 10 y: NITI/RMI 2019), no annual EV retirement rate", is_placeholder: true}

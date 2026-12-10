@@ -6,7 +6,7 @@
     "D": 0.0
   },
   "coord_valid_rate": 1.0,
-  "record_age_days_median": 890.5,
+  "record_age_days_median": 892.5,
   "completeness": {
     "register_size": 54,
     "n_est": 252.0,
@@ -140,7 +140,7 @@
     "ecar": 0
   },
   "classes_without_registrations": [],
-  "n_placeholder_params": 6,
+  "n_placeholder_params": 4,
   "n_unverified_rules": 0,
   "need_thresholds": {
     "low_power": {
