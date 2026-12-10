@@ -2,8 +2,7 @@
 
     python -m evidence.pipeline [--raw-root data/raw] [--out-root data/processed] [--settings config/defaults.yaml]
 
-Real-data layout (plan Task 3; not yet exercised, because no real data has been
-delivered). Each source lives under ``data/raw/<source>/<YYYY-MM-DD>/``; a file may also
+Real-data layout (plan Task 3). Each source lives under ``data/raw/<source>/<YYYY-MM-DD>/``; a file may also
 sit directly in ``data/raw/<source>/``. Each named file is read from the newest dated folder
 that holds it (the source folder itself counts as the oldest), so a layer re-exported on a later
 day does not hide the others; a wildcard (``*.json``) is read from the newest folder with any

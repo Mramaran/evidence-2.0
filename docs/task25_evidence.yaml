@@ -318,10 +318,21 @@
   value: "0.8 / 1.0 / 1.3"
   status: match
   note: "Blind b11 agrees. ICCT26 measured 0.85 kWh/km (blind b9) lies inside."
-- id: ebus.public_share
-  claim: "0 / 0.05 / 0.15 team assumption (buses charge at depots)"
-  value: "0 / 0.05 / 0.15"
-  status: assumption
+- id: ebus.public_share.private
+  claim: "0 / 0 / 0: fleet-owned charging for captive use is private (HB21)"
+  file: data/raw/citations/2026-11-26/NITI_EV_Charging_Handbook_2021.pdf
+  page: 26
+  quote: "captive use is considered private"
+  value: 0.0
+  status: match
+  note: "Replaced the team assumption 0 / 0.05 / 0.15 on 10 Dec 2026."
+- id: ebus.public_share.depot
+  claim: "Indore e-buses charge only at the depot (ICCT26)"
+  file: data/raw/citations/2026-11-26/ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 14
+  quote: "All buses are served by depot-based DC fast chargers"
+  value: 0.0
+  status: match
 - id: egoods.km_day.low
   claim: "46 (TERI20 Delhi unorganised four-wheelers)"
   file: data/raw/citations/2026-11-26/TERI_Urban_Freight_Electrification_Part_II_2020.pdf
@@ -370,10 +381,22 @@
   value: 0.268
   status: match
   note: "Table 4 columns in order IeV3, IeV4, Ace EV: IeV4 is the second column, 32.2 kWh and 120 km. 32.2/120 = 0.2683. Blind c5 agrees."
-- id: egoods.public_share
-  claim: "0.10 / 0.25 / 0.40 team assumption"
-  value: "0.10 / 0.25 / 0.40"
-  status: assumption
+- id: egoods.public_share.low
+  claim: "0.0 (ICCT26: Indore e-trucks charge at the depot or a fixed charging point)"
+  file: data/raw/citations/2026-11-26/ICCT_Indore_Urban_Public_Fleets_2026-10.pdf
+  page: 17
+  quote: "returning to the depot or a fixed charging point"
+  value: 0.0
+  status: match
+  note: "Municipal fleet chargers are captive, hence private under HB21 PDF p.26. Replaced the team assumption 0.10 / 0.25 / 0.40 on 10 Dec 2026."
+- id: egoods.public_share.mode_high
+  claim: "0.30 (ICCT25T: 30% of overnight truck charging at public chargers)"
+  file: data/raw/citations/2026-11-26/ICCT_Truck_Charging_Infrastructure_India_2025-08.pdf
+  page: 9
+  quote: "the remaining 30% at public chargers"
+  value: 0.30
+  status: match
+  note: "ICCT25T models trucks of 3.5 t and above; opportunity charging (fast chargers) adds public energy it does not print for our LCV segment, so 0.30 is the cited overnight share, not a measured total."
 - id: shared.efficiency.low
   claim: "0.85 (ICCT25: 15% charging losses, after Bieker 2021)"
   file: data/raw/citations/2026-11-26/ICCT_IITR_Car_LCA_Review_India_2025-06.pdf

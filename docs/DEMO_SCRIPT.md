@@ -109,7 +109,7 @@ Problem (30 s) → Pune map (45 s) → Build cell (60 s) → conflict cell (30 s
 
 | Question | Answer (all numbers from `metrics.json`, 3 Dec run) |
 |---|---|
-| "Are all the inputs measured?" (or "Any placeholders?") | No: 6 demand-model parameters are team assumptions, not cited values. Open the Evidence page: the first section lists each one. Say it before being caught out. |
+| "Are all the inputs measured?" (or "Any placeholders?") | No: 4 demand-model parameters are team assumptions, not cited values. Open the Evidence page: the first section lists each one. Say it before being caught out. |
 | "Why is every Build confidence low?" | Open data lists about 1 in 5 chargers (register 54 vs about 252 estimated, completeness ≤ 21%). With supply that uncertain we will not call a Build high-confidence. |
 | "How good is the de-duplication?" | Precision 0.90, recall 0.83 on 275 pairs labelled by two people. Pilot-only recall is lower: 0.46 on 33 pairs. |
 | "Is the demand model better than naive?" | Not for every segment. e-3W beats naive (WAPE 0.38 vs 0.43); e-2W and car do not (0.20 vs 0.16, 0.24 vs 0.19). Say so. |
@@ -126,8 +126,11 @@ Problem (30 s) → Pune map (45 s) → Build cell (60 s) → conflict cell (30 s
 - App crashes: restart with the command above (about 10 s), or switch to the recorded walkthrough video (Task 14).
 - Keep a pre-downloaded brief, `brief_8860885007fffff_2026.html`, on the desktop as a backup for the last step.
 
-## Not yet checked in rehearsal
+## Checked before the demo
 
 - Screener with the Build cell's centre (18.52571, 73.87579), checked 7 Dec on the web dashboard: Build; one new car charger "high (100%)"; rule check "No listed station"; no conflict.
+
+## Still to check in rehearsal
+
 - Locality names for both cells. Confirm them on the map; do not guess them on stage.
 - Map tiles with the network off (Task 9, offline check).

@@ -211,10 +211,10 @@
         },
         "public_share": {
           "low": 0.0,
-          "mode": 0.05,
-          "high": 0.15,
-          "source": "team assumption; no figure found. HB21 p.25 treats captive fleet charging as private; ICCT26 Indore buses use depot chargers only",
-          "is_placeholder": true
+          "mode": 0.0,
+          "high": 0.0,
+          "source": "HB21 PDF p.26: charging owned by fleet operators 'for captive use is considered private'; ICCT26 PDF p.14: 'All buses are served by depot-based DC fast chargers'",
+          "is_placeholder": false
         }
       },
       "egoods": {
@@ -233,11 +233,11 @@
           "is_placeholder": false
         },
         "public_share": {
-          "low": 0.1,
-          "mode": 0.25,
-          "high": 0.4,
-          "source": "team assumption; no figure found in HB21, TERI20, ICCT24L or ICCT25T",
-          "is_placeholder": true
+          "low": 0.0,
+          "mode": 0.3,
+          "high": 0.3,
+          "source": "low ICCT26 PDF p.17 (Indore e-trucks charge at 'the depot or a fixed charging point', captive = private per HB21 p.26); mode/high ICCT25T PDF p.9 (70% of overnight charging at depots, 'the remaining 30% at public chargers')",
+          "is_placeholder": false
         }
       }
     },

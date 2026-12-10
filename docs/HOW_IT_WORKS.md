@@ -160,4 +160,5 @@ because the open data lists only about a fifth of Pune's chargers."*
 - Forecast backtest (WAPE, lower is better): the damped Holt model beats the naive baseline only
   for e3w (0.376 vs 0.434). It loses for e2w (0.196 vs 0.162) and ecar (0.241 vs 0.193).
 - Task 25 parameter review: 61 claims matched, 6 team assumptions, 2 reworded; the teammate
-  spot-check of 8 items is pending ([TASK25_REVIEW.md](TASK25_REVIEW.md)).
+  spot-check of 8 items passed on 3 Dec. On 10 Dec the e-bus and e-goods public shares were cited from the
+  saved sources, leaving 4 team assumptions ([TASK25_REVIEW.md](TASK25_REVIEW.md)).

@@ -115,7 +115,7 @@ Four news articles are kept only to check the figures quoted from them. They are
 | By class | car 20, low power 1, unknown 33 |
 | Operational state | reported operational 21, unknown 33 |
 | Coordinate validity | 100% |
-| Median record age | 890.5 days (run of 8 Dec) |
+| Median record age | 892.5 days (run of 10 Dec) |
 | Completeness (upper bound) | **21%**: about 252 sites estimated, 54 listed |
 
 An empty cell therefore means "no listed charger", never "no charger". The completeness figure caps the confidence of
@@ -148,7 +148,7 @@ Two limitations apply whenever these numbers are quoted:
 - **Daily public-charging energy:**
   `kWh/day = active fleet × km/day × kWh/km × public-charging share × pilot-area share ÷ charging efficiency`
 - **Parameters:** each is a triangular range (low / mode / high) with a cited source, in `config/parameters.yaml`.
-  12 of the 18 are fully cited. 6 are team assumptions because no source was found, and are listed on the Evidence
+  14 of the 18 are fully cited. 4 are team assumptions because no source was found, and are listed on the Evidence
   page (section 14).
 - **Uncertainty:** 2,000 Monte Carlo draws (seed 20261121) give P10 / P50 / P90.
 - **Forecast to 2030:** a damped Holt trend per segment on monthly registrations, tested on the last 6 months held back
@@ -158,8 +158,8 @@ Two limitations apply whenever these numbers are quoted:
   are larger than PMC + PCMC, so the pilot-area share is itself a parameter (low edge 51.5% from Census 2011; mode and
   high are team assumptions). Both are labelled assumptions.
 
-**Citation check (Task 25).** All 69 quoted evidence entries were checked against their stated page by a script
-(`scripts/check_task25_evidence.py`: 69 of 69 OK), the demand parameters were re-read blind by separate agents that
+**Citation check (Task 25).** All 71 quoted evidence entries were checked against their stated page by a script
+(`scripts/check_task25_evidence.py`: 71 of 71 OK), the demand parameters were re-read blind by separate agents that
 never saw the draft values, and a team member spot-checked 8 items against the PDFs. No number was wrong; two source
 descriptions were corrected. The national urban-grid rule text was confirmed against the official PDF and marked
 verified (`docs/TASK25_REVIEW.md`).
@@ -358,7 +358,7 @@ The gap between the two counts is shown, not hidden: **29,277** stations in the 
   not obtained. Every Build verdict and rule Fail carries this caveat in its confidence.
 - **No field verification.** No charger was visited. Operational state is "reported operational" or "unknown".
 - **Demand rests on a few uncertain inputs.** The public-charging shares are the most influential inputs and are team
-  assumptions at their edges. 6 of 18 parameters are team assumptions (section 14).
+  assumptions at their edges. 4 of 18 parameters are team assumptions (section 14).
 - **The forecast is weak.** The trend model beats a naive forecast for e-3W only.
 - **Duplicate-matching accuracy is in-sample**, and Pune recall rests on 13 true pairs.
 - **Distances are straight-line × 1.3**, not road-network distances.
@@ -375,8 +375,6 @@ These are listed on the Evidence page as well. The "cited" part is the mode wher
 |---|---|---|
 | e-2W public-charging share | 0.05 / 0.10 / 0.20 | Mode: NITI handbook 2021 p.40 (10%). Edges: mode × 0.5 and × 2 |
 | e-3W public-charging share | 0.10 / 0.20 / 0.40 | Mode: NITI handbook 2021 p.41 (20%). Edges: mode × 0.5 and × 2 |
-| e-bus public-charging share | 0.00 / 0.05 / 0.15 | None found; captive fleets charge at depots |
-| e-goods public-charging share | 0.10 / 0.25 / 0.40 | None found |
 | Annual scrappage rate | 0.02 / 0.04 / 0.06 | None found; only vehicle lifetimes are published |
 | Pilot-area share of RTO demand | 0.515 / 0.70 / 0.90 | Low: Census 2011 (PMC + PCMC share of Pune district) |
 

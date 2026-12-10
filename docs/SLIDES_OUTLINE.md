@@ -61,7 +61,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 
 - **Evidence tiers (Pune register):** A 5.6% · B 37.0% · C 57.4% · D 0%. No record reaches Tier A through an official list, because the BEE register could not be obtained.
 - **De-duplication:** precision **0.90**, recall **0.83** on **275** pairs that two people labelled independently.
-- **Coordinates:** 100% of pilot records valid. **Median record age: 891 days** (run of 8 Dec; grows with the run date) since last update.
+- **Coordinates:** 100% of pilot records valid. **Median record age: 892.5 days** (run of 10 Dec; grows with the run date) since last update.
 - **Provenance:** 80 source files, each dated, with licence and SHA-256 hash; the pipeline stops if one changes.
 - Visual: the tier bar from the Evidence page.
 
@@ -122,7 +122,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 - That substation distance means spare grid capacity.
 - That an estimated gap is a confirmed construction requirement.
 - That a ranked site is investment-ready before land, DISCOM and operator checks.
-- 6 of 18 demand parameters are team assumptions (listed on the Evidence page).
+- 4 of 18 demand parameters are team assumptions (listed on the Evidence page).
 
 ## 13. Disclosure (mandatory)
 
@@ -139,7 +139,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 
 ## Backup slides (only when asked)
 
-15. **The 6 placeholder parameters:** e-bus and e-goods public share, scrappage rate, pilot share, and the edges of the e-2W / e-3W shares. Source status of each (Evidence page, first section).
+15. **The 4 placeholder parameters:** scrappage rate, pilot share, and the edges of the e-2W / e-3W shares. (E-bus and e-goods public share were cited on 10 Dec: depot charging is private; ICCT truck study's 30% public overnight share.) Source status of each (Evidence page, first section).
 16. **Why Pune de-duplication recall is 0.46:** 7 of 8 misses are different operators at one premises, which annotators called "same site" and the matcher deliberately keeps apart (decision in issue #5).
 17. **Back-test table** per segment (method, training months, model and naive WAPE).
 18. **Verdict rules:** the decision order from methodology section 10, and the threshold flip table.
