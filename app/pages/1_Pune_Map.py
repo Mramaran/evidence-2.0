@@ -102,10 +102,13 @@ def _ramp(values: pd.Series, low: list[int], high: list[int]) -> list[list[int]]
     return out
 
 
-def _hex_layer(layer_id: str, colours: list[list[int]], labels: list[str]) -> pdk.Layer:
-    data = [{"cell": c, "colour": col, "label": lab} for c, col, lab in zip(view["cell"], colours, labels)]
+def _hex_layer(layer_id: str, colours: list[list[int]], labels: list[str],
+               lines: list[list[int]] | None = None) -> pdk.Layer:
+    lines = lines or [[255, 255, 255, 255]] * len(colours)
+    data = [{"cell": c, "colour": col, "line": ln, "label": lab}
+            for c, col, ln, lab in zip(view["cell"], colours, lines, labels)]
     return pdk.Layer("H3HexagonLayer", data=data, id=layer_id, get_hexagon="cell", get_fill_color="colour",
-                     get_line_color=[255, 255, 255], line_width_min_pixels=1, extruded=False, pickable=True)
+                     get_line_color="line", line_width_min_pixels=1, extruded=False, pickable=True)
 
 
 def _with_fill(geojson: dict, colour_of) -> dict:
@@ -133,8 +136,13 @@ if show_access:
                              [f"Accessibility: {x:.3f}" if pd.notna(x) else "Accessibility: missing"
                               for x in view["access"]]))
 if show_verdict:
-    layers.append(_hex_layer("verdict", [VERDICT_COLOURS[v] + [190] for v in view["verdict"]],
-                             [VERDICT_LABELS[v] for v in view["verdict"]]))
+    # Not enough evidence: no fill, grey outline, so it never rests on colour alone (spec 2026-12-10).
+    nee = view["verdict"] == "not_enough_evidence"
+    layers.append(_hex_layer("verdict", [VERDICT_COLOURS[v] + [0 if v == "not_enough_evidence" else 190]
+                                         for v in view["verdict"]],
+                             [VERDICT_LABELS[v] for v in view["verdict"]],
+                             [VERDICT_COLOURS["not_enough_evidence"] + [255] if n else [255, 255, 255, 255]
+                              for n in nee]))
 layers.append(pdk.Layer("GeoJsonLayer", data=load("major_roads.geojson"), id="major_roads", stroked=True,
                         filled=False, get_line_color=[90, 90, 90], line_width_min_pixels=1))
 if show_chargers:
@@ -142,7 +150,8 @@ if show_chargers:
     points = [{"position": [float(r.lon), float(r.lat)], "colour": TIER_COLOURS[r.tier], "label": f"Tier {r.tier}"}
               for r in located.itertuples(index=False)]
     layers.append(pdk.Layer("ScatterplotLayer", data=points, id="chargers", get_position="position",
-                            get_fill_color="colour", get_radius=60, radius_min_pixels=4, pickable=True))
+                            get_fill_color="colour", get_radius=60, radius_min_pixels=4, pickable=True,
+                            stroked=True, get_line_color=[14, 21, 19], line_width_min_pixels=1))
 
 cells_geo = load("cells.geojson")
 lats = [f["properties"]["lat"] for f in cells_geo.get("features", [])]
@@ -157,8 +166,10 @@ with left:
                     tooltip={"text": "{label}"})
     st.pydeck_chart(deck)
     legend = " ".join(
-        f'<span style="display:inline-block;width:0.8em;height:0.8em;background:rgb({c[0]},{c[1]},{c[2]});'
-        f'margin:0 0.3em 0 0.8em"></span>{VERDICT_LABELS[v]}' for v, c in VERDICT_COLOURS.items())
+        (f'<span style="display:inline-block;width:0.8em;height:0.8em;border:1.5px dashed rgb({c[0]},{c[1]},{c[2]});'
+         if v == "not_enough_evidence" else
+         f'<span style="display:inline-block;width:0.8em;height:0.8em;background:rgb({c[0]},{c[1]},{c[2]});')
+        + f'margin:0 0.3em 0 0.8em"></span>{VERDICT_LABELS[v]}' for v, c in VERDICT_COLOURS.items())
     st.markdown(legend, unsafe_allow_html=True)
     if show_rule:
         st.caption("Rule check (1 km squares): " + ", ".join(RULE_WORDING[k] for k in RULE_COLOURS))

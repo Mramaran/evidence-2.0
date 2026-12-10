@@ -95,3 +95,27 @@ def test_card_numbers_and_moved_thresholds(processed_fixture_dir, monkeypatch):
     assert any("Thresholds moved" in c.value and "access_low" in c.value for c in at.caption)
     text = " ".join(m.value for m in at.markdown)
     assert "not measured at these thresholds" in text and "of demand draws" not in text
+
+
+def test_fallback_map_outlines_tiers_and_never_uses_colour_alone(processed_fixture_dir, monkeypatch):
+    """Spec 2026-12-10: tier points carry a 1 px ink outline (Tier C is 1.8:1 alone); Not enough evidence is an
+    outline with no fill, on the map and in the legend, never a grey fill alone."""
+    from evidence.verdict.engine import VERDICT_LABELS
+
+    at = _page(processed_fixture_dir, monkeypatch)
+    for box in at.checkbox:
+        box.check()
+    at.run()
+    deck = json.loads(at.get("deck_gl_json_chart")[0].proto.json)
+    layers = {lyr["id"]: lyr for lyr in deck["layers"]}
+    chargers = layers["chargers"]
+    assert chargers["stroked"] is True and chargers["getLineColor"] == [14, 21, 19]
+    assert chargers["lineWidthMinPixels"] == 1
+    nee = VERDICT_LABELS["not_enough_evidence"]
+    for d in layers["verdict"]["data"]:
+        if d["label"] == nee:
+            assert d["colour"][3] == 0 and d["line"][:3] == [138, 143, 140]
+        else:
+            assert d["line"][:3] == [255, 255, 255]
+    legend = " ".join(m.value for m in at.markdown)
+    assert re.search(r"dashed[^>]*>\s*</span>\s*" + re.escape(nee), legend)

@@ -132,7 +132,7 @@ Point to **Data integrity** (all checks pass), then scroll to **Modelling assump
 
 ## Checked before the demo
 
-- Screener with the Build cell's centre (18.52571, 73.87579), checked 7 Dec on the web dashboard: Build; one new car charger "high (100%)"; rule check "No listed station"; no conflict.
+- ③ Check a site with the Build cell's centre (18.52571, 73.87579), checked 7 Dec and again 10 Dec on the web dashboard: Build; rule check "No listed station"; no conflict.
 
 ## Still to check in rehearsal
 
