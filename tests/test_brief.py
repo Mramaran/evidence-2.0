@@ -104,3 +104,11 @@ def test_brief_shows_oversubscribed_new_charger_as_fully_used(brief_fixture):
     rows["new_charger_use"] = 3.0912
     html = render_brief(**{**brief_fixture, "input_rows": rows})
     assert "fully used" in html and "309%" not in html
+
+
+def test_brief_uses_palette_colours(brief_fixture):
+    """The brief stands alone on any laptop, so it carries the EV-plate-green palette in its own CSS."""
+    html = render_brief(**brief_fixture).lower()
+    for hex_ in ("#0e1513", "#4f5a56", "#d6dcd8", "#fbefd9", "#7a4205"):
+        assert hex_ in html
+    assert "#fff8c5" not in html and "#d4a72c" not in html
