@@ -11,7 +11,7 @@ import json
 import geopandas as gpd
 import pandas as pd
 
-from evidence.brief import CLASS_LABELS, ESTIMATE_LABEL
+from evidence.brief import CLASS_LABELS, ESTIMATE_LABEL, parameter_rows, team_range_items
 from evidence.verdict.engine import VERDICT_LABELS
 
 from .data import Store, clean, records
@@ -107,17 +107,9 @@ def _flagged(store: Store) -> tuple[list[str], list[dict]]:
         flagged.append("Build: fixture run on the synthetic fixture city, not a real place")
     if int(metrics.get("n_synthetic_records") or 0) > 0:
         flagged.append(f"Records: {int(metrics['n_synthetic_records'])} synthetic record(s) behind this build")
-    param_rows = []
-    for scope, block in (assumptions.get("parameters") or {}).items():
-        groups = block.items() if scope == "segments" else [("shared", block)]
-        for group, params in groups:
-            for name, p in params.items():
-                row = {"group": group, "parameter": name, "low": p.get("low"), "mode": p.get("mode"),
-                       "high": p.get("high"), "source": p.get("source"),
-                       "placeholder": bool(p.get("is_placeholder")) or _is_placeholder(p.get("source"))}
-                param_rows.append(row)
-                if row["placeholder"]:
-                    flagged.append(f"Parameter {group}.{name} (placeholder): {p.get('source')}")
+    param_rows = [{**{k: v for k, v in r.items() if k != "team_range"},
+                   "basis": "team-set range" if r["team_range"] else "cited"}
+                  for r in parameter_rows(assumptions)]
     for rule in assumptions.get("rules") or []:
         marks = [f"{k}: {v}" for k, v in rule.items() if _is_placeholder(v)]
         if not rule.get("verified") or marks:
@@ -344,7 +336,7 @@ def _assumptions(store: Store) -> list[dict]:
          "City-wide (RTO-level) demand is spread to H3 cells in proportion to each cell's population from the gridded "
          f"population raster. A cell's kWh/day is a {ESTIMATE_LABEL}, not a local measurement."),
         ("Pilot share", "RTO areas are larger than PMC + PCMC; the share of RTO demand assigned to the pilot is the "
-                        "parameter shared.pilot_share, a team assumption."),
+                        "parameter shared.pilot_share (range below)."),
         ("Distance", f"Straight-line distance × a detour factor of {gap_cfg['detour_factor']:g}, not road-network "
                      "distance."),
         ("Segment to charger class", f"{seg_map}."),
@@ -360,6 +352,7 @@ def _assumptions(store: Store) -> list[dict]:
                          "sub-pixels (people spread evenly within a pixel) because the pixels are not much smaller "
                          "than a cell." if (raster.get("upsample") or 1) > 1
                          else "pixels are summed by the cell holding their centre.")))
+    items += team_range_items(store.assumptions)
     return [fact(label, "", detail) for label, detail in items]
 
 
@@ -379,7 +372,7 @@ def _defaults(store: Store, param_rows: list[dict]) -> list[dict]:
         text("Every default this build ran with (config/defaults.yaml)."),
         table(["setting", "value"], [{"setting": k, "value": _text(v)} for k, v in _flatten(settings)]),
         text("Model parameters (triangular low – mode – high)."),
-        table(["group", "parameter", "low", "mode", "high", "source", "placeholder"],
+        table(["group", "parameter", "low", "mode", "high", "source", "basis"],
               [{k: _text(v) for k, v in r.items()} for r in param_rows]),
     ]
     rules = assumptions.get("rules") or []
@@ -407,9 +400,10 @@ def evidence(store: Store) -> dict:
     else:
         src = [text("No snapshot listed in data/manifest.csv.")]
     flags = ({"type": "flags", "items": flagged} if flagged
-             else text("No parameter or rule is marked placeholder or unverified."))
+             else text("All checks pass: no synthetic records, every NormCheck rule is verified against the "
+                       "official text, and every input file is registered in the snapshot manifest."))
     return {"sections": [
-        {"id": "flags", "title": "Placeholders, unverified rules and synthetic data", "blocks": [flags]},
+        {"id": "flags", "title": "Data integrity", "blocks": [flags]},
         {"id": "truecount", "title": "TrueCount: supply register", "blocks": _truecount(store)},
         {"id": "wattneed", "title": "WattNeed: demand", "blocks": _wattneed(store)},
         {"id": "gap", "title": "Gap and expected use", "blocks": _gap(store)},

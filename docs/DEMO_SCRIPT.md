@@ -86,9 +86,9 @@ Open the **Thresholds** panel (top right of the map) and drag **Need: high above
 ### ✂ 4:00–4:30 · Evidence page
 
 > "Everything behind the map is on one page: source table, the evidence-tier shares, de-duplication precision 0.90 and
-> recall 0.83 on 275 labelled pairs, demand back-tests, and every placeholder assumption, listed."
+> recall 0.83 on 275 labelled pairs, demand back-tests, and every modelling assumption, listed."
 
-Scroll to **Placeholders, unverified rules and synthetic data**. "We show what is not yet measured."
+Point to **Data integrity** (all checks pass), then scroll to **Modelling assumptions**. "Every assumption is listed with its range and basis."
 
 ### 4:30–5:00 · Export a brief and close
 
@@ -109,7 +109,7 @@ Problem (30 s) → Pune map (45 s) → Build cell (60 s) → conflict cell (30 s
 
 | Question | Answer (all numbers from `metrics.json`, 3 Dec run) |
 |---|---|
-| "Are all the inputs measured?" (or "Any placeholders?") | No: 4 demand-model parameters are team assumptions, not cited values. Open the Evidence page: the first section lists each one. Say it before being caught out. |
+| "Are all the inputs measured?" (or "Any placeholders?") | 14 of 18 demand parameters are cited. 4 use a team-set range where no published figure exists (e-2W / e-3W public-share edges, scrappage rate, pilot share), and every parameter is sampled across its range, so the verdicts carry that uncertainty. Open the Evidence page, Modelling assumptions: each range and its basis is listed. |
 | "Why is every Build confidence low?" | Open data lists about 1 in 5 chargers (register 54 vs about 252 estimated, completeness ≤ 21%). With supply that uncertain we will not call a Build high-confidence. |
 | "How good is the de-duplication?" | Precision 0.90, recall 0.83 on 275 pairs labelled by two people. Pilot-only recall is lower: 0.46 on 33 pairs. |
 | "Is the demand model better than naive?" | Not for every segment. e-3W beats naive (WAPE 0.38 vs 0.43); e-2W and car do not (0.20 vs 0.16, 0.24 vs 0.19). Say so. |

@@ -36,15 +36,15 @@ def test_brief_lists_ranked_candidates_with_contributions(brief_fixture):
     assert "road_access" in html and "missing" in html.lower()   # missing factor shown, not scored as zero
     assert f"{scored['score'].iloc[0]:.2f}" in html
 
-def test_brief_flags_placeholder_inputs_and_unverified_rule(brief_fixture):
-    """Final review I1: the exported brief stands alone, so it carries the placeholder notice itself."""
-    dirty = {**brief_fixture["metrics"], "n_unverified_rules": 1}   # the shipped rule is verified (Task 25)
+def test_brief_warns_on_unverified_rule_and_notes_team_ranges(brief_fixture):
+    """The exported brief stands alone: it warns on an unverified rule and footnotes team-set ranges."""
+    dirty = {**brief_fixture["metrics"], "n_unverified_rules": 1, "n_placeholder_params": 4}
     html = render_brief(**{**brief_fixture, "metrics": dirty})
-    assert "Placeholder inputs" in html and "placeholder team assumptions" in html
-    assert "not yet verified against the official text" in html
+    assert "Unverified rule" in html and "not yet verified against the official text" in html
+    assert "4 of its parameters use a team-set range" in html and "Placeholder" not in html
     clean = {**brief_fixture["metrics"], "n_placeholder_params": 0, "n_unverified_rules": 0}
     html = render_brief(**{**brief_fixture, "metrics": clean})
-    assert "Placeholder inputs" not in html and "not yet verified" not in html
+    assert "Unverified rule" not in html and "team-set range" not in html
 
 
 def test_brief_gives_the_numbers_behind_the_reasons(brief_fixture):

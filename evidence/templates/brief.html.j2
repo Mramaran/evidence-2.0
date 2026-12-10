@@ -27,6 +27,9 @@
 {% if placeholder_notice %}
 <p class="warn">{{ placeholder_notice }}</p>
 {% endif %}
+{% if assumption_note %}
+<p class="muted">{{ assumption_note }}</p>
+{% endif %}
 {% if thresholds_moved %}
 <p class="warn">Thresholds moved from the pipeline's cut-offs, so the verdicts below were re-run:
 {% for t in thresholds_moved %}{{ t.name }} {{ t.pipeline }} → {{ t.now }}{% if not loop.last %}; {% endif %}{% endfor %}.

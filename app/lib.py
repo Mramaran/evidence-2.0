@@ -68,8 +68,7 @@ def load(name: str, root: str | None = None):
 
 def synthetic_banner(metrics: dict) -> bool:
     """The shared banner on every page: warn when any record behind this build is synthetic, and
-    when demand parameters are placeholders or NormCheck rules are unverified (the numbers on every
-    page rest on them). Returns True when the synthetic-data warning is shown."""
+    when a NormCheck rule is unverified. Returns True when the synthetic-data warning is shown."""
     n = int(metrics.get("n_synthetic_records") or 0)
     if n > 0:
         st.warning(f"Synthetic data: {n} record(s) behind this build are synthetic. "

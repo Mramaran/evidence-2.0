@@ -29,12 +29,12 @@ def test_pages_render(page, processed_fixture_dir, monkeypatch):
     assert not at.exception
 
 
-def test_evidence_page_shows_unmeasured_and_placeholders(processed_fixture_dir, monkeypatch):
+def test_evidence_page_shows_unmeasured_and_team_ranges(processed_fixture_dir, monkeypatch):
     monkeypatch.setenv("EVIDENCE_PROCESSED", str(processed_fixture_dir))
     at = AppTest.from_file(str(ROOT / "app/pages/2_Evidence.py"), default_timeout=60).run()
     text = " ".join(m.value for m in at.markdown).lower()
     assert "not measured" in text        # matching accuracy is null on the fixture city
-    assert "placeholder" in text and "upper bound" in text
+    assert "basis: team assumption" in text and "upper bound" in text
 
 
 def test_evidence_page_gives_reasons_and_reported_range(processed_fixture_dir, monkeypatch):
@@ -110,9 +110,9 @@ def test_evidence_page_lists_concrete_flagged_items_and_share_kept_values(proces
     at = _app("app/pages/2_Evidence.py", processed_fixture_dir, monkeypatch)
     assert not at.exception
     text = " ".join(m.value for m in at.markdown).lower()
-    assert "parameter e2w.public_share (placeholder)" in text
+    assert "(placeholder)" not in text                         # team-set ranges are assumptions, not flags
+    assert "**e-2w public-charging share.** range" in text      # ...listed under Modelling assumptions
     assert "rule mop-2024-urban-grid (unverified" not in text   # verified: true since Task 25
-    assert "no parameter or rule is marked placeholder or unverified" not in text
     metrics = json.loads((processed_fixture_dir / "metrics.json").read_text())
     flips = next(pd.DataFrame(d.value) for d in at.dataframe if "share kept (up)" in pd.DataFrame(d.value).columns)
     shown = dict(zip(flips["cut-off"], flips["share kept (up)"]))
@@ -135,10 +135,11 @@ def test_evidence_page_states_modelling_assumptions(processed_fixture_dir, monke
 
 @pytest.mark.parametrize("page", ["app/Home.py", "app/pages/2_Evidence.py", "app/pages/3_Screener.py",
                                   "app/pages/1_Pune_Map.py"])
-def test_every_page_banner_flags_placeholder_inputs(page, processed_fixture_dir, monkeypatch):
-    """Final review I1: the shared banner names placeholder parameters and unverified rules on every page."""
+def test_every_page_banner_has_no_warning_for_team_ranges(page, processed_fixture_dir, monkeypatch):
+    """The shared banner warns only about real defects (synthetic records, unverified rules); team-set
+    parameter ranges are disclosed on the Evidence page instead. The shipped rule is verified."""
     at = _app(page, processed_fixture_dir, monkeypatch)
-    assert any("Placeholder inputs" in w.value for w in at.warning)
+    assert not any("Placeholder" in w.value or "Unverified rule" in w.value for w in at.warning)
 
 
 def test_screener_rule_check_drops_unverified_note_once_rule_verified(processed_fixture_dir, monkeypatch):

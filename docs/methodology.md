@@ -367,7 +367,7 @@ The gap between the two counts is shown, not hidden: **29,277** stations in the 
 - **Expected use has no ground truth** and is far above the reported industry range, so it is reported but not used in the verdicts (section 6).
 - **"No listed station" is often wrong on the ground:** in the hand audit, 12 of 30 such squares had a public charger that open data does not list (section 9).
 
-## 14. Placeholder parameters (team assumptions)
+## 14. Team-set parameter ranges
 
 These are listed on the Evidence page as well. The "cited" part is the mode where one exists.
 

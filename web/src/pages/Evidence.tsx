@@ -80,7 +80,7 @@ export default function Evidence() {
     <div className="page-pad">
       <div className="page-head">
         <h1>Evidence and quality</h1>
-        <p>Everything behind the map: what was measured, how well, what is still a placeholder, and every default this build ran with.</p>
+        <p>Everything behind the map: what was measured, how well, what was assumed, and every default this build ran with.</p>
       </div>
       {error && <ErrorBox error={error} />}
       {!data && !error && <Loading what="the evidence report" />}

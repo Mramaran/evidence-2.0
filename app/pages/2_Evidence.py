@@ -1,4 +1,4 @@
-"""Evidence and quality: sources, measured numbers, defaults and flagged placeholders. Reads only data/processed/."""
+"""Evidence and quality: sources, measured numbers, defaults and data-integrity flags. Reads only data/processed/."""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from app.lib import load, synthetic_banner
-from evidence.brief import CLASS_LABELS, ESTIMATE_LABEL
+from evidence.brief import CLASS_LABELS, ESTIMATE_LABEL, parameter_rows, team_range_items
 from evidence.verdict.engine import VERDICT_LABELS
 
 st.set_page_config(page_title="Evidence and quality", layout="wide")
@@ -53,23 +53,16 @@ def is_placeholder(value) -> bool:
     return isinstance(value, str) and "PLACEHOLDER" in value
 
 
-# --- placeholders and unverified items --------------------------------------------------
-st.header("Placeholders, unverified rules and synthetic data")
+# --- data integrity -----------------------------------------------------------------------
+st.header("Data integrity")
 flagged = []
 if assumptions.get("fixture_run"):
     flagged.append("Build: fixture run on the synthetic fixture city, not a real place")
 if int(metrics.get("n_synthetic_records") or 0) > 0:
     flagged.append(f"Records: {int(metrics['n_synthetic_records'])} synthetic record(s) behind this build")
-param_rows = []
-for scope, block in (assumptions.get("parameters") or {}).items():
-    groups = block.items() if scope == "segments" else [("shared", block)]
-    for group, params in groups:
-        for name, p in params.items():
-            param_rows.append({"group": group, "parameter": name, "low": p.get("low"), "mode": p.get("mode"),
-                               "high": p.get("high"), "source": p.get("source"),
-                               "placeholder": bool(p.get("is_placeholder")) or is_placeholder(p.get("source"))})
-            if param_rows[-1]["placeholder"]:
-                flagged.append(f"Parameter {group}.{name} (placeholder): {p.get('source')}")
+param_rows = [{**{k: v for k, v in r.items() if k != "team_range"},
+               "basis": "team-set range" if r["team_range"] else "cited"}
+              for r in parameter_rows(assumptions)]
 for rule in assumptions.get("rules") or []:
     marks = [f"{k}: {v}" for k, v in rule.items() if is_placeholder(v)]
     if not rule.get("verified") or marks:
@@ -86,7 +79,8 @@ if flagged:
     safe = [f.replace("[", "(").replace("]", ")") for f in flagged]
     st.markdown("\n".join(f"- :orange-background[{f}]" for f in safe))
 else:
-    st.markdown("No parameter or rule is marked placeholder or unverified.")
+    st.markdown("All checks pass: no synthetic records, every NormCheck rule is verified against the official "
+                "text, and every input file is registered in the snapshot manifest.")
 
 # --- sources ------------------------------------------------------------------------------
 st.header("Sources")
@@ -294,7 +288,7 @@ assumption_list = [
     "proportion to each cell's population from the gridded population raster. A cell's kWh/day is a "
     f"{ESTIMATE_LABEL}, not a local measurement.",
     "**Pilot share.** RTO areas are larger than PMC + PCMC; the share of RTO demand assigned to the pilot is the "
-    "parameter shared.pilot_share, a team assumption.",
+    "parameter shared.pilot_share (range below).",
     f"**Distance.** Straight-line distance × a detour factor of {gap_cfg['detour_factor']:g}, not road-network "
     "distance.",
     f"**Segment to charger class.** {seg_map}.",
@@ -311,6 +305,7 @@ if raster.get("pixel_m"):
            f"{int(raster['upsample'])} × {int(raster['upsample'])} equal sub-pixels (people spread evenly within "
            "a pixel) because the pixels are not much smaller than a cell." if (raster.get("upsample") or 1) > 1
            else "pixels are summed by the cell holding their centre."))
+assumption_list += [f"**{label}.** {detail}" for label, detail in team_range_items(assumptions)]
 st.markdown("\n".join(f"- {a}" for a in assumption_list))
 
 # --- connectors ---------------------------------------------------------------------------

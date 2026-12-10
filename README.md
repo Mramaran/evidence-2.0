@@ -44,7 +44,7 @@ Then open **http://127.0.0.1:8000**. Four pages:
 - **Pune verdict map:** click a hexagon or search a cell; move the thresholds; download a decision brief.
   Try `http://127.0.0.1:8000/pune?cell=8860885007fffff` (a Build cell) and `?cell=8860884007fffff` (a Don't-build cell
   with a rule conflict).
-- **Evidence:** every measured number, placeholder and default behind the map.
+- **Evidence:** every measured number, assumption and default behind the map.
 - **Screener:** click the map to check a proposed site.
 
 Fallback dashboard (same numbers, older look): `streamlit run app/Home.py`.

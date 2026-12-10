@@ -315,19 +315,62 @@ def card(cell: str, year: int, verdict_rows: pd.DataFrame, input_rows: pd.DataFr
     }
 
 
+PARAMETER_LABELS = {
+    "e2w.public_share": "e-2W public-charging share",
+    "e3w.public_share": "e-3W public-charging share",
+    "ecar.public_share": "e-car public-charging share",
+    "ebus.public_share": "e-bus public-charging share",
+    "egoods.public_share": "e-goods public-charging share",
+    "shared.scrappage_rate": "Annual scrappage rate",
+    "shared.pilot_share": "Pilot-area share of RTO demand",
+    "shared.efficiency": "Charging efficiency",
+}
+
+
+def parameter_rows(assumptions: dict) -> list[dict]:
+    """One row per demand parameter, with `team_range` True where an edge is a team-set range, not a citation."""
+    rows = []
+    for scope, block in (assumptions.get("parameters") or {}).items():
+        groups = block.items() if scope == "segments" else [("shared", block)]
+        for group, params in groups:
+            for name, p in params.items():
+                rows.append({"group": group, "parameter": name, "low": p.get("low"), "mode": p.get("mode"),
+                             "high": p.get("high"), "source": p.get("source"),
+                             "team_range": bool(p.get("is_placeholder"))
+                             or (isinstance(p.get("source"), str) and "PLACEHOLDER" in p["source"])})
+    return rows
+
+
+def team_range_items(assumptions: dict) -> list[tuple[str, str]]:
+    """(label, detail) for each parameter whose range is set by the team, for the Modelling assumptions list."""
+    out = []
+    for r in parameter_rows(assumptions):
+        if r["team_range"]:
+            key = f"{r['group']}.{r['parameter']}"
+            out.append((PARAMETER_LABELS.get(key, key),
+                        f"Range {r['low']:g} / {r['mode']:g} / {r['high']:g} (low / most likely / high), sampled in "
+                        f"the Monte Carlo run. Basis: {r['source']}."))
+    return out
+
+
 def placeholder_notice(metrics: dict) -> str | None:
-    """One sentence when parameters are placeholders or rules are unverified; None otherwise."""
-    n_par = int(metrics.get("n_placeholder_params") or 0)
+    """One warning sentence when a NormCheck rule is unverified; None otherwise. Demand parameters with a
+    team-set range are modelling assumptions, disclosed on the Evidence page, not a warning."""
     n_rule = int(metrics.get("n_unverified_rules") or 0)
-    parts = []
-    if n_par:
-        parts.append(f"{n_par} demand-model parameter(s) are placeholder team assumptions, not cited values")
-    if n_rule:
-        parts.append(f"{n_rule} NormCheck rule(s) are not yet verified against the official text")
-    if not parts:
+    if not n_rule:
         return None
-    return ("Placeholder inputs: " + "; ".join(parts) + ". Need, expected use and the rule check rest on them; "
-            "the Evidence page lists each one.")
+    return (f"Unverified rule: {n_rule} NormCheck rule(s) are not yet verified against the official text. "
+            "The rule check rests on them; the Evidence page lists each one.")
+
+
+def assumption_note(metrics: dict) -> str | None:
+    """Neutral footnote naming how many demand parameters use a team-set range; None when there are none."""
+    n_par = int(metrics.get("n_placeholder_params") or 0)
+    if not n_par:
+        return None
+    return (f"Demand is modelled: {n_par} of its parameters use a team-set range rather than a published figure, "
+            "and all parameters are sampled across their ranges (P10 / P50 / P90). The Evidence page lists each "
+            "range and its basis under Modelling assumptions.")
 
 
 def render_brief(cell: str, year: int, verdict_rows, input_rows, candidates, metrics, settings,
@@ -337,4 +380,5 @@ def render_brief(cell: str, year: int, verdict_rows, input_rows, candidates, met
                              trim_blocks=True, lstrip_blocks=True)
     return env.get_template("brief.html.j2").render(
         placeholder_notice=placeholder_notice(metrics),
+        assumption_note=assumption_note(metrics),
         **card(cell, year, verdict_rows, input_rows, candidates, metrics, settings, baseline, thresholds))

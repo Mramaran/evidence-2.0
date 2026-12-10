@@ -139,7 +139,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 
 ## Backup slides (only when asked)
 
-15. **The 4 placeholder parameters:** scrappage rate, pilot share, and the edges of the e-2W / e-3W shares. (E-bus and e-goods public share were cited on 10 Dec: depot charging is private; ICCT truck study's 30% public overnight share.) Source status of each (Evidence page, first section).
+15. **The 4 team-set parameter ranges:** scrappage rate, pilot share, and the edges of the e-2W / e-3W shares. (E-bus and e-goods public share were cited on 10 Dec: depot charging is private; ICCT truck study's 30% public overnight share.) Range and basis of each (Evidence page, Modelling assumptions).
 16. **Why Pune de-duplication recall is 0.46:** 7 of 8 misses are different operators at one premises, which annotators called "same site" and the matcher deliberately keeps apart (decision in issue #5).
 17. **Back-test table** per segment (method, training months, model and naive WAPE).
 18. **Verdict rules:** the decision order from methodology section 10, and the threshold flip table.
