@@ -313,6 +313,15 @@ if raster.get("pixel_m"):
            else "pixels are summed by the cell holding their centre."))
 st.markdown("\n".join(f"- {a}" for a in assumption_list))
 
+# --- connectors ---------------------------------------------------------------------------
+st.header("Charging connector by vehicle type")
+connectors = assumptions.get("connectors")
+if connectors:
+    st.markdown('Which connector and power each vehicle type uses, from the notified Indian standards (MoP EVCI Guidelines 2024, Annexure I and Clause 5(6); PM E-DRIVE Operational Guidelines 2025, Table 1). Information only: the verdicts use two classes (low power up to 12 kW, car) and do not read this table. Buses and trucks are not in the verdicts.')
+    st.dataframe(pd.DataFrame(connectors).rename(columns=lambda c: c.replace("_", " ")), hide_index=True)
+else:
+    unmeasured("Connector table", "this build's assumptions.json has no connector table; re-run the pipeline.")
+
 # --- defaults -----------------------------------------------------------------------------
 st.header("Defaults and assumptions")
 st.markdown("**Every default this build ran with** (config/defaults.yaml)")
