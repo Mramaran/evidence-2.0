@@ -69,3 +69,29 @@ def test_pill_text_colour_per_verdict():
     assert text_on("verify_first") == "ink" and text_on("dont_build") == "ink"
     on_colour = re.search(r"export function onColour.*?\n}", THEME_TS, re.S).group(0)
     assert INK.lower() in on_colour.lower() and "0.35" not in on_colour   # picks by contrast, not a fixed cut
+
+
+APP_TSX = ROOT / "web/src/App.tsx"
+STYLES = ROOT / "web/src/styles.css"
+
+
+def test_nav_order_labels_and_routes():
+    src = APP_TSX.read_text()
+    nav = re.findall(r'\{\s*to:\s*"([^"]+)",\s*label:\s*"([^"]+)"', src)
+    assert nav == [("/", "The gap"), ("/pune", "Where to build"), ("/screener", "Check a site"),
+                   ("/evidence", "Evidence")]
+    # Routes unchanged, so /pune?cell=... demo links and old bookmarks keep working.
+    assert re.findall(r'<Route path="([^"]+)"', src) == ["/", "/pune", "/evidence", "/screener", "*"]
+
+
+def test_css_tokens_match_spec():
+    css = STYLES.read_text()
+    root = re.search(r":root\s*\{(.*?)\}", css, re.S).group(1)
+    tokens = {k: v.strip().lower() for k, v in re.findall(r"(--[\w-]+):\s*([^;]+);", root)}
+    assert tokens["--paper"] == "#f6f7f4" and tokens["--surface"] == "#ffffff" and tokens["--sunk"] == "#ecefea"
+    assert tokens["--ink"] == "#0e1513" and tokens["--ink-2"] == "#4f5a56"
+    assert tokens["--rule"] == "#d6dcd8" and tokens["--rule-strong"] == "#bcc4bf"
+    assert tokens["--accent"] == "#0a6b47" and tokens["--accent-on-dark"] == "#3faf7f"
+    assert tokens["--warn-bg"] == "#fbefd9" and tokens["--warn-ink"] == "#7a4205"
+    assert tokens["--conflict-bg"] == "#fbe9e7" and tokens["--conflict-ink"] == "#8a1c14"
+    assert "#d73027" not in APP_TSX.read_text().lower() and "#f46d43" not in css.lower()   # no old red/orange left

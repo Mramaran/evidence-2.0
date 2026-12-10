@@ -14,7 +14,7 @@ export const useMeta = () => useContext(MetaContext)!;
 function Mark() {
   return (
     <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
-      <path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#d73027" />
+      <path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#0A6B47" />
       <path d="M17.5 8l-6 10h4.5l-1.5 6 6-10H16z" fill="#fff" />
     </svg>
   );
@@ -23,19 +23,20 @@ function Mark() {
 export default function App() {
   const { data: meta, error } = useLoad("meta", api.meta);
   const nav = [
-    { to: "/", label: "India overview", icon: Globe2, end: true },
-    { to: "/pune", label: "Pune verdict map", icon: Hexagon },
-    { to: "/evidence", label: "Evidence", icon: FileSearch },
-    { to: "/screener", label: "Screener", icon: MapPinned },
+    { to: "/", label: "The gap", step: 1, icon: Globe2, end: true },
+    { to: "/pune", label: "Where to build", step: 2, icon: Hexagon },
+    { to: "/screener", label: "Check a site", step: 3, icon: MapPinned },
+    { to: "/evidence", label: "Evidence", step: 4, icon: FileSearch },
   ];
   return (
     <div className="shell">
       <header className="topbar">
         <div className="wordmark"><Mark />EVidence <small>2.0</small></div>
         <nav className="nav" aria-label="Pages">
-          {nav.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? "active" : undefined)}>
-              <Icon size={16} aria-hidden />{label}
+          {nav.map(({ to, label, step, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? "active" : undefined)}
+              title={label}>
+              <span className="step" aria-hidden>{step}</span><Icon size={16} aria-hidden />{label}
             </NavLink>
           ))}
         </nav>

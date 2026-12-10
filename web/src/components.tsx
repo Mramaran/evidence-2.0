@@ -18,12 +18,14 @@ export function Segmented<T extends string | number>({ value, options, onChange,
 export function VerdictPill({ verdict, label }: { verdict: string; label: string }) {
   const rgb = VERDICT_RGB[verdict] ?? [189, 189, 189];
   return (
-    <span className="pill" style={{ background: verdictCss(verdict), color: onColour(rgb) }}>{label}</span>
+    <span className={verdict === "not_enough_evidence" ? "pill outline" : "pill"}
+      style={{ background: verdictCss(verdict), color: verdict === "not_enough_evidence" ? "var(--ink)" : onColour(rgb) }}>{label}</span>
   );
 }
 
 export function Swatch({ verdict }: { verdict: string }) {
-  return <span className="swatch" style={{ background: verdictCss(verdict) }} aria-hidden />;
+  return <span className={verdict === "not_enough_evidence" ? "swatch outline" : "swatch"}
+    style={{ background: verdictCss(verdict) }} aria-hidden />;
 }
 
 export function Loading({ what }: { what: string }) {

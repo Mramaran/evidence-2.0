@@ -130,6 +130,7 @@ export default function PuneMap() {
     const fill = (id: string, i: number): [number, number, number, number] => {
       const c = byCell.get(id);
       if (layers.verdict && c) {
+        if (c.verdict === "not_enough_evidence") return [0, 0, 0, 0]; // drawn as an outline below, never colour alone
         const rgb = VERDICT_RGB[c.verdict] ?? [189, 189, 189];
         return [...rgb, hidden.has(c.verdict) ? 25 : 200] as [number, number, number, number];
       }
@@ -137,6 +138,8 @@ export default function PuneMap() {
       if (layers.access) return access[i];
       return [0, 0, 0, 0];
     };
+    const outlined = (id: string) => layers.verdict && byCell.get(id)?.verdict === "not_enough_evidence"
+      && !hidden.has("not_enough_evidence");
     const out: Layer[] = [
       new GeoJsonLayer({ id: "boundary", data: g.boundary as never, filled: true, stroked: true,
         getFillColor: [250, 249, 245, 255], getLineColor: [40, 42, 48, 255], lineWidthMinPixels: 2 }),
@@ -149,20 +152,23 @@ export default function PuneMap() {
     if (layers.verdict || layers.demand || layers.access) out.push(new GeoJsonLayer({
       id: "cells", data: cellsFc as never, filled: true, stroked: true, pickable: true,
       getFillColor: (f: { properties: { cell: string } }, { index }: { index: number }) => fill(f.properties.cell, index),
-      getLineColor: [255, 255, 255, 200], lineWidthMinPixels: 0.6,
-      updateTriggers: { getFillColor: [result, layers, [...hidden].join()] },
+      getLineColor: (f: { properties: { cell: string } }) => (outlined(f.properties.cell)
+        ? [...VERDICT_RGB.not_enough_evidence, 255] : [255, 255, 255, 200]) as [number, number, number, number],
+      getLineWidth: (f: { properties: { cell: string } }) => (outlined(f.properties.cell) ? 1.5 : 0.6),
+      lineWidthUnits: "pixels",
+      updateTriggers: { getFillColor: [result, layers, [...hidden].join()], getLineColor: [result, layers, [...hidden].join()], getLineWidth: [result, layers, [...hidden].join()] },
       transitions: { getFillColor: 250 },
     }));
     out.push(new GeoJsonLayer({ id: "roads", data: g.roads as never, stroked: true, filled: false,
       getLineColor: [70, 72, 80, 130], lineWidthMinPixels: 0.8 }));
     if (layers.chargers) out.push(new ScatterplotLayer({
       id: "chargers", data: g.sites, pickable: true, getPosition: (d: { position: [number, number] }) => d.position,
-      getFillColor: (d: { tier: string }) => TIER_RGB[d.tier] ?? [150, 150, 150], getLineColor: [255, 255, 255],
-      stroked: true, lineWidthMinPixels: 1.5, getRadius: 60, radiusMinPixels: 5,
+      getFillColor: (d: { tier: string }) => TIER_RGB[d.tier] ?? [150, 150, 150], getLineColor: [14, 21, 19],
+      stroked: true, lineWidthMinPixels: 1, getRadius: 60, radiusMinPixels: 5,
     }));
     const sel = cell ? cellsFc.features.filter((f) => f.properties.cell === cell) : [];
     if (sel.length) out.push(new GeoJsonLayer({ id: "selected", data: { type: "FeatureCollection", features: sel } as never,
-      filled: false, stroked: true, getLineColor: [21, 23, 28, 255], lineWidthMinPixels: 3.5 }));
+      filled: false, stroked: true, getLineColor: [14, 21, 19, 255], lineWidthMinPixels: 3.5 }));
     return out;
   }, [geo.data, result, byCell, layers, hidden, cell]);
 

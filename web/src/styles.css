@@ -1,20 +1,23 @@
-/* EVidence: a planning-document look. Paper, ink, hairlines; the verdict colours are the only saturated colour. */
+/* EVidence: a planning-document look for a projector in a lit hall. Light page, near-black ink, hairlines;
+   EV-plate green is the brand and the Build colour. Values: docs/superpowers/specs/2026-12-10-demo-flow-and-palette-design.md */
 :root {
-  --paper: #f3f1eb;
+  --paper: #f6f7f4;
   --surface: #ffffff;
-  --sunk: #ebe8e0;
-  --ink: #15171c;
-  --ink-2: #464b55;
-  --ink-3: #676c76;
-  --rule: #dcd8cd;
-  --rule-strong: #c4bfb1;
-  --focus: #1d4ed8;
-  --warn-bg: #fbf0d9;
-  --warn-ink: #7a4a05;
+  --sunk: #ecefea;
+  --ink: #0e1513;
+  --ink-2: #4f5a56;
+  --ink-3: #6b7570;
+  --rule: #d6dcd8;
+  --rule-strong: #bcc4bf;
+  --accent: #0a6b47;
+  --accent-on-dark: #3faf7f; /* the same green lifted to 6.7:1 on the dark top bar; #0a6b47 is only 2.8:1 there */
+  --focus: var(--accent);
+  --warn-bg: #fbefd9;
+  --warn-ink: #7a4205;
   --warn-rule: #e9cf98;
-  --conflict-bg: #fdeceb;
+  --conflict-bg: #fbe9e7;
   --conflict-ink: #8a1c14;
-  --map-bg: #e6e3da;
+  --map-bg: #e4e8e5;
 
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -22,7 +25,7 @@
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
   --radius: 6px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --shadow: 0 1px 2px rgb(21 23 28 / 0.06), 0 4px 16px rgb(21 23 28 / 0.06);
+  --shadow: 0 1px 2px rgb(14 21 19 / 0.06), 0 4px 16px rgb(14 21 19 / 0.06);
 }
 
 * { box-sizing: border-box; }
@@ -31,7 +34,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 15px/1.5 var(--sans);
+  font: 400 16px/1.5 var(--sans);
   font-feature-settings: "tnum" 1;
   -webkit-font-smoothing: antialiased;
 }
@@ -53,19 +56,21 @@ button, input, select { font: inherit; color: inherit; }
 .topbar {
   display: flex; align-items: center; gap: var(--s5);
   padding: 0 var(--s5); height: 56px;
-  background: var(--ink); color: #f3f1eb;
+  background: var(--ink); color: #f6f7f4;
 }
 .wordmark { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
-.wordmark small { font: 500 12px var(--mono); color: #a9adb6; letter-spacing: 0.04em; }
+.wordmark small { font: 500 12px var(--mono); color: #a7b1ad; letter-spacing: 0.04em; }
 .nav { display: flex; gap: 2px; height: 100%; }
 .nav a {
   display: flex; align-items: center; gap: 8px; padding: 0 14px;
-  color: #c9ccd3; text-decoration: none; font-weight: 500; font-size: 14px;
+  color: #c8d0cc; text-decoration: none; font-weight: 500; font-size: 14px;
   border-bottom: 2px solid transparent; transition: color 150ms var(--ease), border-color 150ms var(--ease);
 }
 .nav a:hover { color: #fff; }
-.nav a.active { color: #fff; border-bottom-color: #f46d43; }
-.topbar .pilot { margin-left: auto; font: 500 12px var(--mono); color: #a9adb6; letter-spacing: 0.04em; }
+.nav a.active { color: #fff; border-bottom-color: var(--accent-on-dark); }
+.nav .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font: 600 12px var(--mono); border: 1.5px solid currentColor; }
+.nav a.active .step { background: var(--accent-on-dark); border-color: var(--accent-on-dark); color: var(--ink); }
+.topbar .pilot { margin-left: auto; font: 500 12px var(--mono); color: #a7b1ad; letter-spacing: 0.04em; }
 
 .banner {
   display: flex; gap: 10px; align-items: flex-start;
@@ -104,7 +109,7 @@ button, input, select { font: inherit; color: inherit; }
   font-weight: 500; font-size: 14px; border: 1px solid var(--ink); background: var(--ink); color: #fff;
   transition: background 150ms var(--ease), transform 100ms var(--ease);
 }
-.btn:hover { background: #2b2f38; }
+.btn:hover { background: #24302c; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.5; cursor: progress; }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
@@ -119,6 +124,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .input:focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }
 
+.swatch.outline, .pill.outline { background: transparent !important; border: 1.5px dashed #8a8f8c; box-shadow: none; }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
 .pill {
   display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px;
@@ -136,7 +142,7 @@ table.data td { padding: 7px 12px; border-bottom: 1px solid var(--rule); vertica
 table.data tr:last-child td { border-bottom: 0; }
 table.data td.num { text-align: right; font-family: var(--mono); font-size: 13px; }
 table.data td.null { color: var(--ink-3); font-style: italic; }
-table.data tbody tr:hover td { background: #faf9f6; }
+table.data tbody tr:hover td { background: var(--sunk); }
 
 .flaglist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .flaglist li {
@@ -200,9 +206,9 @@ table.data tbody tr:hover td { background: #faf9f6; }
 .slider .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
 .slider output { font: 500 13px var(--mono); }
 .slider input[type="range"] { width: 100%; accent-color: var(--ink); min-height: 24px; }
-.slider .moved { color: #b03a2e; }
+.slider .moved { color: var(--conflict-ink); }
 .changed { font: 500 13px var(--mono); padding: 8px 10px; background: var(--sunk); border-radius: 4px; }
-.changed strong { color: #b03a2e; }
+.changed strong { color: var(--conflict-ink); }
 
 .dossier { display: grid; grid-template-rows: auto 1fr; min-height: 0; background: var(--surface); }
 .picker { padding: 12px 16px; border-bottom: 1px solid var(--rule); position: relative; }
