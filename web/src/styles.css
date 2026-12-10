@@ -260,10 +260,10 @@ details.numbers ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); }
 
 /* --- evidence page ------------------------------------------------------------------ */
 .evidence { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s6); }
-@media (max-width: 1000px) { .evidence { grid-template-columns: 1fr; } .toc { display: none; } }
 .toc { position: sticky; top: 16px; align-self: start; display: grid; gap: 2px; }
 .toc a { color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-left: 2px solid var(--rule); font-size: 14px; }
 .toc a:hover { color: var(--ink); border-left-color: var(--ink); }
+@media (max-width: 1000px) { .evidence { grid-template-columns: 1fr; } .toc { display: none; } }
 .ev-section { scroll-margin-top: 16px; }
 .ev-section + .ev-section { margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--rule); }
 .ev-section > h2 { font-size: 20px; margin-bottom: var(--s4); }
