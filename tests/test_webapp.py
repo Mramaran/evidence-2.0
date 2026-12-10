@@ -94,3 +94,29 @@ def test_relocate_not_listed_when_the_rule_is_off(processed_fixture_dir, tmp_pat
     (out / "assumptions.json").write_text(json.dumps(a))
     ids = [v["id"] for v in TestClient(create_app(str(out))).get("/api/meta").json()["verdicts"]]
     assert "relocate" not in ids and ids == [v for v in HEADLINE_ORDER if v != "relocate"]
+
+
+
+def test_district_rows_say_no_listed_station_instead_of_not_measured():
+    """A district with EVs but 0 open-data stations has no ratio because there is nothing to divide by, not
+    because anything is unmeasured: the table says so. A real ratio and a truly missing EV count are unchanged."""
+    import pandas as pd
+    from webapp.report import district_rows
+
+    df = pd.DataFrame({"district": ["Washim", "Pune", "Nowhere"], "open_data_stations": [0, 60, 2],
+                       "ev_registered": [4628.0, 301897.0, None], "ev_per_station": [None, 5031.6, None]})
+    rows = {r["district"]: r for r in district_rows(df)}
+    assert rows["Washim"]["ev_per_station"] == "no listed station" and rows["Washim"]["ev_registered"] == 4628
+    assert rows["Pune"]["ev_per_station"] == 5031.6
+    assert rows["Nowhere"]["ev_per_station"] is None          # EVs unknown: still "not measured" in the table
+
+
+def test_district_rows_with_official_stations_keep_the_ratio():
+    """With BEE official counts, a district with 0 open-data stations still has EVs per official station."""
+    import pandas as pd
+    from webapp.report import district_rows
+
+    df = pd.DataFrame({"district": ["Washim"], "stations": [13], "open_data_stations": [0], "ratio": [0.0],
+                       "ev_registered": [4628.0], "ev_per_station": [356.0]})
+    (row,) = district_rows(df)
+    assert row["stations"] == 13 and row["ev_per_station"] == 356.0 and row["ratio"] == 0.0

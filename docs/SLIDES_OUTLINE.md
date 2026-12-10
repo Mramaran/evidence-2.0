@@ -98,7 +98,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 | Round 1 said | Built | Changed, and why |
 |---|---|---|
 | Pune pilot first; expand only after quality gates | Pune (PMC + PCMC) end to end; data gate passed | — |
-| Source inventory and quality report | 80 dated, hashed sources; Evidence page | BEE official register and the Maharashtra RTO-wise EV export **could not be obtained**; recorded, not filled in |
+| Source inventory and quality report | 80 dated, hashed sources; Evidence page | BEE official station list (26 Oct 2025) obtained 10 Dec, used for Maharashtra district station counts; not yet in the Pune register. Maharashtra RTO-wise EVs: obtained 10 Dec (61 offices, VAHAN dashboard) |
 | TrueCount: rules first, classifier only if it beats them | Rule-based matcher, precision 0.90 / recall 0.83 | Classifier not needed; the 300 labelled pairs were achieved |
 | WattNeed: Holt baseline; Bass only with enough history | Damped Holt trend + naive back-test; P10–P90 | No Bass model: not enough history; back-test shows the trend helps for e-3W only |
 | One NormCheck scorecard | National urban 1 km grid rule | Highway chainage audit (NH48) **deferred**; Maharashtra policy rules not added |
@@ -111,7 +111,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 
 - **Now:** Pune at H3 resolution 8; India state layer; Maharashtra districts.
 - **Next city:** a city is configuration (boundary, RTO codes, locality keywords), not code. A full pipeline run takes about 50 seconds.
-- **Maharashtra:** needs the RTO-wise VAHAN export (the portal timed out in November).
+- **Maharashtra:** district EV counts are in (61 VAHAN offices, 10 Dec); next is a district-level verdict run.
 - **Corridors:** NH48 and the Mumbai–Pune Expressway, with direction-specific chainage gaps.
 - **National:** needs the BEE official register (Tier A through an official source), DISCOM data for grid feasibility, and operator APIs for operational status.
 - What stays the same at every scale: dated sources, evidence tiers, ranges instead of single numbers, unknowns shown.

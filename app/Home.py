@@ -128,14 +128,16 @@ st.header("Maharashtra districts")
 if districts.empty:
     st.info("District view not available yet: Maharashtra district boundaries have not been loaded.")
 else:
-    st.caption(f"Registered EVs per open-data station by district. Station counts are {OPEN_DATA}. "
-               "Grey: no listed stations, or EV registrations not mapped to the district.")
+    st.caption("Registered EVs (VAHAN, all years to 10 Dec 2026) per public charging station by district. "
+               "Station counts are the official BEE list (26 Oct 2025), placed in districts by coordinates; "
+               f"the open-data column is {OPEN_DATA}.")
     if _has_geometry(districts):
-        labels = [f"{r.district}: {r.ev_per_station:,.0f} EVs per open-data station" if pd.notna(r.ev_per_station)
-                  else _missing_label(r.district, r.open_data_stations, "EV registrations")
+        labels = [f"{r.district}: {r.ev_per_station:,.0f} EVs per public charging station" if pd.notna(r.ev_per_station)
+                  else _missing_label(r.district, getattr(r, "stations", r.open_data_stations), "EV registrations")
                   for r in districts.itertuples(index=False)]
         _deck([_area_layer("districts", districts, _ramp(districts["ev_per_station"]), labels)],
               _centre(districts, points), 5.5)
-    cols = ["district", "open_data_stations", "ev_registered", "ev_per_station"]
-    st.dataframe(pd.DataFrame(districts[[c for c in cols if c in districts.columns]]), hide_index=True)
+    cols = ["district", "stations", "open_data_stations", "ratio", "ev_registered", "ev_per_station"]
+    st.dataframe(pd.DataFrame(districts[[c for c in cols if c in districts.columns]]).rename(
+        columns={"stations": "stations (BEE official)", "ratio": "open-data / official"}), hide_index=True)
     st.caption("An empty EV figure is not measured, not zero.")

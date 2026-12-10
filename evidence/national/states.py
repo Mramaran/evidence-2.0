@@ -71,14 +71,28 @@ def count_by_area(points: pd.DataFrame, areas: gpd.GeoDataFrame, name_col: str) 
 
 
 def district_indicator(points: pd.DataFrame, districts: gpd.GeoDataFrame,
-                       rto_evs: pd.DataFrame, rto_district: pd.DataFrame) -> pd.DataFrame:
+                       rto_evs: pd.DataFrame, rto_district: pd.DataFrame,
+                       official: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Per district: open-data stations and registered EVs. With `official` (one row per official station
+    location, columns lat/lon, from the BEE public charging station list) the district also gets the official
+    station count, the open-data share of it (`ratio`), and EVs per official station; without it, EVs per
+    open-data station as before and `stations` / `ratio` are missing."""
     counts = count_by_area(points, districts, "district")
     mapped = rto_evs.merge(rto_district, on="rto_code", how="left")
     unmapped = sorted(mapped.loc[mapped["district"].isna(), "rto_code"].astype(str))
     ev = mapped.dropna(subset=["district"]).groupby("district")["ev_registered"].sum()
     out = pd.DataFrame({"district": counts.index, "open_data_stations": counts.to_numpy()})
+    if official is not None and len(official):
+        off = official[["lat", "lon"]].assign(site_id=range(len(official)))
+        out.insert(1, "stations", count_by_area(off, districts, "district").to_numpy())
+        out["ratio"] = _ratio(out["open_data_stations"], out["stations"])
+        base = "stations"
+    else:
+        out.insert(1, "stations", np.nan)
+        out["ratio"] = np.nan
+        base = "open_data_stations"
     out["ev_registered"] = out["district"].map(ev)
-    out["ev_per_station"] = _ratio(out["ev_registered"], out["open_data_stations"])
+    out["ev_per_station"] = _ratio(out["ev_registered"], out[base])
     out.attrs["unmapped_rtos"] = unmapped
     return out
 

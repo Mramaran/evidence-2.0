@@ -126,13 +126,14 @@ export default function Overview() {
           <div className="section-title"><h2>Maharashtra districts</h2></div>
           <div className="grid-2">
             <div>
-              <Choropleth fc={data.districts} nameKey="district" stationKey="open_data_stations" unit="open-data station" />
+              <Choropleth fc={data.districts} nameKey="district" stationKey="stations" unit="public charging station" />
               <p className="caption">
-                Registered EVs per open-data station by district. Station counts are {data.open_data_label}. Grey: no listed
-                stations, or EV registrations not mapped to the district.
+                Registered EVs (VAHAN, all years to 10 Dec 2026) per public charging station by district. Station counts
+                are the official BEE list (26 Oct 2025), placed in districts by coordinates; the open-data column is{" "}
+                {data.open_data_label}. Their ratio is the district version of the register problem.
               </p>
             </div>
-            <DataTable maxHeight={520} columns={["district", "open_data_stations", "ev_registered", "ev_per_station"]}
+            <DataTable maxHeight={520} columns={["district", "stations", "open_data_stations", "ratio", "ev_registered", "ev_per_station"]}
               rows={data.district_rows} />
           </div>
         </>

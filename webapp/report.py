@@ -83,10 +83,24 @@ def _dates(states: pd.DataFrame, col: str) -> str:
     return ", ".join(found) if found else "date not recorded"
 
 
+def district_rows(districts: pd.DataFrame) -> list[dict]:
+    """Maharashtra district table rows. EVs per station use the official (BEE) station count when the build has
+    it. Without it they use open-data stations, and with 0 of those there is nothing to divide by, so the cell
+    says "no listed station" instead of the table's empty-value wording ("not measured")."""
+    cols = [c for c in ["district", "stations", "open_data_stations", "ratio", "ev_registered", "ev_per_station"]
+            if c in districts.columns]
+    rows = records(districts, cols)
+    for r in rows:
+        if r.get("stations") is None and r.get("open_data_stations") == 0 and r.get("ev_registered") is not None:
+            r["ev_per_station"] = "no listed station"
+    return rows
+
+
 def overview(store: Store) -> dict:
     states, points, districts = store.states, store.points, store.districts
     state_cols = ["state", "stations", "open_data_stations", "ratio", "ev_registered", "ev_per_station"]
-    district_cols = ["district", "open_data_stations", "ev_registered", "ev_per_station"]
+    district_cols = [c for c in ["district", "stations", "open_data_stations", "ratio", "ev_registered",
+                                 "ev_per_station"] if c in districts.columns]
     return {
         "states": _geo(states, state_cols),
         "state_rows": records(states, state_cols),
@@ -94,7 +108,7 @@ def overview(store: Store) -> dict:
         "ev_as_of": _dates(states, "ev_as_of"),
         "points": [[float(r.lon), float(r.lat), int(r.n_sources)] for r in points.itertuples(index=False)],
         "districts": _geo(districts, district_cols),
-        "district_rows": records(districts, district_cols),
+        "district_rows": district_rows(districts) if len(districts) else [],
         "open_data_label": OPEN_DATA,
     }
 

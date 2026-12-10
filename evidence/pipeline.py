@@ -84,7 +84,7 @@ _FLIP_PARAMS = ["need_high_quantile", "need_low_quantile", "access_low", "very_l
 _VERDICT_COLUMNS = ["cell", "charger_class", "year", "verdict", "reasons", "confidence", "stability", "conflict"]
 _STATE_COLUMNS = ["state", "stations", "ev_registered", "ev_per_station", "stations_as_of", "ev_as_of",
                   "open_data_stations", "ratio"]
-_DISTRICT_COLUMNS = ["district", "open_data_stations", "ev_registered", "ev_per_station"]
+_DISTRICT_COLUMNS = ["district", "stations", "open_data_stations", "ratio", "ev_registered", "ev_per_station"]
 _PAIR_FIELDS = ["name", "operator", "lat", "lon", "power_kw"]
 
 
@@ -148,6 +148,8 @@ def _load_raw(raw_root: Path) -> dict:
     if osm_chargers is not None:
         frames.append(normalise_osm(gpd.read_file(osm_chargers), snap(osm_chargers)))
     for p in _find(raw_root, "bee", "*.csv"):
+        if p.name == "bee_pcs_locations.csv":
+            continue  # station locations for the district layer only; not records for the supply register
         frames.append(normalise_bee(pd.read_csv(p), snap(p)))
     if not frames:
         raise FileNotFoundError(f"no charger records under {raw_root} (ocm/*.json or osm/charging_station.geojson)")
@@ -169,7 +171,7 @@ def _load_raw(raw_root: Path) -> dict:
     used = {
         "ocm": [rel(p) for p in _find(raw_root, "ocm", "*.json")],
         "osm_chargers": rel(osm_chargers) if osm_chargers is not None else None,
-        "bee": [rel(p) for p in _find(raw_root, "bee", "*.csv")],
+        "bee": [rel(p) for p in _find(raw_root, "bee", "*.csv") if p.name != "bee_pcs_locations.csv"],
         "boundaries": [rel(_required(raw_root, "boundaries", n)[0]) for n in ("pmc.geojson", "pcmc.geojson")],
         "registrations": rel(_required(raw_root, "vahan", "registrations.csv")[0]),
         "population": rel(_required(raw_root, "population", "*.tif")[0]),
@@ -196,6 +198,8 @@ def _load_raw(raw_root: Path) -> dict:
         "state_stations": table("national", "state_station_counts.csv"),
         "state_evs": table("vahan", "state_ev_registrations.csv"),
         "mh_rto_evs": table("vahan", "mh_rto_ev_registrations.csv", dtype={"rto_code": str}),
+        # BEE public charging station list, one row per station location (scripts/prepare_bee.py)
+        "bee_locations": table("bee", "bee_pcs_locations.csv"),
         "india_states": _read_geo(_optional(raw_root, "boundaries", "india_states.geojson")),
         "mh_district_bounds": _read_geo(_optional(raw_root, "boundaries", "maharashtra_districts.geojson")),
     }
@@ -394,7 +398,8 @@ def _national(inputs, records, settings):
         if rto_evs is None:
             rto_evs = pd.DataFrame({"rto_code": pd.Series(dtype=str), "ev_registered": pd.Series(dtype=float)})
         rto_district = pd.read_csv(_ROOT / "config" / "mh_rto_district.csv", dtype=str)
-        ind = district_indicator(points, dbounds, rto_evs[["rto_code", "ev_registered"]], rto_district)
+        ind = district_indicator(points, dbounds, rto_evs[["rto_code", "ev_registered"]], rto_district,
+                                 official=inputs.get("bee_locations"))
         geo = dbounds[["district", "geometry"]].to_crs("EPSG:4326").dissolve(by="district").reset_index()
         districts = gpd.GeoDataFrame(ind.merge(geo, on="district", how="left"), geometry="geometry",
                                      crs="EPSG:4326")

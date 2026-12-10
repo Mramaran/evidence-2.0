@@ -53,7 +53,7 @@ Post this in the team channel:
 
 > **30 Nov data gate: PASS** (`python -m evidence.gate`, run 2 Dec). Register tiered: yes. Pairs labelled by both annotators: 300 (needed 150). Demand baseline runs: yes.
 > Duplicate matching, 275 agreed pairs: precision 0.90, recall 0.83 across India; Pune 0.86 / 0.46 on 33 pairs (small sample; in-sample after a 2 Dec matcher rule, see `docs/decisions/2026-12-02-bare-record-match.md`).
-> Still unavailable: BEE charger list, VAHAN RTO-wise Maharashtra export (both recorded as unavailable).
+> Still unavailable: BEE charger list. VAHAN RTO-wise Maharashtra EVs obtained 10 Dec from the VAHAN dashboard (61 offices, no CAPTCHA).
 > Task 25 (cited parameters and rule text): done 3 Dec. All 69 quotes checked against their pages, 8-item human spot-check passed, MoP urban-grid rule marked verified (GitHub issue #3, closed).
 > Open this week: MH03/MH43 check (#4), expected-use meeting 4 Dec (#7), NormCheck audit by 8 Dec (#8).
 

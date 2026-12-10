@@ -115,3 +115,21 @@ def test_state_without_polygon_is_not_measured_but_empty_polygon_is_zero():
     assert out.loc["Maharashtra", "open_data_stations"] == 1 and out.loc["Maharashtra", "ratio"] == 0.01
     assert out.loc["Goa", "open_data_stations"] == 0 and out.loc["Goa", "ratio"] == 0
     assert pd.isna(out.loc["Ladakh", "open_data_stations"]) and np.isnan(out.loc["Ladakh", "ratio"])
+
+
+def test_district_indicator_uses_official_stations_when_given():
+    """With the BEE official station list, each district gets an official count (distinct locations), the
+    open-data share of it, and EVs per official station; a district with no open-data station still gets a
+    ratio. Without the list the old open-data behaviour stays (see the tests above)."""
+    areas = gpd.GeoDataFrame({"district": ["A", "B"]}, geometry=[box(0, 0, 1, 1), box(1, 0, 2, 1)], crs="EPSG:4326")
+    open_pts = pd.DataFrame({"site_id": ["s1"], "lat": [0.5], "lon": [0.5], "n_sources": 1})
+    official = pd.DataFrame({"lat": [0.2, 0.3, 0.4, 0.5, 0.5], "lon": [0.2, 0.3, 0.4, 1.5, 1.6]})
+    rto_evs = pd.DataFrame({"rto_code": ["MH01", "MH02"], "ev_registered": [300, 100]})
+    rto_d = pd.DataFrame({"rto_code": ["MH01", "MH02"], "district": ["A", "B"]})
+    out = district_indicator(open_pts, areas, rto_evs, rto_d, official=official).set_index("district")
+    assert out.loc["A", "stations"] == 3 and out.loc["B", "stations"] == 2
+    assert out.loc["B", "open_data_stations"] == 0
+    assert out.loc["A", "ratio"] == pytest.approx(1 / 3) and out.loc["B", "ratio"] == 0
+    assert out.loc["A", "ev_per_station"] == 100 and out.loc["B", "ev_per_station"] == 50
+    assert list(out.reset_index().columns[:6]) == ["district", "stations", "open_data_stations", "ratio",
+                                                   "ev_registered", "ev_per_station"]

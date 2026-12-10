@@ -187,7 +187,7 @@
     "osm/substation.geojson": "raw/osm/2026-11-22/substation.geojson",
     "national/state_station_counts.csv": "raw/national/2026-11-22/state_station_counts.csv",
     "vahan/state_ev_registrations.csv": "raw/vahan/2026-11-22/state_ev_registrations.csv",
-    "vahan/mh_rto_ev_registrations.csv": null,
+    "vahan/mh_rto_ev_registrations.csv": "raw/vahan/2026-12-10/mh_rto_ev_registrations.csv",
     "boundaries/india_states.geojson": "raw/boundaries/2026-11-22/india_states.geojson",
     "boundaries/maharashtra_districts.geojson": "raw/boundaries/2026-11-22/maharashtra_districts.geojson"
   }

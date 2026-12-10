@@ -67,10 +67,10 @@ is missing or its hash differs. No record in the pilot is synthetic (`n_syntheti
 |---|---|---|
 | Charger listings | Open Charge Map, India export (25 Nov 2026) | CC BY 4.0, Open Charge Map Contributors (48 records CC0 by data-sharing agreement) |
 | Chargers, fuel stations, parking, government premises, roads, substations | OpenStreetMap via Geofabrik (22 Nov 2026) | ODbL 1.0, © OpenStreetMap contributors |
-| Official charger list | BEE EV Yatra | **Not obtained.** No record reaches Tier A through an official source. |
+| Official charger list | BEE, "EV Public Charging Stations Data till 26th October 2025" (PDF, 1,159 pages; obtained 10 Dec 2026). EV Yatra itself did not load | Used only for the Maharashtra district layer (station counts by coordinates). Not yet in the Pune supply register, so no record reaches Tier A through an official source |
 | EV registrations, Pune | VAHAN4 dashboard, RTO MH12 (Pune) and MH14 (Pimpri-Chinchwad), monthly by segment, Jan 2019 – Oct 2026 (22 Nov 2026) | No licence text; analytics.parivahan.gov.in copyright policy allows accurate reproduction with source acknowledged |
 | EV registrations, states | VAHAN4 state totals (22 Nov 2026) | As above |
-| EV registrations, Maharashtra RTOs | VAHAN4 RTO-wise export | **Not obtained** (504 Gateway Time-out on 25 Nov; recorded as unavailable) |
+| EV registrations, Maharashtra RTOs | VAHAN4 dashboard, each of the 61 Maharashtra offices, Fuel by Vehicle Category, Till Today, ELECTRIC(BOV) + PURE EV, read from the on-page table (10 Dec 2026). The CAPTCHA-gated RTO-wise public report timed out on 25 Nov | As for Pune |
 | Official station counts by state | PIB release annexure (2025), counts as of 1 Aug 2025, transcribed | Government of India publication, source acknowledged |
 | Population | GHSL GHS-POP R2023A, epoch 2025, 100 m grid (22 Nov 2026) | CC BY 4.0, © European Union; Pesaresi et al. |
 | PMC and PCMC boundaries | DataMeet Municipal Spatial Data, electoral wards (22 Nov 2026) | CC BY-SA 2.5 IN, DataMeet Pune chapter |
@@ -346,8 +346,14 @@ decision.
   of 1 Aug 2025), for 36 states and UTs. A screening indicator only; not used for sizing.
 - **Charger points:** 2,341 open-data listings, coordinate-checked and de-duplicated but not tiered, labelled
   "open-data listings, not a census".
-- **Maharashtra districts (36):** open-data station counts per district. EV registrations per district are not shown,
-  because the RTO-wise export could not be obtained.
+- **Maharashtra districts (36):** official public charging stations, open-data stations, and registered EVs per
+  district. Official stations: the BEE list (26 Oct 2025), one row per charger; rows are collapsed to distinct
+  locations (`scripts/prepare_bee.py`) and placed in districts by coordinates, like the open-data count. Maharashtra
+  gives 4,135 locations against the official 4,155 (PIB, 1 Aug 2025). EVs: VAHAN, all years to 10 Dec 2026,
+  ELECTRIC(BOV) + PURE EV, per office; offices are assigned to districts in `config/mh_rto_district.csv` (all 61
+  map except the Transport Commissioner office, MH99, 0 EVs). The 61 offices sum to 12,79,578 EVs, 2% above the
+  state total saved on 22 Nov (12,53,934). EVs per station use the official count. 16 districts have no open-data
+  station at all (also none in a live OpenStreetMap pull on 10 Dec), yet 7 to 57 official stations each.
 
 The gap between the two counts is shown, not hidden: **29,277** stations in the official state counts against
 **2,337** open-data stations across the same states. This is the national version of the TrueCount argument.
