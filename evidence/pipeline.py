@@ -49,7 +49,7 @@ import numpy as np
 import pandas as pd
 import shapely
 
-from evidence.config import load_settings
+from evidence.config import load_connectors, load_settings
 from evidence.gap.accessibility import accessibility, distance_matrix, site_supply_kwh, weighted_gini
 from evidence.gap.expected_use import (
     cell_expected_use, citywide_use, implied_public_share, new_charger_use, unmet_demand,
@@ -654,6 +654,7 @@ def run(settings: dict, raw_root="data/raw", out_root="data/processed", fixtures
         "parameters": params,
         "rules": load_rules(),
         "pm_edrive": load_categories(),
+        "connectors": load_connectors(),
         "fixture_run": fixtures is not None,
     })
     _write_json(out / "metrics.json", metrics)

@@ -17,3 +17,8 @@ def load_settings(path: str = "config/defaults.yaml") -> dict:
         p = _ROOT / p
     with open(p, encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def load_connectors(path: str = "config/connectors.yaml") -> list[dict]:
+    """Connector standard per vehicle type (information only, not used by the verdicts)."""
+    return load_settings(path)["connectors"]

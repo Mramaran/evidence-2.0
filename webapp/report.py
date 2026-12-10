@@ -363,6 +363,16 @@ def _assumptions(store: Store) -> list[dict]:
     return [fact(label, "", detail) for label, detail in items]
 
 
+def _connectors(store: Store) -> list[dict]:
+    rows = store.assumptions.get("connectors")
+    if not rows:
+        return [missing("Connector table", "this build's assumptions.json has no connector table; re-run the pipeline.")]
+    cols = list(dict.fromkeys(k for row in rows for k in row))
+    return [text('Which connector and power each vehicle type uses, from the notified Indian standards (MoP EVCI Guidelines 2024, Annexure I and Clause 5(6); PM E-DRIVE Operational Guidelines 2025, Table 1). Information only: the verdicts use two classes (low power up to 12 kW, car) and do not read this table. Buses and trucks are not in the verdicts.'),
+            table([c.replace("_", " ") for c in cols],
+                  [{c.replace("_", " "): _text(row.get(c)) for c in cols} for row in rows])]
+
+
 def _defaults(store: Store, param_rows: list[dict]) -> list[dict]:
     metrics, assumptions, settings = store.metrics, store.assumptions, store.settings
     out = [
@@ -405,6 +415,7 @@ def evidence(store: Store) -> dict:
         {"id": "gap", "title": "Gap and expected use", "blocks": _gap(store)},
         {"id": "verdicts", "title": "Verdicts and rule check", "blocks": _verdicts(store)},
         {"id": "assumptions", "title": "Modelling assumptions", "blocks": _assumptions(store)},
+        {"id": "connectors", "title": "Charging connector by vehicle type", "blocks": _connectors(store)},
         {"id": "sources", "title": "Sources", "blocks": src},
         {"id": "defaults", "title": "Defaults and parameters", "blocks": _defaults(store, param_rows)},
     ]}

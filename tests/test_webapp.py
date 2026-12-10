@@ -82,6 +82,7 @@ def test_overview_evidence_and_geo_are_json_safe(client):
         json.dumps(r.json(), allow_nan=False)
     sections = [s["id"] for s in client.get("/api/evidence").json()["sections"]]
     assert sections[0] == "flags" and "truecount" in sections and "defaults" in sections
+    assert "connectors" in sections
 
 
 def test_relocate_not_listed_when_the_rule_is_off(processed_fixture_dir, tmp_path):

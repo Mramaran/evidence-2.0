@@ -39,6 +39,23 @@ never a named station. Modelled numbers are always labelled as modelled.
 - **Years:** 2026 (current fleet) and 2030 (forecast; the rule's target year).
 - **Charger classes:** low power (e-2W and e-3W, up to 12 kW) and car. A heavy class (bus, goods) was planned as a
   stretch goal and is not in the verdicts.
+- **Connector by vehicle type** (information only; `config/connectors.yaml`, shown on the Evidence page). From the
+  BIS standards in MoP EVCI Guidelines 2024, Annexure I (PDF p.14), and PM E-DRIVE Operational Guidelines 2025,
+  Table 1 (PDF pp.4–5):
+
+  | Vehicles | Charger | Connector standard | Common name | Power |
+  |---|---|---|---|---|
+  | e-2W, e-3W, e-4W (M1) | Light EV AC (Power Level 1) | IS-17017-2-7, IS-60309, IS-17017-2-2 | LECCS, industrial socket, Type 2 | AC up to 7 kW |
+  | e-2W, e-3W | Light EV DC (Power Level 1) | IS-17017-2-6 | LEVDC | DC up to 12 kW |
+  | e-2W, e-3W | Light EV AC/DC combo (Power Level 1) | IS-17017-2-7 | LECCS | AC up to 7 kW or DC up to 12 kW |
+  | e-3W, e-4W (M1) | Parkbay AC (Power Level 2) | IS-17017-2-2 | Type 2 | AC 11 or 22 kW |
+  | e-4W, e-bus, e-truck | DC (Power Level 3) | IS-17017-2-3 | CCS-II | DC 50–250 kW; bus and truck guns at least 120 kW |
+  | e-bus, e-truck (M3) | DC high power (Power Level 4) | IS-17017-2-3 | CCS-II | DC 250–500 kW |
+  | not tied to a vehicle | Pantograph or induction | none listed (CEA and BIS rules apply) | | not given (MoP Clause 5(6)) |
+
+  "Type 2" and "industrial socket" are our reading of the IEC parts those IS numbers adopt; the PDFs print only the
+  IS numbers. The TrueCount classifier (section 4) also accepts CHAdeMO and GB/T as car connectors, which are not in
+  the notified list, because open-data listings still report them.
 
 ## 3. Data and provenance
 

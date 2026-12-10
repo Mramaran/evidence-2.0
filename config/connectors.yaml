@@ -1,0 +1,53 @@
+# Charging connector by vehicle type. Information only: the verdicts do not read this file.
+# Sources (both under data/raw/policy/2026-11-22/):
+#   MoP24  MoP, Guidelines for Installation and Operation of EV Charging Infrastructure-2024 (17 Sep 2024),
+#          Annexure I "Indian Standards for EV Chargers notified by BIS", PDF p.14 (Power Levels 1-4);
+#          Clause 5(6), PDF p.5 (pantograph, induction).
+#   PMED25 MHI, PM E-DRIVE EV PCS Operational Guidelines (26 Sep 2025), Table 1 "EV Charging connector
+#          standards", PDF pp.4-5; Table 4 names IS-17017-2-6 / 2-7 "LEVDC" / "LECCS".
+# "common_name" for IS-17017-2-2 (Type 2) and IS-60309 (industrial socket) is our reading of the IEC parts
+# these standards adopt; neither PDF prints those names next to the IS number. Every other common name is
+# printed in the cited table.
+connectors:
+  - vehicles: "e-2W, e-3W, e-4W (M1)"
+    charger: "Light EV AC charge point (Power Level 1)"
+    connector_standard: "IS-17017-2-7, IS-60309, IS-17017-2-2"
+    common_name: "LECCS (AC), industrial socket, Type 2 (our reading for the last two)"
+    power: "AC up to 7 kW"
+    source: "MoP24 Annexure I"
+  - vehicles: "e-2W, e-3W"
+    charger: "Light EV DC charge point (Power Level 1)"
+    connector_standard: "IS-17017-2-6"
+    common_name: "LEVDC"
+    power: "DC up to 12 kW"
+    source: "MoP24 Annexure I; PMED25 Table 1"
+  - vehicles: "e-2W, e-3W"
+    charger: "Light EV AC/DC combo (Power Level 1)"
+    connector_standard: "IS-17017-2-7"
+    common_name: "LECCS"
+    power: "AC up to 7 kW or DC up to 12 kW"
+    source: "MoP24 Annexure I; PMED25 Table 1 (up to 12 kW)"
+  - vehicles: "e-3W, e-4W (M1)"
+    charger: "Parkbay AC charge point (Power Level 2)"
+    connector_standard: "IS-17017-2-2"
+    common_name: "Type 2 (our reading)"
+    power: "AC 11 kW or 22 kW"
+    source: "MoP24 Annexure I"
+  - vehicles: "e-4W (M1), e-bus, e-truck (M3)"
+    charger: "DC charger (Power Level 3)"
+    connector_standard: "IS-17017-2-3"
+    common_name: "CCS-II (CCS2)"
+    power: "DC 50 kW to 250 kW; for e-bus and e-truck each gun at least 120 kW"
+    source: "MoP24 Annexure I; PMED25 Table 1 and its footnote"
+  - vehicles: "e-bus, e-truck (M3)"
+    charger: "DC high power (Power Level 4)"
+    connector_standard: "IS-17017-2-3"
+    common_name: "CCS-II (CCS2)"
+    power: "DC 250 kW to 500 kW"
+    source: "MoP24 Annexure I; PMED25 Table 1"
+  - vehicles: "any (the source names no vehicle)"
+    charger: "Pantograph or induction charging"
+    connector_standard: "none listed; must meet CEA and BIS safety and connectivity rules"
+    common_name: "pantograph, induction"
+    power: "not given"
+    source: "MoP24 Clause 5(6)"
