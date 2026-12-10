@@ -16,9 +16,11 @@ Length: **5 minutes**, with a **3-minute cut** (steps marked ✂ are dropped in 
    .venv/bin/python -m webapp
    ```
    **Fallback:** if it fails, the Streamlit dashboard shows the same numbers: `.venv/bin/streamlit run app/Home.py`.
-   The step names below are for the web dashboard; Streamlit has the same pages with a sidebar.
-2. Open every page once (India overview, Pune verdict map, Evidence, Screener) so nothing loads slowly on stage.
-3. On **Pune verdict map**: Charger class **Car**, Year **2026 today**, layer **Verdict** only, Thresholds panel saying
+   The step names below are for the web dashboard; the Streamlit fallback has the same pages in its sidebar
+   (Home, Pune Map, Evidence, Screener).
+2. Open every page once, in nav order (① The gap, ② Where to build, ③ Check a site, ④ Evidence), so nothing loads
+   slowly on stage.
+3. On **② Where to build**: Charger class **Car**, Year **2026 today**, layer **Verdict** only, Thresholds panel saying
    "pipeline defaults" (press **Reset to pipeline defaults** if it says "moved").
    Shortcut: open `http://127.0.0.1:8000/pune?cell=8860885007fffff` to land on the Build cell directly.
 4. Keep these two cell IDs on a sticky note. Type the first digits into **Find a cell** (or click the hexagon):
@@ -30,28 +32,25 @@ Length: **5 minutes**, with a **3-minute cut** (steps marked ✂ are dropped in 
 
 ## Script
 
-### 0:00–0:30 · The problem (Home page)
+The nav is the pitch: ① The gap → ② Where to build → ③ Check a site → ④ Evidence. Say the step name as you click it.
+
+### 0:00–0:30 · ① The gap
 
 > "Planners decide where to put public chargers from a register that is incomplete and out of date. Our question for
 > Pune: where is a charger needed, and where would a new one probably sit unused?"
 
-Point at the state map and the **official versus open-data** table: open data lists far fewer stations than the
-official counts. "That gap is the register problem. It is why we built TrueCount first."
+Point at the headline tile, **register completeness ≤ 21%** (54 Pune sites listed in open data, about 252 estimated),
+then at the state map. "That gap is the register problem. It is why we built TrueCount first."
 
-### ✂ 0:30–1:00 · Maharashtra districts (Home, scroll down)
-
-> "We go from all-India to districts. Grey means not measured, and we say so instead of showing zero."
-
-### 1:00–1:45 · Pune verdict map (Pune Map page)
+### 0:30–1:00 · ② Where to build
 
 > "Pune: PMC and PCMC, in hexagons of about 0.7 km². Each one gets a verdict per charger class and year: Build, Upgrade,
-> Verify first, Relocate, Don't build, or Not enough evidence."
+> Verify first, Don't build, or Not enough evidence."
 
-For Car 2026 the 993 cells split into 195 Build, 152 Verify first, 2 Upgrade and 644 Don't build. Relocate shows 0: that
-rule is switched off in this build (decision of 8 Dec), so don't promise it.
-Optional: tick **Chargers by tier** for two seconds to show the evidence tiers, then untick it.
+For Car 2026 the 993 cells split into 195 Build, 152 Verify first, 2 Upgrade and 644 Don't build. Green is Build;
+the pale grey majority is Don't build. Relocate is switched off in this build (decision of 8 Dec), so don't promise it.
 
-### 1:45–2:45 · One Build cell, `8860885007fffff`
+### 1:00–2:00 · One Build cell, `8860885007fffff`
 
 Select it. Read from the card:
 
@@ -64,7 +63,7 @@ Select it. Read from the card:
 - Scroll to **Ranked candidate sites**. "Each column is a criterion's contribution. An empty cell is a missing factor,
   not a zero."
 
-### 2:45–3:30 · One Don't-build cell with a conflict, `8860884007fffff`
+### ✂ 2:00–2:40 · One Don't-build cell with a conflict, `8860884007fffff`
 
 Select it. Read from the card:
 
@@ -74,34 +73,38 @@ Select it. Read from the card:
 > "The national density rule says this square should have a station. Our demand model says need here is only about
 > 3 kWh/day, below the city's low-need cut-off. We do not hide that disagreement. We flag it for a planner to decide."
 
-### ✂ 3:30–4:00 · Move a threshold
+### 2:40–3:30 · ③ Check a site
 
-Open the **Thresholds** panel (top right of the map) and drag **Need: high above this quantile** from 0.67 to **0.80**.
+Enter the Build cell's centre, **18.52571, 73.87579**, as a proposed PM E-DRIVE site.
 
-> "Planners can move a threshold and see what changes: 76 of 993 car cells change verdict. The card notes the moved
-> threshold, so a screenshot cannot be passed off as the default."
+> "Before money is committed, a planner checks a proposed site. Same evidence, same verdict: Build here, the national
+> rule check finds no listed station, and nothing conflicts."
 
-**Press Reset to pipeline defaults afterwards.**
+(Checked 7 Dec: Build; rule check "No listed station"; no conflict. Re-check on the frozen build.)
 
-### ✂ 4:00–4:30 · Evidence page
+### 3:30–3:50 · Download the brief
+
+Back on **② Where to build** with the Build cell selected, click **Download decision brief** and open the file.
+
+> "This is what a planner takes into a meeting: the verdict, the numbers, the unknowns and the next action."
+
+### ✂ 3:50–4:30 · ④ Evidence
 
 > "Everything behind the map is on one page: source table, the evidence-tier shares, de-duplication precision 0.90 and
 > recall 0.83 on 275 labelled pairs, demand back-tests, and every modelling assumption, listed."
 
 Point to **Data integrity** (all checks pass), then scroll to **Modelling assumptions**. "Every assumption is listed with its range and basis."
 
-### 4:30–5:00 · Export a brief and close
+### 4:30–5:00 · Close on scale (back to ① The gap)
 
-Back on the Pune verdict map with the Build cell selected, click **Download decision brief** and open the file.
-
-> "This is what a planner takes into a meeting: the verdict, the numbers, the unknowns and the next action. The same
-> lookup screens a proposed PM E-DRIVE site before money is committed. That is the Screener page."
+> "We built it for Pune and kept every step national: the same pipeline runs on any district's open data. Pune, then
+> Maharashtra, then the national highways."
 
 ---
 
 ## The 3-minute version
 
-Problem (30 s) → Pune map (45 s) → Build cell (60 s) → conflict cell (30 s) → download the brief (15 s).
+① The gap (30 s) → ② Where to build + Build cell (75 s) → ③ Check a site (45 s) → download the brief (30 s).
 
 ---
 
@@ -115,6 +118,7 @@ Problem (30 s) → Pune map (45 s) → Build cell (60 s) → conflict cell (30 s
 | "Is the demand model better than naive?" | Not for every segment. e-3W beats naive (WAPE 0.38 vs 0.43); e-2W and car do not (0.20 vs 0.16, 0.24 vs 0.19). Say so. |
 | "Why is there no utilisation or Relocate?" | We built it and tested it against the reported 1–5% range: the model gives 123% for cars, because it divides all demand by the few chargers open data lists. That measures the register gap, not utilisation, so we report it on the Evidence page and keep it out of the verdicts instead of tuning it. One config line turns it back on once operators share session data. |
 | "How stable are the verdicts?" | Mean stability 0.95 across demand draws. |
+| "Can a planner change the cut-offs?" | Yes. On ② Where to build open **Thresholds** and drag **Need: high above this quantile** from 0.67 to 0.80: 76 of 993 car cells change verdict, and the card notes the moved threshold so a screenshot cannot pass as the default. **Press Reset to pipeline defaults afterwards.** |
 
 **Expected use is off in this build** (option B, issue #5): the card and the Screener no longer show an expected-use line.
 

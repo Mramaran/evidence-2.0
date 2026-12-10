@@ -29,7 +29,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 - **29,277** public stations in the official state counts against **2,337** in open data across the same states.
 - In Pune, open data lists **at most about 1 in 5** chargers: 54 located sites listed, about 252 estimated (two-source overlap, upper bound 21%).
 - So a gap on a map may be a real gap, or only a missing listing.
-- Visual: the India overview map with the official versus open-data gap.
+- Visual: the ① The gap page, state map with the official versus open-data gap.
 
 *Speaker:* "Every planning tool starts from the charger register. The register is the problem, so we check it first."
 
@@ -53,7 +53,7 @@ dashboard's verdict colours. Screenshots come from the web dashboard (`python -m
 
 ## 5. Live demo (5 min, cuttable to 3)
 
-- Follow `docs/DEMO_SCRIPT.md`: India overview → Pune map → a Build cell → a Don't-build cell with a rule conflict → move a threshold → Evidence page → download the decision brief.
+- Follow `docs/DEMO_SCRIPT.md`: ① The gap → ② Where to build (a Build cell, a Don't-build cell with a rule conflict) → ③ Check a site → download the decision brief → ④ Evidence → close on scale.
 - On the slide, a checklist of the track deliverables the demo covers:
   unified view ✔ · national GIS map ✔ · estimation and recommendation module ✔ · decision-support dashboard ✔ · methodology document (handed in) ✔ · demo video (backup) ✔ · scalability roadmap (slide 11) ✔.
 
