@@ -121,7 +121,8 @@ else:
         columns={"stations": "stations (official)", "ratio": "open-data / official"})
     st.dataframe(table, hide_index=True)
     st.caption(f"Official station counts against {OPEN_DATA}. The gap between the two is the national "
-               "version of the register problem. An empty open-data count is not measured, not zero.")
+               "version of the register problem."
+               + (" An empty open-data count is not measured, not zero." if table.isna().any().any() else ""))
 
 # --- Maharashtra districts --------------------------------------------------------------
 st.header("Maharashtra districts")
@@ -140,4 +141,5 @@ else:
     cols = ["district", "stations", "open_data_stations", "ratio", "ev_registered", "ev_per_station"]
     st.dataframe(pd.DataFrame(districts[[c for c in cols if c in districts.columns]]).rename(
         columns={"stations": "stations (BEE official)", "ratio": "open-data / official"}), hide_index=True)
-    st.caption("An empty EV figure is not measured, not zero.")
+    if districts[[c for c in ("ev_registered", "ev_per_station") if c in districts.columns]].isna().any().any():
+        st.caption("An empty EV figure is not measured, not zero.")

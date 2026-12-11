@@ -53,6 +53,20 @@ def fact(label: str, value: str, detail: str = "") -> dict:
     return {"type": "fact", "label": label, "value": value, "detail": detail}
 
 
+def registration_fact(imputed: dict) -> dict | None:
+    """The registration-series check. With no month imputed in any segment it reads as complete; otherwise it
+    discloses how many months were filled with 0 per segment."""
+    if not imputed:
+        return None
+    if all(int(n) == 0 for n in imputed.values()):
+        return fact("Registration series", "complete",
+                    f"Every month from the first registration to the latest is present for {', '.join(imputed)}; "
+                    "no value was filled in.")
+    return fact("Registration months imputed as 0", ", ".join(f"{s} {int(n)}" for s, n in imputed.items()),
+                "A month missing inside a segment's series is filled with 0 registrations; this lowers "
+                "demand, most of all when it falls near the end of the series.")
+
+
 def missing(label: str, reason: str) -> dict:
     return {"type": "missing", "label": label, "reason": reason}
 
@@ -229,11 +243,9 @@ def _wattneed(store: Store) -> list[dict]:
                         "out; error as WAPE, lower is better; the naive baseline repeats the last training month."))
         out.append(table(["segment", "method", "training months", "model WAPE", "naive WAPE", "model beats naive"],
                          rows))
-    imputed = metrics.get("imputed_months") or {}
-    if imputed:
-        out.append(fact("Registration months imputed as 0", ", ".join(f"{s} {int(n)}" for s, n in imputed.items()),
-                        "A month missing inside a segment's series is filled with 0 registrations; this lowers "
-                        "demand, most of all when it falls near the end of the series."))
+    reg = registration_fact(metrics.get("imputed_months") or {})
+    if reg:
+        out.append(reg)
     no_reg = metrics.get("classes_without_registrations") or []
     if no_reg:
         out.append({"type": "flags", "items": [
@@ -358,7 +370,10 @@ def _assumptions(store: Store) -> list[dict]:
                                               "Either way the site's capacity is marked assumed."),
         ("Deliverable supply", f"Capacity × {gap_cfg['operating_hours']:g} operating hours × "
                                f"{gap_cfg['availability']:g} availability per day."),
-        ("Missing registration months", "Imputed as 0 inside a segment's series."),
+        ("Gaps in a registration series", "A month without data inside a segment's series would be filled with "
+                                          "0 registrations (none in this build: see WattNeed)."
+         if all(int(n) == 0 for n in (store.metrics.get("imputed_months") or {}).values())
+         else "Imputed as 0 inside a segment's series."),
     ]
     if raster.get("pixel_m"):
         items.append(("Population raster", f"Pixel about {raster['pixel_m']:,.0f} m; "

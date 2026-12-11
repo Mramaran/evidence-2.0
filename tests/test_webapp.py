@@ -120,3 +120,16 @@ def test_district_rows_with_official_stations_keep_the_ratio():
                        "ev_registered": [4628.0], "ev_per_station": [356.0]})
     (row,) = district_rows(df)
     assert row["stations"] == 13 and row["ev_per_station"] == 356.0 and row["ratio"] == 0.0
+
+
+def test_registration_series_reads_complete_when_no_month_was_imputed():
+    """A check that passed must not read like a gap: 0 imputed months in every segment shows 'complete'; any
+    imputed month keeps the disclosure with its counts."""
+    from webapp.report import registration_fact
+
+    ok = registration_fact({"e2w": 0, "e3w": 0, "ecar": 0})
+    assert ok["label"] == "Registration series" and ok["value"] == "complete"
+    assert "missing" not in ok["detail"].lower() and "e2w, e3w, ecar" in ok["detail"]
+    gap = registration_fact({"e2w": 2, "e3w": 0, "ecar": 0})
+    assert gap["label"] == "Registration months imputed as 0" and gap["value"] == "e2w 2, e3w 0, ecar 0"
+    assert registration_fact({}) is None

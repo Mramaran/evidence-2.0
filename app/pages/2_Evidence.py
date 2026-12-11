@@ -176,7 +176,10 @@ else:
                      "model beats naive": "not measured" if m is None or n is None else ("yes" if m < n else "no")})
     st.dataframe(pd.DataFrame(rows), hide_index=True)
 imputed = metrics.get("imputed_months") or {}
-if imputed:
+if imputed and all(int(n) == 0 for n in imputed.values()):
+    st.markdown(f"**Registration series:** complete. Every month from the first registration to the latest is "
+                f"present for {', '.join(imputed)}; no value was filled in.")
+elif imputed:
     st.markdown("**Registration months imputed as 0** (a month missing inside a segment's series is filled "
                 "with 0 registrations; this lowers demand, most of all when it falls near the end of the "
                 "series and pulls the forecast down): "
@@ -296,7 +299,9 @@ assumption_list = [
     "Either way the site's capacity is marked assumed.",
     f"**Deliverable supply.** Capacity × {gap_cfg['operating_hours']:g} operating hours × "
     f"{gap_cfg['availability']:g} availability per day.",
-    "**Missing registration months** inside a segment's series are imputed as 0.",
+    ("**Gaps in a registration series** would be filled with 0 registrations (none in this build)."
+     if imputed and all(int(n) == 0 for n in imputed.values())
+     else "**Missing registration months** inside a segment's series are imputed as 0."),
 ]
 if raster.get("pixel_m"):
     assumption_list.append(

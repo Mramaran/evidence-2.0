@@ -130,7 +130,7 @@ def test_evidence_page_states_modelling_assumptions(processed_fixture_dir, monke
     assert "Modelling assumptions" in [h.value for h in at.header]
     text = " ".join(m.value for m in at.markdown).lower()
     assert "allocated by population" in text and "shared.pilot_share" in text and "detour factor" in text
-    assert "registration months imputed as 0" in text and "assumed capacity" in text
+    assert "registration series:** complete" in text and "assumed capacity" in text   # 0 months imputed in the fixture
 
 
 @pytest.mark.parametrize("page", ["app/Home.py", "app/pages/2_Evidence.py", "app/pages/3_Screener.py",

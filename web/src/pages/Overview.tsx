@@ -19,6 +19,7 @@ function Choropleth({ fc, nameKey, stationKey, unit, points }: {
   fc: FC; nameKey: string; stationKey: string; unit: string; points?: [number, number, number][];
 }) {
   const fills = useMemo(() => ramp(fc.features.map((f) => f.properties.ev_per_station as number | null), LOW, HIGH), [fc]);
+  const anyMissing = fc.features.some((f) => f.properties.ev_per_station == null);
   const bounds = useMemo(() => boundsOf((function* () { for (const f of fc.features) yield* coordsOf(f.geometry); })()), [fc]);
   const layers = [
     new GeoJsonLayer({
@@ -47,9 +48,11 @@ function Choropleth({ fc, nameKey, stationKey, unit, points }: {
         <div className="small muted" style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
           <span>fewer</span><span>more</span>
         </div>
-        <div className="small muted" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
-          <span className="swatch" style={{ background: "rgb(200 200 200)" }} />not measured
-        </div>
+        {anyMissing && (
+          <div className="small muted" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
+            <span className="swatch" style={{ background: "rgb(200 200 200)" }} />not measured
+          </div>
+        )}
       </div>
     </div>
   );
@@ -118,7 +121,8 @@ export default function Overview() {
                 rows={data.state_rows} />
               <p className="caption">
                 Official station counts against {data.open_data_label}. The gap between the two is the national version of
-                the register problem. An empty value is not measured, not zero.
+                the register problem.{data.state_rows.some((r) => Object.values(r).some((v) => v == null))
+                  ? " An empty value is not measured, not zero." : ""}
               </p>
             </div>
           </div>
